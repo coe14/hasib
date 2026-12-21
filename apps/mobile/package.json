@@ -1,0 +1,17 @@
+{
+  "name": "@hasib/mobile",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hasib/shared": "workspace:*",
+    "react": "19.1.0",
+    "expo": "~54.0.0",
+    "react-native": "0.81.5"
+  },
+  "devDependencies": {
+    "@types/react": "~19.1.10"
+  }
+}
