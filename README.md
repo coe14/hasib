@@ -21,4 +21,10 @@ pnpm typecheck
 pnpm --filter @hasib/api test
 ```
 
-This workspace is incomplete. Type checks and tests will report missing modules until shared localization, API support modules and web dependencies in the source tree are restored. The tests inject mocks and do not validate PostgreSQL. Client generation does not apply migrations or seed data.
+Set JWT_SECRET to a private random value of at least 32 bytes before starting the API. Access tokens last 15 minutes. POST /api/auth/refresh rotates the opaque refresh token. The web entry uses sessionStorage key hasib.accessToken when supplied and shows sample data otherwise.
+
+POST /api/rewards/ledger accepts a taskId and an optional retry key. It completes an owned pending task and grants the configured task-completion achievement once per task. Client points and achievement IDs are rejected. Provision that achievement before enabling rewards. The development seed sets it to 25 points.
+
+The seed requires local PostgreSQL, NODE_ENV=development, ALLOW_DEV_SEED=true and distinct SEED_USER_PASSWORD and SEED_ADMIN_PASSWORD values of at least 14 characters (maximum 72 bytes). It resets the demo account passwords. Leave SEED_REFLECTION_URL empty unless a reviewer has approved the video. Skipping video creation leaves previously seeded content unchanged.
+
+Tests inject mocks and do not validate PostgreSQL. Client generation does not apply migrations or seed data.
