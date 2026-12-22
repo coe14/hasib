@@ -1,7 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, StatusBar, View } from "react-native";
 import { getDirection, locales, translate, type DashboardDto, type GoalDetailDto, type Locale } from "@hasib/shared";
-import { ApiError, signIn, type Client } from "./src/api";
+import { ApiError, restoreSession, signIn, type Client } from "./src/api";
+import { StorageError } from "./src/sessionStore";
 import { Action, Card, Choice, Copy, Field, forest, paper, styles, UI, type Label } from "./src/ui";
 import { Today } from "./src/Today";
 import { Giving, Goals } from "./src/Records";
@@ -20,6 +21,7 @@ export default function App() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [restoring, setRestoring] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Label>();
   const lock = useRef(false);
@@ -47,8 +49,8 @@ export default function App() {
     try {
       await operation();
     } catch (e) {
-      if (e instanceof ApiError && e.key === "expired") clearSession();
-      setError(e instanceof ApiError ? e.key : "failed");
+      if (e instanceof StorageError || (e instanceof ApiError && e.key === "expired")) clearSession();
+      setError(e instanceof StorageError ? "storage" : e instanceof ApiError ? e.key : "failed");
       scroll.current?.scrollTo({ y: 0 });
     } finally {
       lock.current = false;
@@ -56,10 +58,31 @@ export default function App() {
     }
   }
   async function load(client: Client) {
-    const [summary, details] = await Promise.all([client.dashboard(), client.goals()]);
-    setDashboard(summary);
-    setGoals(details);
+    // Don't release the UI lock while a sibling request may still be rotating credentials.
+    const [summary, details] = await Promise.allSettled([client.dashboard(), client.goals()]);
+    for (const result of [summary, details]) {
+      if (result.status === "rejected" && (result.reason instanceof StorageError ||
+        result.reason instanceof ApiError && result.reason.key === "expired")) throw result.reason;
+    }
+    if (summary.status === "rejected") throw summary.reason;
+    if (details.status === "rejected") throw details.reason;
+    setDashboard(summary.value);
+    setGoals(details.value);
   }
+  useEffect(() => {
+    let active = true;
+    void restoreSession().then(async client => {
+      if (!active || !client) return;
+      setApi(client);
+      await run(() => load(client));
+    }).catch(e => {
+      if (active) setError(e instanceof StorageError ? "storage" : "configure");
+    }).finally(() => {
+      if (active) setRestoring(false);
+    });
+    return () => { active = false; };
+  }, []);
+
   function save(operation: () => Promise<void>) {
     if (!api) return;
     void run(async () => { await operation(); await load(api); });
@@ -73,6 +96,10 @@ export default function App() {
       await load(client);
     });
   }
+
+  if (restoring) return <SafeAreaView style={{ flex: 1, backgroundColor: paper, justifyContent: "center" }}>
+    <ActivityIndicator color={forest} accessibilityLabel={t("sync")} />
+  </SafeAreaView>;
 
   return <UI.Provider value={{ locale, busy }}>
     <SafeAreaView style={{ flex: 1, backgroundColor: paper, paddingTop: Platform.OS === "android" ? StatusBar.currentHeight : 0 }}>
@@ -103,7 +130,7 @@ export default function App() {
             <Action label="refresh" subtle onPress={() => run(() => load(api))} />
           </>}
           {tab === "account" && (api
-            ? <Card title="email"><Copy>{email}</Copy>
+            ? <Card title="email"><Copy>{api.email}</Copy>
               <Action label="logout" onPress={() => run(async () => { clearSession(); await api.logout(); })} />
             </Card>
             : <Card title={register ? "register" : "login"}>
