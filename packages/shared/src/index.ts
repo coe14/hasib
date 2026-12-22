@@ -27,3 +27,14 @@ export const donationTransitionSchema = z.object({
 
 export type GoalDto = { id: string; title: string; description: string | null; progress: number; status: "ACTIVE" | "COMPLETED" | "ARCHIVED"; dueDate: string | null };
 export type DashboardDto = { greeting: string; progress: { completedTasks: number; totalTasks: number; percentage: number }; habits: { name: string; streak: number; completedToday: boolean }[]; focusMinutes: number; rewardsPoints: number; recentSadaqah: { type: string; status: string; createdAt: string }[]; goals: GoalDto[] };
+
+export type SessionDto = { accessToken: string; refreshToken: string };
+export type GoalDetailDto = Pick<GoalDto, "id" | "title" | "status"> & {
+  milestones: { id: string; title: string; tasks: { id: string; title: string; status: TaskStatus }[] }[];
+};
+export type DonationDto = {
+  id: string;
+  type: z.infer<typeof donationTypeSchema>;
+  status: DonationStatus;
+  receipts?: { id: string; receiptUrl: string; createdAt: string }[];
+};
