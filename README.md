@@ -1,0 +1,30 @@
+# HASIB
+
+HASIB supports goals, habits, reflection and voluntary Sadaqah in English, Amharic and Arabic. Read [AGENTS.md](AGENTS.md) before making changes.
+
+## Workspace
+
+- `apps/api` contains the Express app, routes and mocked API tests.
+- `apps/web` contains the React dashboard.
+- `apps/mobile` contains the React Native shell for Expo.
+- `packages/shared` exports Zod schemas and TypeScript contracts from source.
+- `prisma` contains the PostgreSQL schema, standalone migration SQL and seed.
+
+## Local setup
+
+Use Node.js 22.14+ and the pnpm version in `package.json`. From the repository root, copy `.env.example` to `.env` if needed and replace the local database placeholders. Keep credentials out of Git.
+
+```sh
+pnpm install
+pnpm exec prisma generate
+pnpm typecheck
+pnpm --filter @hasib/api test
+```
+
+Set JWT_SECRET to a private random value of at least 32 bytes before starting the API. Access tokens last 15 minutes. POST /api/auth/refresh rotates the opaque refresh token. The web entry uses sessionStorage key hasib.accessToken when supplied and shows sample data otherwise.
+
+POST /api/rewards/ledger accepts a taskId and an optional retry key. It completes an owned pending task and grants the configured task-completion achievement once per task. Client points and achievement IDs are rejected. Provision that achievement before enabling rewards. The development seed sets it to 25 points.
+
+The seed requires local PostgreSQL, NODE_ENV=development, ALLOW_DEV_SEED=true and distinct SEED_USER_PASSWORD and SEED_ADMIN_PASSWORD values of at least 14 characters (maximum 72 bytes). It resets the demo account passwords. Leave SEED_REFLECTION_URL empty unless a reviewer has approved the video. Skipping video creation leaves previously seeded content unchanged.
+
+Tests inject mocks and do not validate PostgreSQL. Client generation does not apply migrations or seed data.

@@ -1,0 +1,95 @@
+import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { fileURLToPath } from "node:url";
+import { PrismaClient } from "@prisma/client";
+import request from "supertest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createApp } from "../src/app.js";
+import { signAccessToken } from "../src/lib/auth.js";
+
+// Opt in only on a local development database. Never reuse an application schema.
+describe.skipIf(process.env.HASIB_PG_TEST !== "1")("PostgreSQL guardrails", () => {
+  const schema = "hasib_test_" + randomBytes(12).toString("hex");
+  let db: PrismaClient;
+  let created = false;
+  let app: ReturnType<typeof createApp>;
+  const post = (id: string, path: string, body: object) => request(app)
+    .post("/api/" + path).set("Authorization", "Bearer " + signAccessToken({ id })).send(body);
+
+  beforeAll(async () => {
+    const url = new URL(process.env.DATABASE_URL!);
+    if (!["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) || url.pathname !== "/hasib")
+      throw new Error("Expected local hasib database");
+    url.searchParams.set("schema", schema);
+    process.env.JWT_SECRET = randomBytes(32).toString("hex");
+    db = new PrismaClient({ datasourceUrl: url.href });
+    await db.$executeRawUnsafe('CREATE SCHEMA "' + schema + '"');
+    created = true;
+    const root = fileURLToPath(new URL("../../../", import.meta.url));
+    execFileSync(process.execPath, ["node_modules/prisma/build/index.js", "migrate", "deploy"], {
+      cwd: root, env: { ...process.env, DATABASE_URL: url.href }, stdio: "pipe"
+    });
+    const [row] = await db.$queryRaw<{ name: string }[]>`SELECT current_schema() AS name`;
+    expect(row.name).toBe(schema);
+    app = createApp(db);
+    for (const id of ["owner", "reviewer", "second"]) {
+      await db.user.create({ data: { id, name: id, email: id + "@example.invalid",
+        passwordHash: "disabled", role: id === "owner" ? "USER" : "ADMIN" } });
+    }
+  }, 30000);
+
+  afterAll(async () => {
+    try {
+      if (created) await db.$executeRawUnsafe('DROP SCHEMA "' + schema + '" CASCADE');
+    } finally {
+      await db?.$disconnect();
+    }
+  });
+
+  it("commits one server-priced grant under concurrent retries", async () => {
+    const goal = await db.goal.create({ data: { userId: "owner", title: "Test" } });
+    const milestone = await db.milestone.create({ data: { goalId: goal.id, title: "Test", position: 1 } });
+    const task = await db.task.create({ data: { milestoneId: milestone.id, title: "Test" } });
+    await db.achievement.create({ data: { key: "task-completion", title: "Test", description: "Test", points: 37 } });
+    const path = "rewards/ledger";
+    await post("owner", path, { taskId: task.id, points: 999 }).expect(400);
+    await post("second", path, { taskId: task.id }).expect(404);
+    const responses = await Promise.all(Array.from({ length: 12 }, (_, i) =>
+      post("owner", path, { taskId: task.id, idempotencyKey: "retry-key-" + (i % 6) })));
+    expect(responses.filter(r => r.status === 201)).toHaveLength(1);
+    expect(responses.filter(r => r.status === 200 && r.body.idempotent)).toHaveLength(11);
+    const grants = await db.rewardLedger.findMany();
+    expect(grants).toHaveLength(1);
+    expect(grants[0]).toMatchObject({ points: 37, userId: "owner", idempotencyKey: "task:" + task.id });
+    expect(responses.every(r => r.body.id === grants[0].id)).toBe(true);
+    expect(await db.task.findUniqueOrThrow({ where: { id: task.id } })).toMatchObject({
+      status: "DONE", completedAt: expect.any(Date)
+    });
+    expect(await db.auditLog.count({ where: { action: "REWARD_RECORDED", entityId: grants[0].id } })).toBe(1);
+  }, 15000);
+
+  it.each(["MOSQUE", "CHARITY", "FAMILY"])("preserves %s receipts and requires another admin", async type => {
+    const owner = type === "FAMILY" ? "second" : "owner";
+    const { body } = await post(owner, "donations", { type }).expect(201);
+    expect(body.type).toBe(type);
+    const path = "donations/" + body.id + "/transition";
+    await post("reviewer", path, { status: "PLEDGED" }).expect(404);
+    await post(owner, path, { status: "PLEDGED" }).expect(200);
+    await post(owner, path, { status: "RECEIPT_SUBMITTED" }).expect(400);
+    const prior = await db.donationReceipt.create({ data: {
+      donationId: body.id, receiptUrl: "https://example.invalid/prior"
+    } });
+    const receiptUrl = "https://example.invalid/current";
+    await post(owner, path, { status: "RECEIPT_SUBMITTED", receiptUrl }).expect(200);
+    const verify = { status: "VERIFIED" };
+    await post(owner, path, verify).expect(403);
+    await post("owner", path, verify).expect(403);
+    await post("reviewer", path, verify).expect(200);
+    const record = await db.donation.findUniqueOrThrow({ where: { id: body.id }, include: { receipts: true } });
+    expect(record.status).toBe("VERIFIED");
+    expect(record.receipts).toHaveLength(2);
+    expect(record.receipts).toEqual(expect.arrayContaining([prior, expect.objectContaining({ receiptUrl })]));
+    const logs = await db.auditLog.findMany({ where: { entityId: body.id, actorId: "reviewer" } });
+    expect(logs).toMatchObject([{ createdAt: expect.any(Date), metadata: { to: "VERIFIED" } }]);
+  });
+});
