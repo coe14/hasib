@@ -13,8 +13,17 @@ export type DonationStatus = z.infer<typeof donationStatusSchema>;
 export const registerSchema = z.object({ name: z.string().min(2).max(80), email: z.string().email(), password: z.string().min(8).max(128) });
 export const loginSchema = z.object({ email: z.string().email(), password: z.string().min(8).max(128) });
 export const goalCreateSchema = z.object({ title: z.string().min(2).max(120), description: z.string().max(500).optional(), dueDate: z.coerce.date().optional() });
-export const rewardCreateSchema = z.object({ achievementId: z.string().cuid(), idempotencyKey: z.string().min(8).max(100), points: z.number().int().positive().max(1000), note: z.string().max(240).optional() });
-export const donationTransitionSchema = z.object({ status: donationStatusSchema, receiptUrl: z.string().url().optional() });
+export const rewardCreateSchema = z.object({
+  taskId: z.string().min(1).max(128),
+  idempotencyKey: z.string().min(8).max(100).optional()
+}).strict();
+export const donationCreateSchema = z.object({
+  type: donationTypeSchema, note: z.string().max(500).optional()
+}).strict();
+export const donationTransitionSchema = z.object({
+  status: donationStatusSchema,
+  receiptUrl: z.string().max(2048).url().regex(/^https:\/\//i).optional()
+}).strict().refine(input => (input.status === "RECEIPT_SUBMITTED") === !!input.receiptUrl);
 
 export type GoalDto = { id: string; title: string; description: string | null; progress: number; status: "ACTIVE" | "COMPLETED" | "ARCHIVED"; dueDate: string | null };
 export type DashboardDto = { greeting: string; progress: { completedTasks: number; totalTasks: number; percentage: number }; habits: { name: string; streak: number; completedToday: boolean }[]; focusMinutes: number; rewardsPoints: number; recentSadaqah: { type: string; status: string; createdAt: string }[]; goals: GoalDto[] };
