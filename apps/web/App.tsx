@@ -14,32 +14,110 @@ function App() {
   const today = new Intl.DateTimeFormat(locale === "am" ? "am-ET" : locale, { weekday: "long", month: "long", day: "numeric" }).format(new Date());
   const completionLabel = useMemo(() => `${data.progress.completedTasks} / ${data.progress.totalTasks}`, [data.progress]);
 
-  return <div className="min-h-screen text-ink">
-    <aside className="fixed inset-y-0 z-10 hidden w-24 flex-col items-center border-e border-forest/10 bg-forest py-7 text-ivory lg:flex">
-      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold text-xl font-bold text-forest">ح</div>
-      <div className="mt-5 text-center text-[10px] font-bold tracking-[.2em] text-gold">HASIB</div>
-      <div className="mt-auto flex flex-col items-center gap-5 text-sage"><span className="h-2 w-2 rounded-full bg-gold" /><span className="h-2 w-2 rounded-full bg-sage/40" /><span className="h-2 w-2 rounded-full bg-sage/40" /></div>
-    </aside>
-    <main className="mx-auto max-w-7xl px-5 py-6 lg:ms-24 lg:px-10 lg:py-10">
-      <header className="mb-10 flex flex-wrap items-start justify-between gap-5">
-        <div><p className="mb-2 text-sm font-medium text-sage">{today} <span className="mx-2 text-gold">/</span> {t("today")}</p><h1 className="serif max-w-2xl text-4xl leading-tight text-forest md:text-6xl">{t("greeting")}</h1><p className="mt-4 max-w-xl text-sm leading-6 text-ink/60">{t("noJudgment")}</p></div>
-        <div className="flex items-center gap-3"><label className="sr-only" htmlFor="locale">{t("language")}</label><select id="locale" value={locale} onChange={(event) => setLocale(event.target.value as Locale)} className="rounded-full border border-forest/15 bg-white/70 px-3 py-2 text-xs font-bold text-forest outline-none focus:ring-2 focus:ring-gold">{locales.map((item) => <option key={item} value={item}>{localeNames[item]}</option>)}</select><div className="flex h-10 w-10 items-center justify-center rounded-full bg-sage/20 font-bold text-forest">R</div></div>
-      </header>
-      <div className="grid gap-6 xl:grid-cols-[1.15fr_.85fr]">
-        <Card className="paper-line overflow-hidden p-7 md:p-9"><div className="flex items-start justify-between gap-5"><div><Eyebrow>{t("intention")}</Eyebrow><h2 className="serif max-w-lg text-3xl leading-tight text-forest">{t("intentionText")}</h2></div><span className="text-3xl text-gold">↗</span></div><div className="mt-10 flex flex-wrap items-end justify-between gap-6"><div><p className="text-xs font-bold uppercase tracking-[.15em] text-sage">{t("progress")}</p><p className="mt-1 text-4xl font-semibold text-forest">{data.progress.percentage}<span className="text-lg text-sage">%</span></p></div><div className="min-w-[220px] flex-1 md:max-w-sm"><div className="mb-2 flex justify-between text-xs text-ink/60"><span>{completionLabel} {t("openTasks").toLowerCase()}</span><span>{t("streakSafe")}</span></div><Progress value={data.progress.percentage} /></div></div></Card>
-        <Card className="bg-forest p-7 text-ivory"><div className="flex items-start justify-between"><div><Eyebrow>{t("focus")}</Eyebrow><p className="serif text-3xl">{data.focusMinutes} <span className="text-base text-sage">{t("minutes")}</span></p></div><span className="rounded-full border border-gold/40 px-3 py-1 text-xs text-gold">25:00</span></div><div className="my-6 h-px bg-ivory/15"/><p className="max-w-xs text-sm leading-6 text-ivory/70">{t("focusHint")}</p><Button className="mt-6 bg-gold text-forest hover:bg-ivory">{t("begin")}</Button></Card>
+  return <>
+    <header className="masthead">
+      <div className="wrap row">
+        <div className="brand">
+          <svg aria-hidden="true" viewBox="0 0 40 44" width="36" height="40">
+            <path d="M4 40V20Q4 11 20 3Q36 11 36 20V40Z" fill="none" stroke="currentColor" strokeWidth="2"/>
+            <path d="M12 40V23Q12 18 20 13Q28 18 28 23V40" fill="none" stroke="currentColor" strokeWidth="2"/>
+            <circle cx="20" cy="29" r="3" fill="currentColor"/>
+          </svg>
+          HASIB
+        </div>
+        <label className="language">
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+            <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/>
+          </svg>
+          <select id="locale" aria-label={t("language")} value={locale} onChange={event => setLocale(event.target.value as Locale)}>
+            {locales.map(item => <option key={item} value={item}>{localeNames[item]}</option>)}
+          </select>
+        </label>
       </div>
-      <div className="mt-7 grid gap-6 lg:grid-cols-[1.35fr_.65fr]">
-        <Card className="p-7"><div className="mb-6 flex items-end justify-between"><div><Eyebrow>{t("progress")}</Eyebrow><h2 className="serif text-3xl text-forest">{t("goals")}</h2></div><Button className="bg-transparent px-0 text-forest underline decoration-gold underline-offset-4 hover:bg-transparent">{t("addGoal")}</Button></div><div className="space-y-6">{data.goals.map((goal) => <div key={goal.id}><div className="mb-2 flex justify-between gap-4"><div><p className="font-semibold text-forest">{goal.title}</p><p className="mt-1 text-xs text-ink/55">{goal.description}</p></div><span className="text-sm font-semibold text-sage">{goal.progress}%</span></div><Progress value={goal.progress} /></div>)}</div></Card>
-        <Card className="p-7"><div className="flex items-start justify-between"><div><Eyebrow>{t("habits")}</Eyebrow><h2 className="serif text-3xl text-forest">{t("routine")}</h2></div><span className="text-2xl text-gold">✦</span></div><div className="mt-5 space-y-3">{data.habits.map((habit) => <div key={habit.name} className="flex items-center justify-between rounded-2xl bg-ivory px-3 py-3"><div className="flex items-center gap-3"><span className={`h-2.5 w-2.5 rounded-full ${habit.completedToday ? "bg-sage" : "border border-sage/50"}`} /><span className="text-sm font-medium">{habit.name}</span></div><span className="text-xs font-bold text-sage">{habit.streak} {t("days")}</span></div>)}</div></Card>
+    </header>
+
+    <main className="wrap">
+      <div className="intro">
+        <Eyebrow>{t("today")} · {today}</Eyebrow>
+        <h1>{t("greeting")}</h1>
+        <p>{t("noJudgment")}</p>
       </div>
-      <div className="mt-7 grid gap-6 md:grid-cols-3">
-        <Card className="p-6"><Eyebrow>{t("rewards")}</Eyebrow><div className="flex items-end justify-between"><p className="serif text-4xl text-forest">{data.rewardsPoints}</p><Badge tone="gold">{t("points")}</Badge></div><p className="mt-4 text-xs leading-5 text-ink/55">{t("noJudgment")}</p></Card>
-        <Card className="p-6"><Eyebrow>{t("sadaqah")}</Eyebrow><p className="serif text-2xl text-forest">{t("service")}</p><div className="mt-4 flex flex-wrap gap-2">{data.recentSadaqah.map((item, index) => <Badge key={`${item.type}-${index}`} tone={item.status === "VERIFIED" ? "sage" : "gold"}>{item.type} · {item.status.replace("_", " ")}</Badge>)}</div></Card>
-        <Card className="p-6"><Eyebrow>{t("tadhkirah")}</Eyebrow><p className="serif text-2xl text-forest">{t("prompt")}</p></Card>
+
+      <div className="grid">
+        <Card className="intention">
+          <Eyebrow>{t("intention")}</Eyebrow>
+          <h2>{t("intentionText")}</h2>
+          <div className="progress-summary">
+            <div>
+              <Eyebrow>{t("progress")}</Eyebrow>
+              <strong className="number">{data.progress.percentage}%</strong>
+            </div>
+            <div className="completion">
+              <div className="row completion-labels">
+                <span><bdi dir="ltr">{completionLabel}</bdi> {t("openTasks").toLowerCase()}</span>
+                <span>{t("streakSafe")}</span>
+              </div>
+              <Progress value={data.progress.percentage} />
+            </div>
+          </div>
+        </Card>
+        <Card className="focus">
+          <div className="row">
+            <Eyebrow>{t("focus")}</Eyebrow>
+            <span className="timer" dir="ltr">25:00</span>
+          </div>
+          <p><strong className="number">{data.focusMinutes}</strong> {t("minutes")}</p>
+          <p className="hint">{t("focusHint")}</p>
+          <Button>{t("begin")}</Button>
+        </Card>
+        <Card>
+          <div className="row">
+            <div><Eyebrow>{t("progress")}</Eyebrow><h2>{t("goals")}</h2></div>
+            <Button className="link">{t("addGoal")}</Button>
+          </div>
+          {!data.goals.length && <p className="empty">{t("empty")}</p>}
+          {data.goals.map(goal => <div className="goal" key={goal.id}>
+            <div className="row"><strong>{goal.title}</strong><span>{goal.progress}%</span></div>
+            {goal.description && <p>{goal.description}</p>}
+            <Progress value={goal.progress} />
+          </div>)}
+        </Card>
+        <Card>
+          <Eyebrow>{t("habits")}</Eyebrow>
+          <h2>{t("routine")}</h2>
+          {!data.habits.length && <p className="empty">{t("empty")}</p>}
+          {data.habits.map((habit, i) => <div key={i} className="row habit">
+            <span className={habit.completedToday ? "done" : ""}>{habit.name}</span>
+            <small>{habit.streak} {t("days")}</small>
+          </div>)}
+        </Card>
       </div>
-      <footer className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-forest/10 pt-5 text-xs text-ink/45"><span>{t("tagline")}</span><span>{isFetching ? t("sync") : isError || !sessionStorage.getItem("hasib.accessToken") ? t("preview") : ""}</span></footer>
+
+      <div className="grid details">
+        <Card>
+          <Eyebrow>{t("rewards")}</Eyebrow>
+          <div className="row"><strong className="number">{data.rewardsPoints}</strong><Badge tone="gold">{t("points")}</Badge></div>
+          <p className="hint">{t("noJudgment")}</p>
+        </Card>
+        <Card>
+          <Eyebrow>{t("sadaqah")}</Eyebrow>
+          <h2>{t("service")}</h2>
+          <div className="badges">
+            {data.recentSadaqah.map((item, index) => <Badge key={index} tone={item.status === "VERIFIED" ? "sage" : "gold"}>
+              {translate(locale, item.type)} · {translate(locale, item.status)}
+            </Badge>)}
+          </div>
+        </Card>
+        <Card>
+          <Eyebrow>{t("tadhkirah")}</Eyebrow>
+          <h2>{t("prompt")}</h2>
+        </Card>
+      </div>
+      <footer className="row">
+        <span>{t("tagline")}</span>
+        <span>{isFetching ? t("sync") : isError || !sessionStorage.getItem("hasib.accessToken") ? t("preview") : ""}</span>
+      </footer>
     </main>
-  </div>;
+  </>;
 }
 export default App;
