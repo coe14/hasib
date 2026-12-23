@@ -1,5 +1,7 @@
 # HASIB mobile
 
+See the [Samsung HTTPS and Expo Go checklist](DEVICE-TEST.md) for a private API and disposable test account.
+
 From the workspace root, run `pnpm --filter @hasib/mobile start` and open the project in a compatible Expo SDK 54 client. Today offers a local timer and reflection without signing in.
 
 For account features, set `EXPO_PUBLIC_API_URL` in the ignored `apps/mobile/.env.local` to the device-accessible HTTPS base URL including `/api`. HTTP is allowed only for localhost, 127.0.0.1, [::1] and the Android emulator host 10.0.2.2. Device network policies may still require HTTPS. Restart Expo after changing the address. This value is public in the bundle. Never copy the server's database credentials or JWT secret into mobile configuration.
