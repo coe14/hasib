@@ -5,6 +5,15 @@
     "version": "1.0.0",
     "orientation": "default",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#F7F5EF"
+    "backgroundColor": "#F7F5EF",
+    "plugins": [
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": true,
+          "faceIDPermission": false
+        }
+      ]
+    ]
   }
 }
