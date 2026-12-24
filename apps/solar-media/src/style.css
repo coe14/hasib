@@ -1,0 +1,64 @@
+:root{font:16px/1.55 "Segoe UI",Arial,sans-serif;background:#f6f6f0;color:#142f30;--pine:#11393a;--sun:#ffcb66}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{background:transparent;border:none;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:10px 15px;border-radius:30px}
+button:hover{background:#133e3912}
+:focus-visible{outline:3px solid #c47113;outline-offset:3px}
+.wrap{width:min(1190px,92%);margin:auto}
+.row,nav,.actions,.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.row{justify-content:space-between}
+header{background:white;border-bottom:1px solid #17393814;margin-bottom:30px}
+header .row{min-height:80px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:27px;letter-spacing:-1.2px}
+.brand i{width:35px;height:35px;display:block;border-radius:50%;background:linear-gradient(transparent 55%,white 55% 60%,var(--pine) 60% 70%,white 70% 75%,var(--pine) 75%),#f6ac37}
+nav button,.filters button{font-size:14px;color:#536766}
+button[aria-pressed=true]{background:#e1ede8;color:#134f46}
+.primary,.filters button[aria-pressed=true]{background:var(--pine);color:white}
+.primary:hover{background:#20605a}
+.primary b{font-size:20px;line-height:1;color:var(--sun)}
+.hero{padding:clamp(32px,5vw,72px);background:linear-gradient(90deg,#092e32 0%,#0e3236ef 22%,transparent 76%),url('/studies/daylight.webp') center 42%/cover;color:white;border-radius:26px;min-height:340px}
+.eyebrow,.meta{font-size:12px;text-transform:uppercase;font-weight:700;letter-spacing:.14em}
+.eyebrow{color:var(--sun);display:flex;align-items:center;gap:10px}
+.eyebrow:before{content:"";height:2px;width:28px;background:currentColor}
+h1{font:normal clamp(40px,5vw,71px)/1.12 Georgia,serif;margin:16px 0;letter-spacing:-.04em;max-width:16ch}
+.hero p{max-width:41ch;color:#eef8f2;font-size:17px}
+.hero button{background:var(--sun);color:#132f30;margin-top:25px;padding:13px 22px}
+.hero button:hover{background:#ffd78b}
+.bar{margin:36px 0 22px}
+h2{font-size:clamp(24px,3vw,31px);letter-spacing:-.8px;line-height:1.25}
+.filters{gap:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:22px;margin-bottom:50px}
+article{min-width:0}
+.card{text-align:start;padding:0;width:100%;display:block;overflow:hidden;border-radius:19px;background:white;border:1px solid #15404116}
+.card:hover{background:white;box-shadow:0 9px 26px #142f3015}
+.cover{display:block;aspect-ratio:16/9;position:relative;background:radial-gradient(circle at 73% 24%,#ffdd88 0 8%,transparent 8.5%),linear-gradient(155deg,#44696a,#133337)}
+.cover img{width:100%;height:100%;object-fit:cover}
+.play,small{position:absolute;bottom:13px;background:#092627cd;color:white;border-radius:7px;display:grid;place-items:center}
+.play{inset-inline-start:15px;border:1px solid #fff7;border-radius:50%;width:40px;height:40px}
+small{inset-inline-end:15px;font-size:12px;padding:2px 9px}
+.meta,strong{display:block;margin-inline:20px}
+.meta{margin-top:17px;color:#466d61}
+strong{font-size:20px;margin-block:4px 20px;overflow-wrap:anywhere}
+dialog{width:min(820px,96vw);max-width:96vw;max-height:94dvh;border:0;border-radius:22px;padding:clamp(14px,3vw,28px);color:inherit}
+dialog:has(form){width:min(490px,94vw)}
+dialog::backdrop{background:#071f23b8}
+.top{flex-wrap:nowrap;margin-bottom:18px;overflow-wrap:anywhere}
+.close{font-size:25px;padding:0;min-width:40px;background:#eff2eb}
+video,iframe{display:block;width:100%;aspect-ratio:16/9;max-height:65vh;min-height:205px;background:black;border:none;border-radius:12px}
+form,label{display:grid;gap:10px;min-width:0}
+input,select,textarea{padding:9px;border:1px solid #bacac5;border-radius:9px;width:100%;min-width:0;background:white}
+label{font-size:14px;font-weight:600;gap:4px}
+.divider{text-align:center;color:#4c7063}
+dialog p{margin-block:12px;font-size:14px}
+[role=alert],#remove{color:#932f18}
+@media(max-width:720px){
+nav{order:3;width:100%}
+header{margin-bottom:15px}
+.hero{padding:27px 19px;min-height:0;background-position:64% center;background-image:linear-gradient(90deg,#092e32ef,#0e32366b),url('/studies/daylight.webp')}
+.hero p{font-size:15px}
+.filters button,header button{padding:9px 10px}
+.actions{gap:4px}
+.grid{gap:16px}
+}
