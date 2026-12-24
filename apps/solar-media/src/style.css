@@ -62,3 +62,12 @@ header{margin-bottom:15px}
 .actions{gap:4px}
 .grid{gap:16px}
 }
+[hidden]{display:none!important}
+.talks{background-image:linear-gradient(90deg,#212138f5,#24233cba 42%,transparent),url('/studies/storage.webp')}
+.frame{aspect-ratio:16/9;min-height:205px;background:#111}
+.frame iframe{border-radius:0;height:100%;max-height:none}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+button:disabled{opacity:.5;cursor:default}
+.caption,.text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9;padding:14px;border-radius:12px}
+.caption{background:#17393a;color:white;font-size:20px;min-height:70px;text-align:center}
+.text{background:#f4f5ef;max-height:220px;overflow:auto}

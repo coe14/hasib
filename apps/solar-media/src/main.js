@@ -1,7 +1,9 @@
+import {attachYouTube} from './youtube.js'
+import {parseTrack,youtubeID} from './captions.js'
 import './style.css'
 import {t} from './i18n.js'
 import {records,put,remove} from './store.js'
-import {mediaURL,attachSolar} from './solar.js'
+import {safeURL,mediaURL,attachSolar} from './solar.js'
 
 const root=document.querySelector('#app')
 const modal=document.createElement('dialog')
@@ -12,25 +14,25 @@ const samples=['daylight','tilt','storage'].map((name,i)=>({
   url:'/studies/'+name+'.webm',poster:'/studies/'+name+'.webp'
 }))
 const label=item=>item.key?t(item.key):item.title
-let entries=[],filter='all',problem=false,release=()=>{}
+let talks=false,entries=[],filter='all',problem=false,release=()=>{}
 const escape=s=>String(s).replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';')
 const icon='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 3L21 12L6 21Z" fill="currentColor"/></svg>'
 
 function render(){
-  const list=[...entries,...samples].filter(item=>filter==='all'||item.category===filter)
+  const list=talks?entries.filter(item=>item.youtube):[...entries,...samples].filter(item=>!item.youtube).filter(item=>filter==='all'||item.category===filter)
   root.innerHTML=`
     <header><div class="wrap row"><div class="brand" dir="ltr"><i></i>Solara</div>
-      <nav><button aria-pressed="true">${t('solar')}</button></nav>
-      <div class="actions"><button class="primary" id="add"><b aria-hidden="true">＋</b> ${t('add')}</button></div>
+      <nav><button aria-pressed="${!talks}">${t('solar')}</button><button aria-pressed="${talks}">${t('motivation')}</button></nav>
+      <div class="actions"><button class="primary" id="add"><b aria-hidden="true">＋</b> ${t(talks?'addTalk':'add')}</button></div>
     </div></header>
     <main class="wrap">
-      <section class="hero">
-        <div class="eyebrow">${t('featured')}</div>
-        <h1>${t('hero')}</h1><p>${t('desc')}</p>
-        <button id="watch">${icon} ${t('play')}</button>
+      <section class="hero ${talks?'talks':''}">
+        <div class="eyebrow">${t(talks?'motivation':'featured')}</div>
+        <h1>${t(talks?'inspire':'hero')}</h1><p>${t(talks?'ideas':'desc')}</p>
+        <button id="watch">${icon} ${t(talks?'addTalk':'play')}</button>
       </section>
-      <div class="row bar"><h2>${t('library')}</h2>
-        <div class="filters">${['all',...categories].map(c=>`<button data-category="${c}" aria-pressed="${filter===c}">${t(c)}</button>`).join('')}</div>
+      <div class="row bar"><h2>${t(talks?'talks':'library')}</h2>
+        <div class="filters" ${talks?'hidden':''}>${['all',...categories].map(c=>`<button data-category="${c}" aria-pressed="${filter===c}">${t(c)}</button>`).join('')}</div>
       </div>
       ${problem?'<p role="alert">'+t('db')+'</p>':''}
       <div class="grid">${list.map((item,i)=>`
@@ -44,11 +46,12 @@ function render(){
             <span class="meta">${t(item.category)}</span>
             <strong dir="auto">${escape(label(item))}</strong>
           </button>
-        </article>`).join('')||'<p>'+t('empty')+'</p>'}
+        </article>`).join('')||'<p>'+t(talks?'emptyTalk':'empty')+'</p>'}
       </div>
     </main>`
+  root.querySelectorAll('nav button').forEach((el,i)=>el.onclick=()=>{talks=!!i;filter='all';render()})
   root.querySelector('#add').onclick=add
-  root.querySelector('#watch').onclick=()=>openVideo(samples[0])
+  root.querySelector('#watch').onclick=()=>talks?add():openVideo(samples[0])
   root.querySelectorAll('[data-category]').forEach(el=>el.onclick=()=>{filter=el.dataset.category;render()})
   root.querySelectorAll('[data-index]').forEach(el=>el.onclick=()=>openVideo(list[el.dataset.index]))
 }
@@ -61,8 +64,36 @@ function dialog(title,body){
 modal.onclose=()=>{release();release=()=>{};modal.replaceChildren()}
 function error(key){modal.querySelector('[role=alert]').textContent=t(key)}
 
+function addTalk(){
+  dialog(t('addTalk'),`<form>
+    <label>${t('title')}<input name="title" required maxlength="130"></label>
+    <label>${t('embed')}<input name="url" required dir="ltr" placeholder="https://www.youtube.com/embed/…"></label>
+    <p>${t('optional')}</p>
+    <label>${t('file')}<input type="file" name="file" accept=".vtt,.srt"></label>
+    <label>${t('track')}<input name="link" dir="ltr" placeholder="https://…"></label>
+    <label>${t('transcript')}<textarea name="transcript" lang="am" dir="ltr" rows="3"></textarea></label>
+    <p>${t('privacy')}</p><button class="primary">${t('save')}</button>
+  </form>`)
+  const form=modal.querySelector('form')
+  form.onsubmit=async event=>{
+    event.preventDefault()
+    const fields=new FormData(form)
+    const youtube=youtubeID(fields.get('url').trim()),title=fields.get('title').trim()
+    const raw=fields.get('link').trim(),link=safeURL(raw)
+    const file=form.elements.file.files[0]
+    if(!youtube||!title||(raw&&!link)||(file&&(raw||!/[.](vtt|srt)$/i.test(file.name))))return error('badTalk')
+    let track
+    if(file){
+      try{track=await file.text()}catch{return error('trackError')}
+      if(!parseTrack(track).length)return error('trackError')
+    }
+    await save([{youtube,title,link,track,transcript:fields.get('transcript').trim(),category:'motivation',format:'YouTube'}])
+  }
+}
+
 function add(){
-  dialog(t('add'),`<form>
+  if(talks)return addTalk()
+  dialog(t(talks?'addTalk':'add'),`<form>
     <label>${t('select')}<input name="files" type="file" multiple accept=".mp4,.webm"></label>
     <div class="divider">${t('or')}</div>
     <label>${t('url')}<input name="url" dir="ltr" placeholder="https://…"></label>
@@ -98,7 +129,7 @@ async function save(items){
 function openVideo(item){
   dialog(label(item),`<div class="player"></div>
     ${item.key?'<p>'+t('info')+'</p>':'<button id="remove">'+t('remove')+'</button>'}`)
-  release=attachSolar(modal.querySelector('.player'),item,()=>error('failed'))
+  release=item.youtube?attachYouTube(modal.querySelector('.player'),item):attachSolar(modal.querySelector('.player'),item,()=>error('failed'))
   if(!item.key)modal.querySelector('#remove').onclick=async()=>{
     if(!confirm(t('confirm')))return
     try{await remove(item.id);entries=await records();modal.close();render()}catch{error('db')}

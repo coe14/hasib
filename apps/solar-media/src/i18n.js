@@ -29,6 +29,23 @@ const en={
   "db": "Browser storage unavailable or full. Check site permissions and free space.",
   "privacy": "Saved only in this browser.",
   "info": "Illustrative animation. The bar shows relative output, not measured data.",
-  "language": "Language"
+  "language": "Language",
+  "motivation": "Motivation",
+  "talks": "My talks",
+  "inspire": "A little perspective",
+  "ideas": "Build a personal collection of talks with Amharic captions and transcripts.",
+  "addTalk": "Add a talk",
+  "embed": "Official YouTube embed URL",
+  "file": "Amharic captions (.vtt or .srt)",
+  "track": "External caption URL",
+  "transcript": "Amharic transcript",
+  "cc": "Amharic captions",
+  "trackError": "Cannot load captions. Check the file or server sharing settings.",
+  "badTalk": "Enter a title and a valid YouTube embed URL. Choose a single valid caption source.",
+  "noTrack": "No Amharic track attached. Check the player for available captions.",
+  "blocked": "Player unavailable. Check your connection and video permissions.",
+  "optional": "Optional",
+  "emptyTalk": "Add your first talk with a YouTube embed link.",
+  "off": "Off"
 }
 export const t=key=>en[key]??key
