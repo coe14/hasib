@@ -71,3 +71,21 @@ button:disabled{opacity:.5;cursor:default}
 .caption,.text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9;padding:14px;border-radius:12px}
 .caption{background:#17393a;color:white;font-size:20px;min-height:70px;text-align:center}
 .text{background:#f4f5ef;max-height:220px;overflow:auto}
+#language{width:auto;font-size:14px;border-radius:30px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.picker{padding:12px;border:1px dashed #718e83;border-radius:9px;cursor:pointer;overflow-wrap:anywhere}
+input:focus-visible+.picker{outline:3px solid #c47113}
+:lang(ar),:lang(am){letter-spacing:normal}
+h1:lang(ar),h1:lang(am){font-family:inherit;line-height:1.35;font-size:clamp(32px,4vw,56px)}
+[dir=rtl] .hero{background-image:linear-gradient(270deg,#092e32 0%,#0e3236ed 25%,transparent 95%),url('/studies/daylight.webp')}
+[dir=rtl] .talks{background-image:linear-gradient(270deg,#212138f5,#24233cba 42%,transparent),url('/studies/storage.webp')}
+:lang(am) .meta,:lang(am) .eyebrow,:lang(ar) .meta,:lang(ar) .eyebrow{font-size:15px}
+@media(max-width:540px){
+header .row{gap:8px}
+.brand{font-size:21px;gap:6px}
+.brand i{width:26px;height:26px}
+.actions{flex:1;justify-content:flex-end}
+#language{max-width:100px;padding:7px}
+nav{justify-content:center}
+.hero p{color:white;text-shadow:0 1px 4px #092e32}
+}

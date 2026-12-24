@@ -1,7 +1,7 @@
 import {attachYouTube} from './youtube.js'
 import {parseTrack,youtubeID} from './captions.js'
 import './style.css'
-import {t} from './i18n.js'
+import {t,setLocale,locale} from './i18n.js'
 import {records,put,remove} from './store.js'
 import {safeURL,mediaURL,attachSolar} from './solar.js'
 
@@ -23,7 +23,7 @@ function render(){
   root.innerHTML=`
     <header><div class="wrap row"><div class="brand" dir="ltr"><i></i>Solara</div>
       <nav><button aria-pressed="${!talks}">${t('solar')}</button><button aria-pressed="${talks}">${t('motivation')}</button></nav>
-      <div class="actions"><button class="primary" id="add"><b aria-hidden="true">＋</b> ${t(talks?'addTalk':'add')}</button></div>
+      <div class="actions"><select id="language" aria-label="${t('language')}"><option value="en">English</option><option value="am">አማርኛ</option><option value="ar">العربية</option></select><button class="primary" id="add"><b aria-hidden="true">＋</b> ${t(talks?'addTalk':'add')}</button></div>
     </div></header>
     <main class="wrap">
       <section class="hero ${talks?'talks':''}">
@@ -49,6 +49,9 @@ function render(){
         </article>`).join('')||'<p>'+t(talks?'emptyTalk':'empty')+'</p>'}
       </div>
     </main>`
+  const language=root.querySelector('#language')
+  language.value=locale
+  language.onchange=()=>{setLocale(language.value);render()}
   root.querySelectorAll('nav button').forEach((el,i)=>el.onclick=()=>{talks=!!i;filter='all';render()})
   root.querySelector('#add').onclick=add
   root.querySelector('#watch').onclick=()=>talks?add():openVideo(samples[0])
@@ -59,13 +62,20 @@ function render(){
 function dialog(title,body){
   modal.innerHTML=`<div class="row top"><h2 dir="auto">${escape(title)}</h2><button class="close" aria-label="${t('close')}">×</button></div>${body}<p role="alert"></p>`
   modal.querySelector('.close').onclick=()=>modal.close()
+  modal.querySelectorAll('input[type=file]').forEach(input=>{
+    const text=document.createElement('span')
+    text.className='picker'
+    text.textContent=t('browse')
+    input.after(text)
+    input.onchange=()=>{text.textContent=Array.from(input.files,f=>f.name).join(', ')||t('browse')}
+  })
   modal.showModal()
 }
 modal.onclose=()=>{release();release=()=>{};modal.replaceChildren()}
 function error(key){modal.querySelector('[role=alert]').textContent=t(key)}
 
 function addTalk(){
-  dialog(t('addTalk'),`<form>
+  dialog(t('addTalk'),`<form novalidate>
     <label>${t('title')}<input name="title" required maxlength="130"></label>
     <label>${t('embed')}<input name="url" required dir="ltr" placeholder="https://www.youtube.com/embed/…"></label>
     <p>${t('optional')}</p>
@@ -93,7 +103,7 @@ function addTalk(){
 
 function add(){
   if(talks)return addTalk()
-  dialog(t(talks?'addTalk':'add'),`<form>
+  dialog(t(talks?'addTalk':'add'),`<form novalidate>
     <label>${t('select')}<input name="files" type="file" multiple accept=".mp4,.webm"></label>
     <div class="divider">${t('or')}</div>
     <label>${t('url')}<input name="url" dir="ltr" placeholder="https://…"></label>
