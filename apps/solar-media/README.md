@@ -1,14 +1,14 @@
 # Solara
 
-A standalone browser library for solar demonstrations and motivational talks. Select English, አማርኛ or العربية in the header. The language is saved locally and Arabic switches the document to RTL.
+A browser library in the HASIB workspace at `apps/solar-media` for solar demonstrations and motivational talks. Select English, አማርኛ or العربية in the header. The language is saved locally and Arabic switches the document to RTL.
 
 ## Run
 
-Use Node 22.14+ and npm. Run `npm ci`, then `npm run dev -- --host 127.0.0.1 --port 5187 --strictPort`. Open http://127.0.0.1:5187. The same browser profile, hostname and port must be used to see previously saved entries.
+Use Node 22.14+ and pnpm. From the HASIB root run `pnpm --filter solar-media install --frozen-lockfile`, then `cd apps/solar-media` and `pnpm dev --host 127.0.0.1 --port 5187 --strictPort`. Open http://127.0.0.1:5187. The same browser profile, hostname and port must be used to see previously saved entries.
 
-- `npm test` runs parser, URL and localization tests.
+- `pnpm test` runs parser, URL and localization tests.
 - `node tools/browser.mjs` uses installed Chrome in a temporary profile. The YouTube clock is simulated. No Google login or external clip is needed.
-- `npm run build` builds dist. Serve it over HTTP(S), with the site at the origin root.
+- `pnpm build` builds dist. Serve it over HTTP(S), with the site at the origin root.
 - `node tools/render.mjs` re-records the three original silent 12-second illustrations using Chrome. The output bar demonstrates relative variation only.
 
 ## Curate solar videos
