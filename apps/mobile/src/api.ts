@@ -1,7 +1,7 @@
 import { toByteArray } from "base64-js";
 import {
   donationCreateSchema, donationTransitionSchema, goalCreateSchema, loginSchema,
-  registerSchema, rewardCreateSchema, type DashboardDto, type DonationDto,
+  rewardCreateSchema, type DashboardDto, type DonationDto,
   type GoalDetailDto, type SessionDto,
 } from "@hasib/shared";
 
@@ -72,14 +72,13 @@ async function request<T>(base: string, path: string, body?: object, token?: str
   }
 }
 
-export async function signIn(email: string, password: string, name?: string) {
+export async function signIn(email: string, password: string) {
   const base = apiBase();
   const credentials = { email: email.trim(), password };
-  const input = name === undefined ? loginSchema.safeParse(credentials)
-    : registerSchema.safeParse({ ...credentials, name: name.trim() });
+  const input = loginSchema.safeParse(credentials);
   if (!input.success) throw new ApiError("invalid");
   const { accessToken, refreshToken } = await request<SessionDto>(
-    base, name === undefined ? "/auth/login" : "/auth/register", input.data);
+    base, "/auth/login", input.data);
   const session = { base, email: credentials.email, accessToken, refreshToken };
   await writeSession(session);
   return createClient(session);

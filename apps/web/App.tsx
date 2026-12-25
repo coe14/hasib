@@ -1,3 +1,10 @@
+import { Log } from "./components/giving/Log.js";
+import { Reminders } from "./components/Reminders.js";
+import { Register } from "./components/Register.js";
+import { Footer } from "./components/Footer.js";
+import { Starter } from "./components/Starter.js";
+import { Focus } from "./components/Focus.js";
+import { AddItem } from "./components/AddItem.js";
 import { Reflection } from "./components/Reflection.js";
 import { TaskActions } from "./components/TaskActions.js";
 import { useEffect, useState } from "react";
@@ -30,6 +37,7 @@ function App() {
   function resetSession() {
     setSession(null);
     client.removeQueries({ queryKey: ["dashboard"] });
+    client.removeQueries({ queryKey: ["donations"] });
   }
 
   useEffect(() => {
@@ -99,30 +107,36 @@ function App() {
 
     <main className="wrap">
       {!session && !preview ? (
-        <Card className="sign-in">
-          <h1>{t("login")}</h1>
+        <>
+        <Starter locale={locale} preview={() => { setPreview(true); window.scrollTo(0, 0); }} />
+        <Card id="signin" className="sign-in">
+          <h2>{t("login")}</h2>
           <p>{t("guest")}</p>
           <form onSubmit={login} method="post">
             <label>{t("email")}<input type="email" name="email" dir="ltr" autoComplete="username" required /></label>
             <label>{t("password")}<input type="password" name="password" autoComplete="current-password" required minLength={8} maxLength={128} /></label>
             {notice && <p role="alert">{t(notice)}</p>}
             <Button type="submit" disabled={busy}>{t(busy ? "sync" : "login")}</Button>
-            <Button className="preview" disabled={busy} onClick={() => setPreview(true)}>{t("preview")}</Button>
           </form>
         </Card>
-      ) : dashboard.isError ? (
+        </>
+      ) : dashboard.isError && !data ? (
         <Card><RequestError locale={locale} retry={() => void dashboard.refetch()} /></Card>
       ) : !data ? <p role="status">{t("sync")}</p> : <>
+        {dashboard.isError && <RequestError locale={locale} retry={() => void dashboard.refetch()} />}
         <div className="intro">
           <Eyebrow>{t("today")} · {today}</Eyebrow>
           <h1>{t("greeting")}</h1>
           <p>{t("noJudgment")}</p>
         </div>
 
+        <Reminders key={data.userId ?? "sample"} owner={data.userId ?? "sample"} locale={locale} />
         <div className="grid">
           <Card className="intention">
             <Eyebrow>{t("intention")}</Eyebrow>
             <h2>{t("intentionText")}</h2>
+            {session && data.userId && <Reflection key={data.userId}
+              userId={data.userId} session={session} locale={locale} expire={expire} />}
             <div className="progress-summary">
               <div>
                 <Eyebrow>{t("progress")}</Eyebrow>
@@ -137,28 +151,26 @@ function App() {
               </div>
             </div>
           </Card>
-          <Card className="focus">
-            <div className="row">
-              <Eyebrow>{t("focus")}</Eyebrow>
-              <span className="timer" dir="ltr">25:00</span>
-            </div>
-            <p><strong className="number">{data.focusMinutes}</strong> {t("minutes")}</p>
-            <p className="hint">{t("focusHint")}</p>
-            <Button>{t("begin")}</Button>
-          </Card>
+          <Focus key={data.userId ?? "preview"} owner={data.userId ?? "preview"}
+            locale={locale} minutes={data.focusMinutes} />
           <Card>
             <div className="row">
               <div><Eyebrow>{t("progress")}</Eyebrow><h2>{t("goals")}</h2></div>
-              <Button className="link">{t("addGoal")}</Button>
+              {session && <AddItem session={session} locale={locale}
+                reload={() => dashboard.refetch()} expire={expire} />}
             </div>
             {!data.goals.length && <Empty locale={locale} />}
             {data.goals.map(goal => <div className="goal" key={goal.id}>
               <div className="row"><strong>{goal.title}</strong><span>{goal.progress}%</span></div>
               {goal.description && <p>{goal.description}</p>}
               <Progress value={goal.progress} />
+              {session && <>
+                <TaskActions tasks={(data.tasks ?? []).filter(task => task.goalId === goal.id)}
+                  locale={locale} session={session} reload={() => dashboard.refetch()} expire={expire} />
+                {goal.status === "ACTIVE" && <AddItem goalId={goal.id} session={session}
+                  locale={locale} reload={() => dashboard.refetch()} expire={expire} />}
+              </>}
             </div>)}
-            {session && data.tasks && <TaskActions tasks={data.tasks} locale={locale}
-              session={session} reload={() => dashboard.refetch()} expire={expire} />}
           </Card>
           <Card>
             <Eyebrow>{t("habits")}</Eyebrow>
@@ -190,16 +202,20 @@ function App() {
           <Card>
             <Eyebrow>{t("tadhkirah")}</Eyebrow>
             <h2>{t("prompt")}</h2>
-            {session && data.userId && <Reflection key={data.userId}
-              userId={data.userId} session={session} locale={locale} expire={expire} />}
           </Card>
         </div>
-        <footer className="row">
-          <span>{t("tagline")}</span>
-          <span>{dashboard.isFetching ? t("sync") : preview ? t("preview") : ""}</span>
-        </footer>
+        {session && data.userId && <Log key={"giving-" + data.userId} owner={data.userId} session={session}
+          locale={locale} refresh={() => dashboard.refetch()} expire={expire} />}
+        <p role="status">{dashboard.isFetching ? t("sync") : preview ? t("preview") : ""}</p>
       </>}
     </main>
+    <Footer locale={locale} change={setLocale}>
+      {!session && <Register locale={locale} disabled={busy} signedIn={client => {
+        setPreview(false);
+        setNotice(undefined);
+        setSession(client);
+      }} />}
+    </Footer>
   </>;
 }
 export default App;

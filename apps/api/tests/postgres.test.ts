@@ -49,6 +49,28 @@ describe.skipIf(process.env.HASIB_PG_TEST !== "1")("PostgreSQL guardrails", () =
     expect(read.body).toEqual({ content: "first", revision: 1 });
   });
 
+  it("persists owned goals and tasks and serializes retries", async () => {
+    await post("owner", "goals", { title: "  " }).expect(400);
+    const goal = await post("owner", "goals", { title: "  Reading  " }, "goal-1").expect(201);
+    expect(goal.body.title).toBe("Reading");
+    await post("owner", "goals", { title: "Reading" }, "goal-1").expect(200);
+    const path = "goals/" + goal.body.id + "/tasks";
+    const input = { title: "Read a chapter" };
+    await post("second", path, input).expect(404);
+    await post("owner", path, { ...input, weight: 200 }).expect(400);
+    await post("owner", path, { title: " " }).expect(400);
+    const writes = await Promise.all(["first", "first", "second"].map(key => post("owner", path, input, key)));
+    expect(writes.map(r => r.status).sort()).toEqual([200, 201, 201]);
+    await post("owner", path, { title: "Another" }, "first").expect(409);
+    const read = await request(app).get("/api/dashboard")
+      .set("Authorization", "Bearer " + signAccessToken({ id: "owner" })).expect(200);
+    expect(read.body.tasks.filter((task: { goalId: string }) => task.goalId === goal.body.id)).toHaveLength(2);
+    expect(await db.milestone.count({ where: { goalId: goal.body.id } })).toBe(1);
+    expect(await db.auditLog.count({ where: { action: "TASK_CREATED" } })).toBe(2);
+    await db.goal.update({ where: { id: goal.body.id }, data: { status: "ARCHIVED" } });
+    await post("owner", path, input).expect(409);
+  });
+
   afterAll(async () => {
     try {
       if (created) await db.$executeRawUnsafe('DROP SCHEMA "' + schema + '" CASCADE');
@@ -157,9 +179,39 @@ describe.skipIf(process.env.HASIB_PG_TEST !== "1")("PostgreSQL guardrails", () =
     const record = await db.donation.findUniqueOrThrow({ where: { id: body.id }, include: { receipts: true } });
     expect(record.status).toBe("VERIFIED");
     expect(record.receipts).toHaveLength(2);
+    const log = await request(app).get("/api/donations").query({ type })
+      .set("Authorization", "Bearer " + signAccessToken({ id: owner })).expect(200);
+    expect(log.body.records.find((row: { id: string }) => row.id === body.id))
+      .toMatchObject({ status: "VERIFIED", receipts: [{ receiptUrl: prior.receiptUrl }, { receiptUrl }] });
     expect(record.receipts).toEqual(expect.arrayContaining([prior, expect.objectContaining({ receiptUrl })]));
     const logs = await db.auditLog.findMany({ where: { entityId: body.id, actorId: "reviewer" } });
     expect(logs).toMatchObject([{ createdAt: expect.any(Date), metadata: { to: "VERIFIED" } }]);
+  });
+
+  it("pages an owner's history, excludes private fields and scopes cursors to the filter", async () => {
+    const read = (id: string, query: object) => request(app).get("/api/donations").query(query)
+      .set("Authorization", "Bearer " + signAccessToken({ id }));
+    await request(app).get("/api/donations").expect(401);
+    await read("owner", { type: "OTHER" }).expect(400);
+    const userId = "reviewer";
+    const input = { type: "MOSQUE", note: "not for display" };
+    const first = await post(userId, "donations", input, "draft-once").expect(201);
+    await post(userId, "donations", input, "draft-once").expect(200);
+    await post(userId, "donations", { type: "FAMILY" }, "draft-once").expect(409);
+    expect(await db.auditLog.count({ where: { action: "DONATION_CREATED", entityId: first.body.id } })).toBe(1);
+    await db.donation.createMany({ data: Array.from({ length: 12 }, () => ({ userId, type: "MOSQUE" as const })) });
+    const page = await read(userId, { type: "MOSQUE" }).expect(200);
+    expect(page.headers["cache-control"]).toContain("no-store");
+    expect(page.body.records).toHaveLength(12);
+    const cursor = page.body.next;
+    await read("owner", { cursor }).expect(404);
+    await read(userId, { cursor, type: "FAMILY" }).expect(404);
+    const tail = await read(userId, { cursor, type: "MOSQUE" }).expect(200);
+    expect(tail.body.next).toBeNull();
+    expect(tail.body.records).toHaveLength(1);
+    expect(tail.body.records[0]).not.toHaveProperty("note");
+    const records = [...page.body.records, ...tail.body.records];
+    expect(new Set(records.map(row => row.id)).size).toBe(13);
   });
 
   it("seeds the disposable schema twice with stable records", async () => {

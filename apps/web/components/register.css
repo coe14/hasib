@@ -1,0 +1,23 @@
+.registration {
+  width: min(28rem,92vw);
+  max-height: 90dvh;
+  padding: clamp(1rem,4vw,2rem);
+  border: 1px solid var(--line);
+  border-radius: 1.4rem;
+  background: #fffefa;
+  color: var(--forest);
+}
+.registration::backdrop { background: #10251f88; }
+.registration fieldset { border: 0; min-width: 0; padding: 0; margin: 1rem 0 0; display: grid; gap: .75rem; }
+.registration input {
+  display: block;
+  width: 100%;
+  background: var(--ivory);
+  color: var(--forest);
+  border: 1px solid var(--sage);
+  padding: .7rem;
+  border-radius: .6rem;
+  font: inherit;
+}
+.registration button[type=submit] { background: var(--forest); color: var(--ivory); }
+.registration [role=alert] { color: #823a24; }

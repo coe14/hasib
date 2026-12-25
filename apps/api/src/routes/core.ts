@@ -1,8 +1,9 @@
 import { drafts } from "./drafts.js";
 import { fail } from "../middleware/errors.js";
+import { createHash } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { Router } from "express";
-import { donationCreateSchema, donationTransitionSchema, goalCreateSchema, receiptUrlSchema, requestKeySchema, rewardCreateSchema } from "@hasib/shared";
+import { donationCreateSchema, donationHistoryQuery, donationTransitionSchema, goalCreateSchema, taskCreateSchema, receiptUrlSchema, requestKeySchema, rewardCreateSchema } from "@hasib/shared";
 import type { Db } from "../lib/prisma.js";
 import { audit } from "../lib/audit.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
@@ -20,6 +21,10 @@ async function claim(tx: Prisma.TransactionClient, actorId: string, key: string,
   return true;
 }
 
+function creationKey(kind: string, input: object) {
+  return kind + ":" + createHash("sha256").update(JSON.stringify(input)).digest("hex");
+}
+
 const transitions: Record<string, string[]> = { DRAFT: ["PLEDGED", "CANCELLED"], PLEDGED: ["RECEIPT_SUBMITTED", "CANCELLED"], RECEIPT_SUBMITTED: ["VERIFIED", "REJECTED", "CANCELLED"], VERIFIED: [], REJECTED: [], CANCELLED: [] };
 export function coreRouter(db: Db) {
   const router = Router();
@@ -27,24 +32,57 @@ export function coreRouter(db: Db) {
   router.use(requireAuth(db));
   router.use("/reflection", drafts(db));
   router.get("/dashboard", async (req, res, next) => { try {
-    const userId = req.user!.id; const [goals, tasks, habits, focus, rewards, sadaqah, grants] = await Promise.all([
+    const userId = req.user!.id; const [goals, habits, focus, rewards, sadaqah, grants] = await Promise.all([
       db.goal.findMany({ where: { userId }, include: { milestones: { include: { tasks: true } } }, orderBy: { createdAt: "desc" } }),
-      db.task.findMany({ where: { milestone: { goal: { userId } } }, select: { id: true, title: true, status: true, weight: true } }),
       db.habit.findMany({ where: { userId }, orderBy: { createdAt: "asc" }, take: 5 }),
       db.focusSession.aggregate({ where: { userId }, _sum: { minutes: true } }),
       db.rewardLedger.aggregate({ where: { userId, reversedAt: null }, _sum: { points: true } }),
       db.donation.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 3, select: { type: true, status: true, createdAt: true } }),
       db.rewardLedger.findMany({ where: { userId, reversedAt: null }, select: { idempotencyKey: true } })
     ]);
+    const tasks = goals.flatMap(goal => goal.milestones.flatMap(milestone =>
+      milestone.tasks.map(task => ({ ...task, goalId: goal.id }))));
     const totalWeight = tasks.reduce((sum, task) => sum + task.weight, 0); const doneWeight = tasks.filter((task) => task.status === "DONE" || task.status === "EXCUSED").reduce((sum, task) => sum + task.weight, 0);
     const active = new Set(grants.map(grant => grant.idempotencyKey));
-    return res.json({ userId, tasks: tasks.map(({ id, title, status }) => ({
-      id, title, status, canUndo: status === "DONE" && active.has("task:" + id)
+    return res.json({ userId, tasks: tasks.map(({ goalId, id, title, status }) => ({
+      goalId, id, title, status, canUndo: status === "DONE" && active.has("task:" + id)
     })), greeting: "Make room for the next good step.", progress: { completedTasks: tasks.filter((t) => t.status === "DONE").length, totalTasks: tasks.length, percentage: totalWeight ? Math.round((doneWeight / totalWeight) * 100) : 0 }, habits, focusMinutes: focus._sum.minutes ?? 0, rewardsPoints: rewards._sum.points ?? 0, recentSadaqah: sadaqah, goals: goals.map((goal) => { const all = goal.milestones.flatMap((m) => m.tasks); const weight = all.reduce((s, t) => s + t.weight, 0); const done = all.filter((t) => t.status === "DONE" || t.status === "EXCUSED").reduce((s, t) => s + t.weight, 0); return { id: goal.id, title: goal.title, description: goal.description, progress: weight ? Math.round((done / weight) * 100) : 0, status: goal.status, dueDate: goal.dueDate?.toISOString() ?? null }; }) });
   } catch (error) { return next(error); } });
 
   router.get("/goals", async (req, res, next) => { try { return res.json(await db.goal.findMany({ where: { userId: req.user!.id }, include: { milestones: { include: { tasks: true } } }, orderBy: { createdAt: "desc" } })); } catch (error) { return next(error); } });
-  router.post("/goals", async (req, res, next) => { try { const input = goalCreateSchema.parse(req.body); const goal = await db.goal.create({ data: { userId: req.user!.id, title: input.title, description: input.description, dueDate: input.dueDate } }); await audit(db, { actorId: req.user!.id, action: "GOAL_CREATED", entityType: "Goal", entityId: goal.id }); return res.status(201).json(goal); } catch (error) { return next(error); } });
+  router.post("/goals", async (req, res) => {
+    const input = goalCreateSchema.parse(req.body);
+    const userId = req.user!.id;
+    const key = requestKeySchema.optional().parse(req.get("Idempotency-Key"));
+    const goal = await db.$transaction(async tx => {
+      if (key && await claim(tx, userId, key, creationKey("goal", input))) return null;
+      const created = await tx.goal.create({ data: { ...input, userId } });
+      await audit(tx, { actorId: userId, action: "GOAL_CREATED", entityType: "Goal", entityId: created.id });
+      return created;
+    });
+    res.status(goal ? 201 : 200).json(goal ?? { idempotent: true });
+  });
+
+  router.post("/goals/:goalId/tasks", async (req, res) => {
+    const { goalId } = req.params;
+    const { title } = taskCreateSchema.parse(req.body);
+    const userId = req.user!.id;
+    const key = requestKeySchema.parse(req.get("Idempotency-Key"));
+    const task = await db.$transaction(async tx => {
+      if (await claim(tx, userId, key, creationKey("task", { goalId, title }))) return null;
+      // Serialize first-task creation so a new goal gets exactly one initial milestone.
+      await tx.$queryRaw`SELECT id FROM "Goal" WHERE id = ${goalId} AND "userId" = ${userId} FOR UPDATE`;
+      const goal = await tx.goal.findFirst({ where: { id: goalId, userId },
+        include: { milestones: { orderBy: [{ position: "asc" }, { id: "asc" }], take: 1 } } });
+      if (!goal) throw new MutationError(404);
+      if (goal.status !== "ACTIVE") throw new MutationError(409);
+      const milestone = goal.milestones[0] ?? await tx.milestone.create({ data: { goalId, title: goal.title } });
+      const created = await tx.task.create({ data: { milestoneId: milestone.id, title } });
+      await audit(tx, { actorId: userId, action: "TASK_CREATED", entityType: "Task", entityId: created.id });
+      return created;
+    });
+    res.status(task ? 201 : 200).json(task ?? { idempotent: true });
+  });
 
   for (const undo of [false, true]) {
     router.post(undo ? "/rewards/undo" : "/rewards/ledger", async (req, res) => {
@@ -99,7 +137,39 @@ export function coreRouter(db: Db) {
     });
   }
 
-  router.post("/donations", async (req, res, next) => { try { const body = donationCreateSchema.parse(req.body); const donation = await db.donation.create({ data: { userId: req.user!.id, type: body.type, note: body.note } }); await audit(db, { actorId: req.user!.id, action: "DONATION_CREATED", entityType: "Donation", entityId: donation.id }); return res.status(201).json(donation); } catch (error) { return next(error); } });
+  router.get("/donations", async (req, res) => {
+    const { type, cursor } = donationHistoryQuery.parse(req.query);
+    const where = { userId: req.user!.id, type };
+    if (cursor && !await db.donation.findFirst({ where: { ...where, id: cursor }, select: { id: true } }))
+      return fail(res, 404);
+    const limit = 12;
+    const rows = await db.donation.findMany({
+      where, orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: limit + 1, ...(cursor && { cursor: { id: cursor }, skip: 1 }),
+      select: { id: true, type: true, status: true, createdAt: true,
+        receipts: {
+          select: { id: true, receiptUrl: true, createdAt: true },
+          orderBy: [{ createdAt: "asc" }, { id: "asc" }]
+        }
+      }
+    });
+    res.set("Cache-Control", "private, no-store").json({
+      records: rows.slice(0, limit), next: rows.length > limit ? rows[limit - 1].id : null
+    });
+  });
+
+  router.post("/donations", async (req, res) => {
+    const input = donationCreateSchema.parse(req.body);
+    const userId = req.user!.id;
+    const key = requestKeySchema.optional().parse(req.get("Idempotency-Key"));
+    const donation = await db.$transaction(async tx => {
+      if (key && await claim(tx, userId, key, creationKey("donation", input))) return null;
+      const entry = await tx.donation.create({ data: { userId, ...input } });
+      await audit(tx, { actorId: userId, action: "DONATION_CREATED", entityType: "Donation", entityId: entry.id });
+      return entry;
+    });
+    res.status(donation ? 201 : 200).json(donation ?? { idempotent: true });
+  });
   router.post("/donations/:id/transition", async (req, res) => {
     const { status, receiptUrl } = donationTransitionSchema.parse(req.body);
     const actor = req.user!;

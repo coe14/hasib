@@ -1,6 +1,6 @@
 import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { WebSession, Expired, InvalidCredentials } from "../lib/session.ts";
+import { Conflict, WebSession, Expired, InvalidCredentials } from "../lib/session.ts";
 
 const pair = n => ({ accessToken: "test-" + n, refreshToken: String(n).repeat(64) });
 const login = () => WebSession.login("test@example.invalid", "mock-input");
@@ -101,4 +101,31 @@ test("task retry preserves the request key and sends only the task ID", async ()
     assert.deepEqual(JSON.parse(call.body), { taskId: "task" });
     assert.equal(call.headers["Idempotency-Key"], "undo-1");
   }
+});
+
+test("registration restores a valid pair but never persists the password", async () => {
+  const input = { name: "Local", email: "test@example.invalid", password: "mock-input" };
+  replies.push(status(409), Response.json(pair(1)));
+  await assert.rejects(WebSession.register(input), Conflict);
+  assert.equal(WebSession.restore(), null);
+  await WebSession.register(input);
+  assert.equal(calls[1].url, "/api/auth/register");
+  assert.deepEqual(JSON.parse(calls[1].body), input);
+  assert.deepEqual([...saved.values()], [pair(1).refreshToken]);
+  assert.ok(WebSession.restore());
+});
+
+test("the log uses the owner endpoint, forwards pagination and sends only voluntary record fields", async () => {
+  replies.push(Response.json(pair(1)), Response.json({}), Response.json({}), Response.json({}), Response.json({}));
+  const session = await login();
+  await session.donations("CHARITY", "page/id");
+  await session.draftDonation("FAMILY", "new-draft");
+  await session.advanceDonation("record/1", { status: "PLEDGED" });
+  const proof = { status: "RECEIPT_SUBMITTED", receiptUrl: "https://example.invalid/proof" };
+  await session.advanceDonation("record/1", proof);
+  assert.equal(calls[1].url, "/api/donations?type=CHARITY&cursor=page%2Fid");
+  assert.equal(calls[2].headers["Idempotency-Key"], "new-draft");
+  assert.deepEqual(JSON.parse(calls[2].body), { type: "FAMILY" });
+  assert.equal(calls[3].url, "/api/donations/record%2F1/transition");
+  assert.deepEqual(JSON.parse(calls[4].body), proof);
 });

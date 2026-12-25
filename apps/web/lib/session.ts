@@ -1,4 +1,4 @@
-import type { DashboardDto, ReflectionDraft, SessionDto } from "@hasib/shared";
+import type { DonationDto, DonationHistory, DashboardDto, ReflectionDraft, SessionDto } from "@hasib/shared";
 
 const key = "hasib.refreshToken";
 export class Conflict extends Error {}
@@ -44,6 +44,14 @@ export class WebSession {
       sessionStorage.removeItem(key);
     } catch { /* Storage disabled. Allow in-memory sign-in. */ }
     return null;
+  }
+
+  static async register(input: { name: string; email: string; password: string }) {
+    const response = await post("register", input);
+    if (response.status === 409) throw new Conflict();
+    const session = new WebSession();
+    session.save(await tokens(response));
+    return session;
   }
 
   static async login(email: string, password: string) {
@@ -97,6 +105,26 @@ export class WebSession {
 
   reflection(draft?: ReflectionDraft) {
     return this.request<ReflectionDraft>("/reflection", draft);
+  }
+
+  donations(type?: DonationDto["type"], cursor?: string) {
+    const query = new URLSearchParams();
+    if (type) query.set("type", type);
+    if (cursor) query.set("cursor", cursor);
+    return this.request<DonationHistory>("/donations" + (query.size ? "?" + query : ""));
+  }
+
+  draftDonation(type: DonationDto["type"], requestKey: string) {
+    return this.request("/donations", { type }, requestKey);
+  }
+
+  advanceDonation(id: string, change: { status: "PLEDGED" } | { status: "RECEIPT_SUBMITTED"; receiptUrl: string }) {
+    return this.request<DonationDto>("/donations/" + encodeURIComponent(id) + "/transition", change);
+  }
+
+  createItem(title: string, key: string, goalId?: string) {
+    const path = goalId ? "/goals/" + encodeURIComponent(goalId) + "/tasks" : "/goals";
+    return this.request(path, { title }, key);
   }
 
   changeTask(taskId: string, undo: boolean, key: string) {

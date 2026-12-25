@@ -122,7 +122,7 @@ progress::-moz-progress-bar { background: var(--sage); border-radius: 8px; }
 .focus { background: var(--forest); color: var(--ivory); }
 .focus .eyebrow, .timer { color: var(--gold); }
 .timer, .badge { border-radius: 22px; padding: 5px 12px; font-weight: 600; font-size: .8125rem; }
-.timer { border: 1px solid #e3c67c70; }
+.timer { border: 1px solid #e3c67c70; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 .focus .number { margin-inline-end: 4px; }
 .hint, .empty, .goal p { margin-top: 14px; font-size: .875rem; }
 .focus .hint { color: #d7e1d9; border-top: 1px solid #ffffff36; padding-block: 16px; }
@@ -152,8 +152,8 @@ footer { margin-block: 34px; border-top: 1px solid var(--line); padding-top: 20p
   .brand svg { width: 28px; }
 }
 
-.sign-in { max-width: 28rem; margin: clamp(2rem, 8vh, 6rem) auto; }
-.sign-in h1 { font-size: 2.25rem; }
+.sign-in { max-width: 28rem; margin: 1rem auto 3rem; scroll-margin-block: 2rem; }
+.sign-in h2 { font-size: 2.25rem; }
 .sign-in form, .sign-in label { display: grid; gap: .5rem; }
 .sign-in form { margin-top: 1.5rem; gap: 1rem; }
 .sign-in input {
@@ -161,7 +161,6 @@ footer { margin-block: 34px; border-top: 1px solid var(--line); padding-top: 20p
   padding: .8rem; background: var(--ivory); border: 1px solid var(--sage); border-radius: .75rem;
 }
 .sign-in button[type=submit] { color: var(--ivory); background: var(--forest); }
-.sign-in .preview { background: transparent; text-decoration: underline; }
 .sign-in button:disabled { opacity: .65; cursor: wait; }
 .sign-in [role=alert] { color: #923d21; }
 
@@ -176,3 +175,15 @@ button, select { transition: background-color 200ms ease-out, color 200ms ease-o
   border: 1px solid var(--sage); border-radius: .75rem; resize: vertical;
   font: inherit; color: var(--forest); background: var(--ivory);
 }
+
+.goal + .goal { border-block-start: 1px solid var(--line); padding-block-start: 18px; }
+.add-item { display: grid; gap: .75rem; width: 100%; margin-block-start: .75rem; }
+.add-item input {
+  display: block; width: 100%; min-width: 0; margin-block-start: .5rem; padding: .75rem;
+  font: inherit; color: var(--forest); background: var(--ivory); border: 1px solid var(--sage); border-radius: .75rem;
+}
+.add-item .row { justify-content: flex-start; }
+.add-item [role=alert] { color: #823a24; }
+
+.intention .reflection { margin-block-start: 1.5rem; }
+.reflection small { color: var(--sage); }

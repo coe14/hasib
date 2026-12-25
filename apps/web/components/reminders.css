@@ -1,0 +1,15 @@
+.reminders {
+  background: #edf2e9;
+  border-radius: 1.25rem;
+  margin-block-end: var(--gap);
+  padding: 1rem 1.4rem;
+}
+.reminders summary { cursor: pointer; font-weight: 600; }
+.reminders > p, .reminders details > p { color: var(--sage); margin-block: .6rem; }
+.reminders form { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; }
+.reminders label { display: grid; gap: .3rem; font-size: .875rem; }
+.reminders select {
+  appearance: auto; background: var(--ivory); border: 1px solid var(--sage);
+  color: var(--forest); padding: .7rem 1rem; min-width: 9rem;
+}
+.reminders .row { align-items: center; }
