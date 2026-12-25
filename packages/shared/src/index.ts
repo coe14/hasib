@@ -20,9 +20,10 @@ export const rewardCreateSchema = z.object({
 export const donationCreateSchema = z.object({
   type: donationTypeSchema, note: z.string().max(500).optional()
 }).strict();
+export const receiptUrlSchema = z.string().max(2048).url().regex(/^https:\/\/[^/\\\s]/i);
 export const donationTransitionSchema = z.object({
   status: donationStatusSchema,
-  receiptUrl: z.string().max(2048).url().regex(/^https:\/\//i).optional()
+  receiptUrl: receiptUrlSchema.optional()
 }).strict().refine(input => (input.status === "RECEIPT_SUBMITTED") === !!input.receiptUrl);
 
 export type GoalDto = { id: string; title: string; description: string | null; progress: number; status: "ACTIVE" | "COMPLETED" | "ARCHIVED"; dueDate: string | null };

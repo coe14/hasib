@@ -68,6 +68,19 @@ describe.skipIf(process.env.HASIB_PG_TEST !== "1")("PostgreSQL guardrails", () =
     expect(await db.auditLog.count({ where: { action: "REWARD_RECORDED", entityId: grants[0].id } })).toBe(1);
   }, 15000);
 
+  it("rejects insecure submissions and refuses to verify an insecure legacy receipt", async () => {
+    const { body } = await post("owner", "donations", { type: "CHARITY" }).expect(201);
+    const path = "donations/" + body.id + "/transition";
+    await post("owner", path, { status: "PLEDGED" }).expect(200);
+    const receiptUrl = "http://example.invalid/receipt";
+    await post("owner", path, { status: "RECEIPT_SUBMITTED", receiptUrl }).expect(400);
+    await db.donation.update({
+      where: { id: body.id },
+      data: { status: "RECEIPT_SUBMITTED", receipts: { create: { receiptUrl } } }
+    });
+    await post("reviewer", path, { status: "VERIFIED" }).expect(409);
+  });
+
   it.each(["MOSQUE", "CHARITY", "FAMILY"])("preserves %s receipts and requires another admin", async type => {
     const owner = type === "FAMILY" ? "second" : "owner";
     const { body } = await post(owner, "donations", { type }).expect(201);

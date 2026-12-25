@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { donationCreateSchema, donationTransitionSchema, goalCreateSchema, rewardCreateSchema } from "@hasib/shared";
+import { donationCreateSchema, donationTransitionSchema, goalCreateSchema, receiptUrlSchema, rewardCreateSchema } from "@hasib/shared";
 import type { Db } from "../lib/prisma.js";
 import { audit } from "../lib/audit.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
@@ -69,12 +69,12 @@ export function coreRouter(db: Db) {
     const result = await db.$transaction(async tx => {
       const donation = await tx.donation.findFirst({
         where: { id: req.params.id, ...(verifying ? {} : { userId: actor.id }) },
-        include: { receipts: true }
+        include: { receipts: { orderBy: { createdAt: "desc" }, take: 1 } }
       });
       if (!donation) return { code: 404 };
       if (verifying && actor.id === donation.userId) return { code: 403 };
       if (!transitions[donation.status]?.includes(status) ||
-          (verifying && !donation.receipts.length)) return { code: 409 };
+          (verifying && !receiptUrlSchema.safeParse(donation.receipts[0]?.receiptUrl).success)) return { code: 409 };
 
       const updated = await tx.donation.update({
         where: { id: donation.id, userId: donation.userId, status: donation.status },
