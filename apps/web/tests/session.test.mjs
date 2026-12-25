@@ -92,3 +92,13 @@ test("logout during rotation prevents a late response restoring access", async (
   assert.equal(saved.size, 0);
   assert.equal(JSON.parse(calls.at(-1).body).refreshToken, pair(2).refreshToken);
 });
+
+test("task retry preserves the request key and sends only the task ID", async () => {
+  replies.push(Response.json(pair(1)), status(401), Response.json(pair(2)), Response.json({}));
+  await (await login()).changeTask("task", true, "undo-1");
+  for (const call of [calls[1], calls[3]]) {
+    assert.equal(call.url, "/api/rewards/undo");
+    assert.deepEqual(JSON.parse(call.body), { taskId: "task" });
+    assert.equal(call.headers["Idempotency-Key"], "undo-1");
+  }
+});

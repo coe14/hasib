@@ -1,6 +1,7 @@
-import type { DashboardDto, SessionDto } from "@hasib/shared";
+import type { DashboardDto, ReflectionDraft, SessionDto } from "@hasib/shared";
 
 const key = "hasib.refreshToken";
+export class Conflict extends Error {}
 export class Expired extends Error {}
 export class InvalidCredentials extends Error {}
 
@@ -92,11 +93,27 @@ export class WebSession {
     return this.rotating ??= this.rotate().finally(() => { this.rotating = undefined; });
   }
 
-  async dashboard(): Promise<DashboardDto> {
+  dashboard() { return this.request<DashboardDto>("/dashboard"); }
+
+  reflection(draft?: ReflectionDraft) {
+    return this.request<ReflectionDraft>("/reflection", draft);
+  }
+
+  changeTask(taskId: string, undo: boolean, key: string) {
+    return this.request(undo ? "/rewards/undo" : "/rewards/ledger", { taskId }, key);
+  }
+
+  private async request<T>(path: string, body?: object, key?: string): Promise<T> {
     const restored = !this.access;
     if (restored) await this.renew();
-    const request = () => fetch("/api/dashboard", {
-      headers: { Authorization: "Bearer " + this.access },
+    const request = () => fetch("/api" + path, {
+      method: body ? "POST" : "GET",
+      body: body && JSON.stringify(body),
+      headers: {
+        Authorization: "Bearer " + this.access,
+        ...(body && { "Content-Type": "application/json" }),
+        ...(key && { "Idempotency-Key": key })
+      },
       cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000)
     });
     const original = this.access;
@@ -110,7 +127,8 @@ export class WebSession {
       void this.logout();
       throw new Expired();
     }
-    if (!response.ok) throw new Error("Dashboard unavailable");
+    if (response.status === 409) throw new Conflict();
+    if (!response.ok) throw new Error("Request unavailable");
     return response.json();
   }
 }
