@@ -169,3 +169,10 @@ button, select { transition: background-color 200ms ease-out, color 200ms ease-o
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+.reflection { display: grid; gap: .6rem; margin-block-start: 1rem; }
+.reflection textarea {
+  display: block; width: 100%; margin-block-start: .5rem; padding: .75rem;
+  border: 1px solid var(--sage); border-radius: .75rem; resize: vertical;
+  font: inherit; color: var(--forest); background: var(--ivory);
+}

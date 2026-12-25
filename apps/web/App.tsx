@@ -1,3 +1,4 @@
+import { Reflection } from "./components/Reflection.js";
 import { TaskActions } from "./components/TaskActions.js";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -189,6 +190,8 @@ function App() {
           <Card>
             <Eyebrow>{t("tadhkirah")}</Eyebrow>
             <h2>{t("prompt")}</h2>
+            {session && data.userId && <Reflection key={data.userId}
+              userId={data.userId} session={session} locale={locale} expire={expire} />}
           </Card>
         </div>
         <footer className="row">
