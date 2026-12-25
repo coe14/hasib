@@ -1,0 +1,18 @@
+.starter {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  align-items: center;
+  gap: var(--gap);
+  padding-block: clamp(2rem,6vw,5rem);
+}
+.starter h1 { max-width: 15ch; font-size: clamp(2.6rem,5vw,5rem); text-wrap: balance; }
+.starter p { max-width: 45ch; font-size: 1.125rem; color: var(--sage); }
+.starter svg { width: 100%; max-width: 26rem; justify-self: center; }
+.actions { display: flex; gap: 1rem; flex-wrap: wrap; margin-block-start: 1.6rem; }
+.actions a { background: var(--forest); color: var(--ivory); padding: .7rem 1.4rem; text-decoration: none; border-radius: 2rem; }
+.actions button { background: transparent; border: 1px solid var(--sage); }
+@media (max-width: 660px) {
+  .starter { grid-template-columns: 1fr; }
+  .starter svg { max-width: 12rem; grid-row: 1; }
+  .actions { gap: .6rem; }
+}
