@@ -26,5 +26,5 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
   if (err instanceof ZodError || err instanceof URIError) return fail(res, 400);
   if (err instanceof Prisma.PrismaClientKnownRequestError &&
       ["P2002", "P2025", "P2034"].includes(err.code)) return fail(res, 409);
-  return fail(res, [400, 403, 409, 413, 415].includes(err?.status) ? err.status : 500);
+  return fail(res, [400, 403, 404, 409, 413, 415].includes(err?.status) ? err.status : 500);
 };

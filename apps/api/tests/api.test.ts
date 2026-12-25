@@ -26,6 +26,8 @@ function makeDb() {
   let done = false;
   const donation = { id: "don-1", userId: user.id, type: "CHARITY", status: "DRAFT", createdAt: new Date(), updatedAt: new Date(), receipts: [] };
   return {
+    $queryRaw: async () => [],
+    mutationKey: { createMany: async () => ({ count: 1 }) },
     async $transaction(callback: (tx: any) => Promise<unknown>) { return callback(this); },
     user: { findUnique: async ({ where }: any) => where.id === user.id ? user : where.id === admin.id ? admin : null, create: async () => user },
     refreshToken: { create: async () => ({}), findUnique: async () => null, update: async () => ({}) },
@@ -67,7 +69,7 @@ describe("HASIB API guardrails", () => {
   it("issues server points once for an owned task even with different retry keys", async () => {
     const app = createApp(db);
     const earn = (actor: typeof user, body: object) => request(app).post("/api/rewards/ledger")
-      .set("Authorization", "Bearer " + signAccessToken(actor)).send({ taskId: "t1", ...body });
+      .set("Idempotency-Key", randomBytes(16).toString("hex")).set("Authorization", "Bearer " + signAccessToken(actor)).send({ taskId: "t1", ...body });
     await earn(user, { points: 999 }).expect(400);
     await earn(admin, {}).expect(404);
     const first = await earn(user, { idempotencyKey: "request-1" }).expect(201);
@@ -79,7 +81,7 @@ describe("HASIB API guardrails", () => {
   it("requires a receipt and a separate administrator for verification", async () => {
     const app = createApp(db);
     const change = (actor: typeof user, body: object) => request(app).post("/api/donations/don-1/transition")
-      .set("Authorization", "Bearer " + signAccessToken(actor)).send(body);
+      .set("Idempotency-Key", randomBytes(16).toString("hex")).set("Authorization", "Bearer " + signAccessToken(actor)).send(body);
     const receiptUrl = "https://example.org/test";
     const verify = { status: "VERIFIED" };
     const submission = { status: "RECEIPT_SUBMITTED" };
