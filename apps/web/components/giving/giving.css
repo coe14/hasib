@@ -1,0 +1,27 @@
+.giving { margin-block: var(--gap); }
+.giving > p, .giving time { color: var(--sage); font-size: .92rem; }
+.giving > p { max-width: 78ch; margin-block: .6rem; }
+.giving .row { margin-block: .7rem; }
+.giving label { display: grid; gap: .35rem; font-weight: 600; }
+.giving select, .giving input {
+  appearance: auto;
+  padding: .75rem;
+  background: #fffefa;
+  border: 1px solid var(--sage);
+  border-radius: .7rem;
+  color: var(--forest);
+  font: inherit;
+  min-width: 0;
+  max-width: 100%;
+}
+.giving button:disabled { opacity: .6; cursor: default; }
+.giving :is(button, input, select, summary, a):focus-visible { outline-color: var(--sage); }
+.record-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
+.giving-record { background: var(--ivory); border-radius: 1rem; padding: 1rem; min-width: 0; }
+.giving-record h3 { margin: 0; }
+.giving-record time { display: block; margin-block-end: .7rem; }
+.receipts summary { cursor: pointer; }
+.receipts ol { padding-inline-start: 1.4rem; }
+.receipts a { color: var(--forest); }
+.receipt-form { display: grid; gap: .75rem; }
+.giving [role=alert] { color: #823a24; }
