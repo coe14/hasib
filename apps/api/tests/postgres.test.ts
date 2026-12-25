@@ -49,6 +49,28 @@ describe.skipIf(process.env.HASIB_PG_TEST !== "1")("PostgreSQL guardrails", () =
     expect(read.body).toEqual({ content: "first", revision: 1 });
   });
 
+  it("persists owned goals and tasks and serializes retries", async () => {
+    await post("owner", "goals", { title: "  " }).expect(400);
+    const goal = await post("owner", "goals", { title: "  Reading  " }, "goal-1").expect(201);
+    expect(goal.body.title).toBe("Reading");
+    await post("owner", "goals", { title: "Reading" }, "goal-1").expect(200);
+    const path = "goals/" + goal.body.id + "/tasks";
+    const input = { title: "Read a chapter" };
+    await post("second", path, input).expect(404);
+    await post("owner", path, { ...input, weight: 200 }).expect(400);
+    await post("owner", path, { title: " " }).expect(400);
+    const writes = await Promise.all(["first", "first", "second"].map(key => post("owner", path, input, key)));
+    expect(writes.map(r => r.status).sort()).toEqual([200, 201, 201]);
+    await post("owner", path, { title: "Another" }, "first").expect(409);
+    const read = await request(app).get("/api/dashboard")
+      .set("Authorization", "Bearer " + signAccessToken({ id: "owner" })).expect(200);
+    expect(read.body.tasks.filter((task: { goalId: string }) => task.goalId === goal.body.id)).toHaveLength(2);
+    expect(await db.milestone.count({ where: { goalId: goal.body.id } })).toBe(1);
+    expect(await db.auditLog.count({ where: { action: "TASK_CREATED" } })).toBe(2);
+    await db.goal.update({ where: { id: goal.body.id }, data: { status: "ARCHIVED" } });
+    await post("owner", path, input).expect(409);
+  });
+
   afterAll(async () => {
     try {
       if (created) await db.$executeRawUnsafe('DROP SCHEMA "' + schema + '" CASCADE');
