@@ -10,7 +10,8 @@
     "zod": "^3.25.0"
   },
   "exports": {
-    "hasib-production": "./dist/index.js",
-    "default": "./src/index.ts"
+    ".": { "hasib-production": "./dist/index.js", "default": "./src/index.ts" },
+    "./locale": "./src/locale.ts",
+    "./media": "./src/media.ts"
   }
 }

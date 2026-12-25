@@ -1,5 +1,5 @@
-export const locales = ["en", "am", "ar"] as const;
-export type Locale = typeof locales[number];
+import { label, type Locale } from "./locale.js";
+export * from "./locale.js";
 
 const en = {
   "appName": "HASIB",
@@ -248,10 +248,4 @@ const ar: typeof en = {
 };
 
 export const messages = { en, am, ar };
-export const getDirection = (locale: Locale) => locale === "ar" ? "rtl" : "ltr";
-
-export function translate(locale: Locale, key: string): string {
-  if (!Object.prototype.hasOwnProperty.call(en, key)) return key;
-  const name = key as keyof typeof en;
-  return messages[locale]?.[name] ?? en[name] ?? key;
-}
+export const translate = (locale: Locale, key: string) => label(messages, locale, key);
