@@ -1,4 +1,4 @@
-import type { DashboardDto, ReflectionDraft, SessionDto } from "@hasib/shared";
+import type { DonationDto, DonationHistory, DashboardDto, ReflectionDraft, SessionDto } from "@hasib/shared";
 
 const key = "hasib.refreshToken";
 export class Conflict extends Error {}
@@ -105,6 +105,21 @@ export class WebSession {
 
   reflection(draft?: ReflectionDraft) {
     return this.request<ReflectionDraft>("/reflection", draft);
+  }
+
+  donations(type?: DonationDto["type"], cursor?: string) {
+    const query = new URLSearchParams();
+    if (type) query.set("type", type);
+    if (cursor) query.set("cursor", cursor);
+    return this.request<DonationHistory>("/donations" + (query.size ? "?" + query : ""));
+  }
+
+  draftDonation(type: DonationDto["type"], requestKey: string) {
+    return this.request("/donations", { type }, requestKey);
+  }
+
+  advanceDonation(id: string, change: { status: "PLEDGED" } | { status: "RECEIPT_SUBMITTED"; receiptUrl: string }) {
+    return this.request<DonationDto>("/donations/" + encodeURIComponent(id) + "/transition", change);
   }
 
   createItem(title: string, key: string, goalId?: string) {
