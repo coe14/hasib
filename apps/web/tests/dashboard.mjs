@@ -1,3 +1,4 @@
+import { checkEntry } from "./entry.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { preview } from "vite";
@@ -18,6 +19,7 @@ try {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(server.resolvedUrls.local[0]);
+  await checkEntry(page);
   await page.fill("[name=email]", "device@example.invalid");
   await page.fill("[name=password]", password);
   await page.click("button[type=submit]");
