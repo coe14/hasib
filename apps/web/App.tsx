@@ -126,6 +126,8 @@ function App() {
           <Card className="intention">
             <Eyebrow>{t("intention")}</Eyebrow>
             <h2>{t("intentionText")}</h2>
+            {session && data.userId && <Reflection key={data.userId}
+              userId={data.userId} session={session} locale={locale} expire={expire} />}
             <div className="progress-summary">
               <div>
                 <Eyebrow>{t("progress")}</Eyebrow>
@@ -191,8 +193,6 @@ function App() {
           <Card>
             <Eyebrow>{t("tadhkirah")}</Eyebrow>
             <h2>{t("prompt")}</h2>
-            {session && data.userId && <Reflection key={data.userId}
-              userId={data.userId} session={session} locale={locale} expire={expire} />}
           </Card>
         </div>
         <footer className="row">

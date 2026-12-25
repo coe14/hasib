@@ -13,6 +13,8 @@ export function Reflection({ session, userId, locale, expire }: {
   const [state, setState] = useState<State>("sync");
   const [reload, setReload] = useState(0);
   const current = useRef<ReflectionDraft | undefined>(undefined);
+  const mounted = useRef(false);
+  const failures = useRef(0);
   const writing = useRef(false);
   const discard = useRef(false);
 
@@ -24,9 +26,11 @@ export function Reflection({ session, userId, locale, expire }: {
   }
 
   useEffect(() => {
+    mounted.current = true;
     let active = true;
     session.reflection().then(remote => {
       if (!active) return;
+      failures.current = 0;
       let local;
       try { local = draftSchema.safeParse(JSON.parse(sessionStorage.getItem(key) ?? "null")).data; }
       catch { /* Invalid or unavailable browser storage. */ }
@@ -41,9 +45,11 @@ export function Reflection({ session, userId, locale, expire }: {
       }
       discard.current = false;
     }).catch(error => {
-      if (active) error instanceof Expired ? expire() : setState("pending");
+      if (!active) return;
+      if (error instanceof Expired) expire();
+      else setState(discard.current ? "draftConflict" : "pending");
     });
-    return () => { active = false; };
+    return () => { active = false; mounted.current = false; };
   }, [session, key, reload]);
 
   useEffect(() => {
@@ -52,6 +58,8 @@ export function Reflection({ session, userId, locale, expire }: {
       writing.current = true;
       try {
         const saved = await session.reflection(draft);
+        if (!mounted.current) return;
+        failures.current = 0;
         if (current.current?.content !== saved.content) {
           remember({ ...saved, content: current.current!.content });
         } else {
@@ -61,6 +69,7 @@ export function Reflection({ session, userId, locale, expire }: {
           try { sessionStorage.removeItem(key); } catch {}
         }
       } catch (error) {
+        if (!mounted.current) return;
         if (error instanceof Expired) expire();
         else setState(error instanceof Conflict ? "draftConflict" : "pending");
       } finally { writing.current = false; }
@@ -79,8 +88,13 @@ export function Reflection({ session, userId, locale, expire }: {
 
   useEffect(() => {
     if (state !== "pending") return;
+    const delay = Math.min(30000, 2000 * 2 ** failures.current++);
+    const timer = setTimeout(retry, delay);
     window.addEventListener("online", retry);
-    return () => window.removeEventListener("online", retry);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("online", retry);
+    };
   }, [state, draft]);
 
   return <div className="reflection">
@@ -90,7 +104,7 @@ export function Reflection({ session, userId, locale, expire }: {
         value={draft?.content ?? ""}
         onChange={event => draft && remember({ ...draft, content: event.target.value })} />
     </label>
-    <small role="status">{t(state)}</small>
+    <small role="status">{t(state === "pending" ? "syncPending" : state)}</small>
     {(state === "pending" || state === "draftConflict") &&
       <button onClick={retry}>{t(state === "pending" ? "refresh" : "latest")}</button>}
   </div>;

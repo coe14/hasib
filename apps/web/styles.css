@@ -185,3 +185,6 @@ button, select { transition: background-color 200ms ease-out, color 200ms ease-o
 }
 .add-item .row { justify-content: flex-start; }
 .add-item [role=alert] { color: #823a24; }
+
+.intention .reflection { margin-block-start: 1.5rem; }
+.reflection small { color: var(--sage); }
