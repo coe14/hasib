@@ -1,3 +1,4 @@
+import { TaskActions } from "./components/TaskActions.js";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { loginSchema, getDirection, locales, messages, translate, type Locale } from "@hasib/shared";
@@ -36,6 +37,11 @@ function App() {
       setNotice("expired");
     }
   }, [dashboard.error]);
+
+  function expire() {
+    resetSession();
+    setNotice("expired");
+  }
 
   async function login(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -150,6 +156,8 @@ function App() {
               {goal.description && <p>{goal.description}</p>}
               <Progress value={goal.progress} />
             </div>)}
+            {session && data.tasks && <TaskActions tasks={data.tasks} locale={locale}
+              session={session} reload={() => dashboard.refetch()} expire={expire} />}
           </Card>
           <Card>
             <Eyebrow>{t("habits")}</Eyebrow>
