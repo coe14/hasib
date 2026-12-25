@@ -46,6 +46,14 @@ export class WebSession {
     return null;
   }
 
+  static async register(input: { name: string; email: string; password: string }) {
+    const response = await post("register", input);
+    if (response.status === 409) throw new Conflict();
+    const session = new WebSession();
+    session.save(await tokens(response));
+    return session;
+  }
+
   static async login(email: string, password: string) {
     const response = await post("login", { email, password });
     if (response.status === 401) throw new InvalidCredentials();
