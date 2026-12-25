@@ -1,5 +1,5 @@
-export const locales = ["en", "am", "ar"] as const;
-export type Locale = typeof locales[number];
+import { label, type Locale } from "./locale.js";
+export * from "./locale.js";
 
 const en = {
   "appName": "HASIB",
@@ -53,7 +53,15 @@ const en = {
   "complete": "Mark complete",
   "DONE": "Completed",
   "EXCUSED": "Excused",
-  "empty": "No records yet",
+  "REJECTED": "Rejected",
+  "undo": "Undo",
+  "reflection": "Personal reflection",
+  "saved": "Saved",
+  "saving": "Saving…",
+  "pending": "Your edits are pending. Retry when connected.",
+  "draftConflict": "A newer draft exists. Copy your edits before loading it.",
+  "latest": "Load latest",
+  "empty": "There is nothing here yet. Take your time.",
   "MOSQUE": "Mosque",
   "CHARITY": "Charity",
   "FAMILY": "Family",
@@ -127,7 +135,15 @@ const am: typeof en = {
   "complete": "እንደተጠናቀቀ ምልክት ያድርጉ",
   "DONE": "ተጠናቋል",
   "EXCUSED": "በምክንያት ቀርቷል",
-  "empty": "እስካሁን መዝገብ የለም",
+  "REJECTED": "ውድቅ ተደርጓል",
+  "undo": "መልስ",
+  "reflection": "የግል ሐሳብ",
+  "saved": "ተቀምጧል",
+  "saving": "በማስቀመጥ ላይ…",
+  "pending": "ለውጦቹ አልተቀመጡም። ሲገናኙ እንደገና ይሞክሩ።",
+  "draftConflict": "አዲስ ረቂቅ አለ። ከመክፈትዎ በፊት ለውጦችዎን ይቅዱ።",
+  "latest": "አዲሱን ክፈት",
+  "empty": "እስካሁን ምንም የለም። ጊዜዎን ይውሰዱ።",
   "MOSQUE": "መስጊድ",
   "CHARITY": "የበጎ አድራጎት ድርጅት",
   "FAMILY": "ቤተሰብ",
@@ -201,7 +217,15 @@ const ar: typeof en = {
   "complete": "تحديد كمكتملة",
   "DONE": "مكتملة",
   "EXCUSED": "معذورة",
-  "empty": "لا توجد سجلات بعد",
+  "REJECTED": "مرفوض",
+  "undo": "تراجع",
+  "reflection": "تأمل شخصي",
+  "saved": "تم الحفظ",
+  "saving": "جارٍ الحفظ…",
+  "pending": "تعديلاتك معلّقة. أعد المحاولة عند الاتصال.",
+  "draftConflict": "توجد مسودة أحدث. انسخ تعديلاتك قبل تحميلها.",
+  "latest": "تحميل الأحدث",
+  "empty": "لا شيء هنا بعد. خذ وقتك.",
   "MOSQUE": "مسجد",
   "CHARITY": "جمعية خيرية",
   "FAMILY": "أسرة",
@@ -224,10 +248,4 @@ const ar: typeof en = {
 };
 
 export const messages = { en, am, ar };
-export const getDirection = (locale: Locale) => locale === "ar" ? "rtl" : "ltr";
-
-export function translate(locale: Locale, key: string): string {
-  if (!Object.prototype.hasOwnProperty.call(en, key)) return key;
-  const name = key as keyof typeof en;
-  return messages[locale]?.[name] ?? en[name] ?? key;
-}
+export const translate = (locale: Locale, key: string) => label(messages, locale, key);

@@ -7,26 +7,34 @@ export type Role = z.infer<typeof roleSchema>;
 export const taskStatusSchema = z.enum(["TODO", "IN_PROGRESS", "DONE", "EXCUSED"]);
 export type TaskStatus = z.infer<typeof taskStatusSchema>;
 export const donationTypeSchema = z.enum(["MOSQUE", "CHARITY", "FAMILY"]);
-export const donationStatusSchema = z.enum(["DRAFT", "PLEDGED", "RECEIPT_SUBMITTED", "VERIFIED", "CANCELLED"]);
+export const donationStatusSchema = z.enum(["DRAFT", "PLEDGED", "RECEIPT_SUBMITTED", "VERIFIED", "REJECTED", "CANCELLED"]);
 export type DonationStatus = z.infer<typeof donationStatusSchema>;
 
 export const registerSchema = z.object({ name: z.string().min(2).max(80), email: z.string().email(), password: z.string().min(8).max(128) });
 export const loginSchema = z.object({ email: z.string().email(), password: z.string().min(8).max(128) });
 export const goalCreateSchema = z.object({ title: z.string().min(2).max(120), description: z.string().max(500).optional(), dueDate: z.coerce.date().optional() });
+export const requestKeySchema = z.string().regex(/^[A-Za-z0-9._:-]{1,160}$/);
+export const draftSchema = z.object({
+  content: z.string().max(20000), revision: z.number().int().min(0).max(2147483646)
+}).strict();
+export type ReflectionDraft = z.infer<typeof draftSchema>;
+export const errorSchema = z.object({ code: z.string(), message: z.string(), requestId: z.string().uuid() });
+export type ApiFailure = z.infer<typeof errorSchema>;
+export const refreshSchema = z.object({ refreshToken: z.string().regex(/^[0-9a-f]{64}$/) });
 export const rewardCreateSchema = z.object({
-  taskId: z.string().min(1).max(128),
-  idempotencyKey: z.string().min(8).max(100).optional()
+  taskId: z.string().min(1).max(128)
 }).strict();
 export const donationCreateSchema = z.object({
   type: donationTypeSchema, note: z.string().max(500).optional()
 }).strict();
+export const receiptUrlSchema = z.string().max(2048).url().regex(/^https:\/\/[^/\\\s]/i);
 export const donationTransitionSchema = z.object({
   status: donationStatusSchema,
-  receiptUrl: z.string().max(2048).url().regex(/^https:\/\//i).optional()
+  receiptUrl: receiptUrlSchema.optional()
 }).strict().refine(input => (input.status === "RECEIPT_SUBMITTED") === !!input.receiptUrl);
 
 export type GoalDto = { id: string; title: string; description: string | null; progress: number; status: "ACTIVE" | "COMPLETED" | "ARCHIVED"; dueDate: string | null };
-export type DashboardDto = { greeting: string; progress: { completedTasks: number; totalTasks: number; percentage: number }; habits: { name: string; streak: number; completedToday: boolean }[]; focusMinutes: number; rewardsPoints: number; recentSadaqah: { type: string; status: string; createdAt: string }[]; goals: GoalDto[] };
+export type DashboardDto = { userId?: string; tasks?: { id: string; title: string; status: TaskStatus; canUndo: boolean }[]; greeting: string; progress: { completedTasks: number; totalTasks: number; percentage: number }; habits: { name: string; streak: number; completedToday: boolean }[]; focusMinutes: number; rewardsPoints: number; recentSadaqah: { type: DonationDto["type"]; status: DonationStatus; createdAt: string }[]; goals: GoalDto[] };
 
 export type SessionDto = { accessToken: string; refreshToken: string };
 export type GoalDetailDto = Pick<GoalDto, "id" | "title" | "status"> & {

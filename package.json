@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "seed": "node --env-file=.env --experimental-strip-types prisma/seed.ts",
     "typecheck": "pnpm -r --no-bail run typecheck && tsc --noEmit"
   },
   "dependencies": {

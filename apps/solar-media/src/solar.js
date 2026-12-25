@@ -16,7 +16,10 @@ export function attachSolar(host,item,failed){
   const video=document.createElement('video')
   video.controls=true
   video.playsInline=true
-  video.autoplay=true
+  const connection=navigator.connection
+  const conserve=connection?.saveData || ['slow-2g','2g'].includes(connection?.effectiveType)
+  video.preload=conserve?'none':'metadata'
+  video.autoplay=!conserve
   host.append(video)
   const src=item.file?URL.createObjectURL(item.file):item.url
   let hls,closed=false
@@ -25,8 +28,13 @@ export function attachSolar(host,item,failed){
     import('hls.js').then(({default:Hls})=>{
       if(closed)return
       if(!Hls.isSupported())return failed()
-      hls=new Hls()
+      hls=new Hls(conserve?{autoStartLoad:false,startLevel:0,maxBufferLength:10}:{})
       hls.on(Hls.Events.ERROR,(_,event)=>{if(event.fatal&&!closed)failed()})
+      if(conserve){
+        const start=()=>{if(!closed)hls.startLoad()}
+        if(video.paused)video.addEventListener('play',start,{once:true})
+        else start()
+      }
       hls.loadSource(src)
       hls.attachMedia(video)
     }).catch(()=>{if(!closed)failed()})

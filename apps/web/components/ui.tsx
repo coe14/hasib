@@ -1,3 +1,4 @@
+import { translate, type Locale } from "@hasib/shared";
 import type { ComponentProps, ReactNode } from "react";
 
 export function Card({ className = "", ...props }: ComponentProps<"section">) {
@@ -18,4 +19,15 @@ export function Badge({ tone, children }: { tone: "gold" | "sage"; children: Rea
 
 export function Progress({ value }: { value: number }) {
   return <progress max={100} value={value} aria-label={value + "%"} />;
+}
+
+export function Empty({ locale }: { locale: Locale }) {
+  return <p className="empty">{translate(locale, "empty")}</p>;
+}
+
+export function RequestError({ locale, retry }: { locale: Locale; retry: () => void }) {
+  return <div role="alert">
+    <p>{translate(locale, "failed")}</p>
+    <Button onClick={retry}>{translate(locale, "refresh")}</Button>
+  </div>;
 }

@@ -45,7 +45,7 @@ function expired(token: string) {
   }
 }
 
-async function request<T>(base: string, path: string, body?: object, token?: string): Promise<T> {
+async function request<T>(base: string, path: string, body?: object, token?: string, key?: string): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
   try {
@@ -53,6 +53,7 @@ async function request<T>(base: string, path: string, body?: object, token?: str
       method: body ? "POST" : "GET",
       headers: {
         ...(body && { "Content-Type": "application/json" }),
+        ...(key && { "Idempotency-Key": key }),
         ...(token && { Authorization: "Bearer " + token }),
       },
       body: body ? JSON.stringify(body) : undefined,
@@ -123,11 +124,12 @@ function createClient(initial: StoredSession) {
   }
 
   async function call<T>(path: string, body?: object): Promise<T> {
+    const key = path === "/rewards/ledger" ? Date.now().toString(36) + "-" + Math.random().toString(36).slice(2) : undefined;
     const previous = session;
     if (!previous) throw new ApiError("expired");
     if (!expired(previous.accessToken)) {
       try {
-        return await request<T>(base, path, body, previous.accessToken);
+        return await request<T>(base, path, body, previous.accessToken, key);
       } catch (error) {
         if (!(error instanceof ApiError && error.key === "expired")) throw error;
       }
@@ -139,7 +141,7 @@ function createClient(initial: StoredSession) {
     }
     if (!session) throw new ApiError("expired");
     try {
-      return await request<T>(base, path, body, session.accessToken);
+      return await request<T>(base, path, body, session.accessToken, key);
     } catch (error) {
       if (error instanceof ApiError && error.key === "expired") await invalidate();
       throw error;

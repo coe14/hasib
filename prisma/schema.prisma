@@ -32,6 +32,7 @@ enum DonationStatus {
   PLEDGED
   RECEIPT_SUBMITTED
   VERIFIED
+  REJECTED
   CANCELLED
 }
 enum QueueStatus {
@@ -49,6 +50,7 @@ model User {
   locale          String          @default("en")
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
+  draft           ReflectionDraft?
   refreshTokens   RefreshToken[]
   goals           Goal[]
   habits          Habit[]
@@ -61,6 +63,8 @@ model User {
 
 model RefreshToken {
   id        String   @id @default(cuid())
+  familyId  String @default(cuid())
+  @@index([familyId])
   tokenHash String   @unique
   userId    String
   expiresAt DateTime
@@ -145,6 +149,8 @@ model RewardLedger {
   achievementId  String
   idempotencyKey String      @unique
   points         Int
+  reversedAt     DateTime?
+  previousStatus TaskStatus @default(TODO)
   note           String?
   createdAt      DateTime    @default(now())
   user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -215,4 +221,18 @@ model AuditLog {
   actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
   @@index([entityType, entityId, createdAt])
   @@index([actorId, createdAt])
+}
+
+model MutationKey {
+  actorId String
+  key String
+  operation String
+  @@id([actorId, key])
+}
+
+model ReflectionDraft {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content String
+  revision Int
 }

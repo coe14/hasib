@@ -29,8 +29,16 @@ export function attachYouTube(host,item){
   const status=host.querySelector('[role=status]')
   const abort=new AbortController()
   let player,timer,closed=false,cues=[]
+  let stalled=false
+  const conserve=Boolean(navigator.connection?.saveData)
+  function reveal(){
+    if(!full.textContent)return
+    full.hidden=false
+    show.setAttribute('aria-expanded','true')
+  }
   function transcript(){
     full.textContent=item.transcript||cues.map(c=>c.text).join('\n')
+    if(stalled||conserve)reveal()
     show.disabled=!full.textContent
     cc.disabled=!cues.length
     line.hidden=!cues.length||cc.getAttribute('aria-pressed')==='false'
@@ -48,21 +56,23 @@ export function attachYouTube(host,item){
     try{
       if(item.track)cues=parseTrack(item.track)
       if(item.link){
+        transcript()
         const response=await fetch(item.link,{signal:abort.signal,credentials:'omit',referrerPolicy:'no-referrer'})
         if(!response.ok)throw Error()
-        cues=parseTrack(await response.text())
-        if(!cues.length)throw Error()
+        const remote=parseTrack(await response.text())
+        if(!remote.length)throw Error()
+        cues=remote
       }
     }catch{
       if(!closed)status.textContent=t('trackError')
     }
     if(closed)return
     transcript()
-    if(!cues.length&&item.transcript)show.click()
+    if(!cues.length&&item.transcript)reveal()
     if(!cues.length&&!item.transcript&&!item.link)status.textContent=t('noTrack')
   }
   load()
-  const unavailable=()=>{if(!closed)host.querySelector('.frame').insertAdjacentHTML('afterend','<p>'+t('blocked')+'</p>')}
+  const unavailable=()=>{if(closed)return;stalled=true;reveal();host.querySelector('.frame').insertAdjacentHTML('afterend','<p>'+t('blocked')+'</p>')}
   loadAPI().then(YT=>{
     if(closed)return
     player=new YT.Player(host.querySelector('.frame div'),{
@@ -70,10 +80,18 @@ export function attachYouTube(host,item){
       playerVars:{origin:location.origin,playsinline:1,controls:1,hl:document.documentElement.lang},
       events:{
         onError:unavailable,
+        onStateChange:({data})=>{
+          if(closed)return
+          stalled=data===3
+          if(stalled)reveal()
+        },
         onReady:()=>{
           if(closed)return
           timer=setInterval(()=>{
-            if(!line.hidden)line.textContent=captionAt(cues,player.getCurrentTime())
+            if(!line.hidden&&!stalled){
+              try{line.textContent=captionAt(cues,player.getCurrentTime())}
+              catch{stalled=true;reveal()}
+            }
           },150)
         }
       }

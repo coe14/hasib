@@ -1,3 +1,4 @@
+import { fail } from "../middleware/errors.js";
 import type { RequestHandler } from "express";
 import type { Role } from "@prisma/client";
 import type { Db } from "../lib/prisma.js";
@@ -12,9 +13,14 @@ declare global {
 export function requireAuth(db: Db): RequestHandler {
   return async (req, res, next) => {
     const token = /^Bearer (\S+)$/i.exec(req.get("authorization") ?? "")?.[1];
-    const id = token && verifyAccessToken(token);
+    const claims = token ? verifyAccessToken(token) : undefined;
+    const id = claims?.id;
+    if (claims?.familyId && !await db.refreshToken.findFirst({
+      where: { userId: id, familyId: claims.familyId, revokedAt: null, expiresAt: { gt: new Date() } },
+      select: { id: true }
+    })) return fail(res, 401);
     const user = id && await db.user.findUnique({ where: { id }, select: { id: true, role: true } });
-    if (!user) return res.status(401).json({ error: "Authentication required" });
+    if (!user) return fail(res, 401);
     req.user = user;
     next();
   };
@@ -22,7 +28,7 @@ export function requireAuth(db: Db): RequestHandler {
 
 export function requireRole(role: Role): RequestHandler {
   return (req, res, next) => {
-    if (req.user?.role !== role) return res.status(403).json({ error: "Forbidden" });
+    if (req.user?.role !== role) return fail(res, 403);
     next();
   };
 }

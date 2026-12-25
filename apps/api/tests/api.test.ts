@@ -1,8 +1,23 @@
 import { randomBytes } from "node:crypto";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 import { createApp } from "../src/app.js";
 import { signAccessToken } from "../src/lib/auth.js";
+
+it("only allows explicitly configured browser origins", async () => {
+  const origin = "https://app.example.org";
+  const preflight = () => request(createApp()).options("/api/dashboard").set("Origin", origin);
+  try {
+    vi.stubEnv("WEB_ORIGIN", undefined);
+    expect((await preflight()).headers["access-control-allow-origin"]).toBeUndefined();
+    vi.stubEnv("WEB_ORIGIN", "https://other.example.org");
+    expect((await preflight()).headers["access-control-allow-origin"]).toBeUndefined();
+    vi.stubEnv("WEB_ORIGIN", "https://other.example.org, " + origin);
+    await preflight().expect("Access-Control-Allow-Origin", origin);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
 
 const user = { id: "user-1", name: "Demo", email: "demo@example.com", role: "USER", locale: "en", passwordHash: "hash" };
 const admin = { id: "admin-1", name: "Admin", email: "admin@example.com", role: "ADMIN", locale: "en", passwordHash: "hash" };
@@ -11,6 +26,8 @@ function makeDb() {
   let done = false;
   const donation = { id: "don-1", userId: user.id, type: "CHARITY", status: "DRAFT", createdAt: new Date(), updatedAt: new Date(), receipts: [] };
   return {
+    $queryRaw: async () => [],
+    mutationKey: { createMany: async () => ({ count: 1 }) },
     async $transaction(callback: (tx: any) => Promise<unknown>) { return callback(this); },
     user: { findUnique: async ({ where }: any) => where.id === user.id ? user : where.id === admin.id ? admin : null, create: async () => user },
     refreshToken: { create: async () => ({}), findUnique: async () => null, update: async () => ({}) },
@@ -51,20 +68,21 @@ describe("HASIB API guardrails", () => {
   it("allows ADMIN access to the admin queue", async () => { const response = await request(createApp(db)).get("/api/admin/queue").set("Authorization", `Bearer ${signAccessToken(admin as any)}`); expect(response.status).toBe(200); });
   it("issues server points once for an owned task even with different retry keys", async () => {
     const app = createApp(db);
-    const earn = (actor: typeof user, body: object) => request(app).post("/api/rewards/ledger")
-      .set("Authorization", "Bearer " + signAccessToken(actor)).send({ taskId: "t1", ...body });
+    const earn = (actor: typeof user, body: object, key = randomBytes(16).toString("hex")) => request(app).post("/api/rewards/ledger")
+      .set("Idempotency-Key", key).set("Authorization", "Bearer " + signAccessToken(actor)).send({ taskId: "t1", ...body });
     await earn(user, { points: 999 }).expect(400);
     await earn(admin, {}).expect(404);
-    const first = await earn(user, { idempotencyKey: "request-1" }).expect(201);
+    await earn(user, { idempotencyKey: "body-key" }).expect(400);
+    const first = await earn(user, {}, "request-1").expect(201);
     expect(first.body.points).toBe(10);
-    const retry = await earn(user, { idempotencyKey: "request-2" }).expect(200);
+    const retry = await earn(user, {}, "request-2").expect(200);
     expect(retry.body).toMatchObject({ id: first.body.id, idempotent: true });
   });
 
   it("requires a receipt and a separate administrator for verification", async () => {
     const app = createApp(db);
     const change = (actor: typeof user, body: object) => request(app).post("/api/donations/don-1/transition")
-      .set("Authorization", "Bearer " + signAccessToken(actor)).send(body);
+      .set("Idempotency-Key", randomBytes(16).toString("hex")).set("Authorization", "Bearer " + signAccessToken(actor)).send(body);
     const receiptUrl = "https://example.org/test";
     const verify = { status: "VERIFIED" };
     const submission = { status: "RECEIPT_SUBMITTED" };
@@ -81,4 +99,17 @@ describe("HASIB API guardrails", () => {
     await change(admin, verify).expect(409);
   });
   it("permits a valid donation transition and rejects an invalid one", async () => { const app = createApp(db); const auth = { Authorization: `Bearer ${signAccessToken(user as any)}` }; const valid = await request(app).post("/api/donations/don-1/transition").set(auth).send({ status: "PLEDGED" }); expect(valid.status).toBe(200); db.donation.findFirst = async () => ({ id: "don-1", userId: user.id, type: "CHARITY", status: "VERIFIED", createdAt: new Date(), updatedAt: new Date(), receipts: [] }); const invalid = await request(app).post("/api/donations/don-1/transition").set(auth).send({ status: "PLEDGED" }); expect(invalid.status).toBe(409); });
+});
+
+it("correlates parser failures and missing routes without reflecting input", async () => {
+  const app = createApp(makeDb() as any);
+  for (const response of [
+    await request(app).post("/api/auth/login").type("json").send("{").expect(400),
+    await request(app).get("/missing").expect(404)
+  ]) {
+    expect(response.body).toEqual({
+      code: expect.any(String), message: expect.any(String), requestId: response.headers["x-request-id"]
+    });
+    expect(response.body.requestId).toBeTruthy();
+  }
 });

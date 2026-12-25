@@ -13,8 +13,8 @@ describe.skipIf(process.env.HASIB_PG_TEST !== "1")("PostgreSQL guardrails", () =
   let db: PrismaClient;
   let created = false;
   let app: ReturnType<typeof createApp>;
-  const post = (id: string, path: string, body: object) => request(app)
-    .post("/api/" + path).set("Authorization", "Bearer " + signAccessToken({ id })).send(body);
+  const post = (id: string, path: string, body: object, key = randomBytes(16).toString("hex")) => request(app)
+    .post("/api/" + path).set("Idempotency-Key", key).set("Authorization", "Bearer " + signAccessToken({ id })).send(body);
 
   beforeAll(async () => {
     const url = new URL(process.env.DATABASE_URL!);
@@ -38,6 +38,17 @@ describe.skipIf(process.env.HASIB_PG_TEST !== "1")("PostgreSQL guardrails", () =
     }
   }, 30000);
 
+  it("isolates reflection drafts and refuses stale overwrites", async () => {
+    const draft = { content: "first", revision: 0 };
+    await post("owner", "reflection", draft).expect(200);
+    await post("owner", "reflection", draft).expect(200);
+    await post("owner", "reflection", { ...draft, content: "stale" }).expect(409);
+    await post("second", "reflection", { ...draft, content: "private" }).expect(200);
+    const read = await request(app).get("/api/reflection")
+      .set("Authorization", "Bearer " + signAccessToken({ id: "owner" })).expect(200);
+    expect(read.body).toEqual({ content: "first", revision: 1 });
+  });
+
   afterAll(async () => {
     try {
       if (created) await db.$executeRawUnsafe('DROP SCHEMA "' + schema + '" CASCADE');
@@ -55,7 +66,7 @@ describe.skipIf(process.env.HASIB_PG_TEST !== "1")("PostgreSQL guardrails", () =
     await post("owner", path, { taskId: task.id, points: 999 }).expect(400);
     await post("second", path, { taskId: task.id }).expect(404);
     const responses = await Promise.all(Array.from({ length: 12 }, (_, i) =>
-      post("owner", path, { taskId: task.id, idempotencyKey: "retry-key-" + (i % 6) })));
+      post("owner", path, { taskId: task.id }, "retry-key-" + (i % 6))));
     expect(responses.filter(r => r.status === 201)).toHaveLength(1);
     expect(responses.filter(r => r.status === 200 && r.body.idempotent)).toHaveLength(11);
     const grants = await db.rewardLedger.findMany();
@@ -66,7 +77,62 @@ describe.skipIf(process.env.HASIB_PG_TEST !== "1")("PostgreSQL guardrails", () =
       status: "DONE", completedAt: expect.any(Date)
     });
     expect(await db.auditLog.count({ where: { action: "REWARD_RECORDED", entityId: grants[0].id } })).toBe(1);
+    const undo = "rewards/undo";
+    await post("owner", undo, { taskId: task.id }, "retry-key-0").expect(409);
+    await post("owner", undo, { taskId: task.id }, "reverse").expect(200);
+    await post("owner", undo, { taskId: task.id }, "reverse").expect(200);
+    expect(await db.rewardLedger.count({ where: { reversedAt: null } })).toBe(0);
+    await post("owner", path, { taskId: task.id }, "retry-key-0").expect(409);
+    await post("owner", path, { taskId: task.id }, "restore").expect(200);
+    expect(await db.rewardLedger.count()).toBe(1);
+    expect(await db.auditLog.count({ where: { action: "REWARD_REVERSED" } })).toBe(1);
+    const log = await db.auditLog.findFirstOrThrow();
+    await expect(db.auditLog.update({ where: { id: log.id }, data: { action: "changed" } })).rejects.toThrow(/append-only/);
+    await expect(db.auditLog.delete({ where: { id: log.id } })).rejects.toThrow(/append-only/);
   }, 15000);
+
+  it("isolates login families and blocks replay, missing keys and unauthorized reviews", async () => {
+    const credentials = { email: "smoke@example.invalid", password: randomBytes(20).toString("hex") };
+    const auth = (path: string, body: object) => request(app).post("/api/auth/" + path).send(body);
+    const first = await auth("register", { ...credentials, name: "Smoke" }).expect(201);
+    const other = await auth("login", credentials).expect(200);
+    const rotate = (refreshToken: string) => auth("refresh", { refreshToken });
+    const next = await rotate(first.body.refreshToken).expect(200);
+    expect(next.body.refreshToken).not.toBe(first.body.refreshToken);
+    await rotate(first.body.refreshToken).expect(401);
+    await rotate(next.body.refreshToken).expect(401);
+    await request(app).get("/api/dashboard").auth(next.body.accessToken, { type: "bearer" }).expect(401);
+    await request(app).get("/api/admin/queue").auth(other.body.accessToken, { type: "bearer" }).expect(403);
+    await request(app).post("/api/rewards/ledger").auth(other.body.accessToken, { type: "bearer" })
+      .send({ taskId: "unknown" }).expect(400);
+    await rotate(other.body.refreshToken).expect(200);
+  });
+
+  it("allows only a separate admin to reject a submitted receipt and locks the decision", async () => {
+    const created = await post("owner", "donations", { type: "FAMILY" }).expect(201);
+    const path = "donations/" + created.body.id + "/transition";
+    const reject = { status: "REJECTED" };
+    await post("reviewer", path, reject).expect(409);
+    await post("owner", path, { status: "PLEDGED" }).expect(200);
+    await post("owner", path, { status: "RECEIPT_SUBMITTED", receiptUrl: "https://example.invalid/r" }).expect(200);
+    await post("owner", path, reject).expect(403);
+    await post("reviewer", path, reject, "reject-once").expect(200);
+    await post("reviewer", path, reject, "reject-once").expect(200);
+    await post("reviewer", path, { status: "VERIFIED" }).expect(409);
+  });
+
+  it("rejects insecure submissions and refuses to verify an insecure legacy receipt", async () => {
+    const { body } = await post("owner", "donations", { type: "CHARITY" }).expect(201);
+    const path = "donations/" + body.id + "/transition";
+    await post("owner", path, { status: "PLEDGED" }).expect(200);
+    const receiptUrl = "http://example.invalid/receipt";
+    await post("owner", path, { status: "RECEIPT_SUBMITTED", receiptUrl }).expect(400);
+    await db.donation.update({
+      where: { id: body.id },
+      data: { status: "RECEIPT_SUBMITTED", receipts: { create: { receiptUrl } } }
+    });
+    await post("reviewer", path, { status: "VERIFIED" }).expect(409);
+  });
 
   it.each(["MOSQUE", "CHARITY", "FAMILY"])("preserves %s receipts and requires another admin", async type => {
     const owner = type === "FAMILY" ? "second" : "owner";
@@ -84,7 +150,10 @@ describe.skipIf(process.env.HASIB_PG_TEST !== "1")("PostgreSQL guardrails", () =
     const verify = { status: "VERIFIED" };
     await post(owner, path, verify).expect(403);
     await post("owner", path, verify).expect(403);
-    await post("reviewer", path, verify).expect(200);
+    const retries = await Promise.all([1, 2].map(() =>
+      post("reviewer", path, verify, "verify-" + body.id).expect(200)));
+    expect(retries[0].body).toEqual(retries[1].body);
+    await post("reviewer", path, { status: "REJECTED" }).expect(409);
     const record = await db.donation.findUniqueOrThrow({ where: { id: body.id }, include: { receipts: true } });
     expect(record.status).toBe("VERIFIED");
     expect(record.receipts).toHaveLength(2);
@@ -92,4 +161,24 @@ describe.skipIf(process.env.HASIB_PG_TEST !== "1")("PostgreSQL guardrails", () =
     const logs = await db.auditLog.findMany({ where: { entityId: body.id, actorId: "reviewer" } });
     expect(logs).toMatchObject([{ createdAt: expect.any(Date), metadata: { to: "VERIFIED" } }]);
   });
+
+  it("seeds the disposable schema twice with stable records", async () => {
+    const url = new URL(process.env.DATABASE_URL!);
+    url.searchParams.set("schema", schema);
+    const env = {
+      ...process.env, DATABASE_URL: url.href, NODE_ENV: "development", ALLOW_DEV_SEED: "true",
+      SEED_ADMIN_PASSWORD: randomBytes(24).toString("hex"),
+      SEED_USER_PASSWORD: randomBytes(24).toString("hex"), SEED_REFLECTION_URL: ""
+    };
+    const root = fileURLToPath(new URL("../../../", import.meta.url));
+    const seed = () => execFileSync(process.execPath, ["--experimental-strip-types", "prisma/seed.ts"],
+      { env, cwd: root, stdio: "pipe" });
+    const counts = () => Promise.all([db.user.count(), db.task.count(), db.habit.count(),
+      db.adminQueueItem.count(), db.donation.count()]);
+    seed();
+    const first = await counts();
+    expect(await db.habit.count({ where: { id: { in: ["seed-morning", "seed-evening"] } } })).toBe(2);
+    seed();
+    expect(await counts()).toEqual(first);
+  }, 30000);
 });
