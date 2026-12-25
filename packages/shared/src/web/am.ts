@@ -1,6 +1,17 @@
 import type { en } from "./en.js";
 
 export const am: typeof en = {
+  "primaryNav": "ዋና መዳረሻዎች",
+  "navAbout": "ስለ ሐሲብ",
+  "navReminders": "ማሳሰቢያዎች",
+  "navSolar": "ሶላር ሚዲያ",
+  "developer": "በረሒማ የሱፍ የተዘጋጀ",
+  "coaching": "የግል ስልጠና እና ትብብር",
+  "invitation": "የግል ስልጠና ይፈልጋሉ፣ አብረን እንድንሠራ ወይም ሰላም ማለት ይፈልጋሉ? ያግኙኝ።",
+  "gmail": "ጂሜይል",
+  "github": "ጊትሀብ",
+  "linkedin": "ሊንክድኢን",
+  "telegram": "ቴሌግራም",
   "hero": "በአንድ ዓላማ ይጀምሩ።",
   "lead": "ትንሽ ግብ ይምረጡ፣ ጊዜ ይመድቡለት፣ ለነገም ማስታወሻ ይጻፉ።",
   "sample": "ናሙና ይመልከቱ",
