@@ -1,3 +1,5 @@
+import { Footer } from "./components/Footer.js";
+import { Starter } from "./components/Starter.js";
 import { Focus } from "./components/Focus.js";
 import { AddItem } from "./components/AddItem.js";
 import { Reflection } from "./components/Reflection.js";
@@ -101,17 +103,19 @@ function App() {
 
     <main className="wrap">
       {!session && !preview ? (
-        <Card className="sign-in">
-          <h1>{t("login")}</h1>
+        <>
+        <Starter locale={locale} preview={() => { setPreview(true); window.scrollTo(0, 0); }} />
+        <Card id="signin" className="sign-in">
+          <h2>{t("login")}</h2>
           <p>{t("guest")}</p>
           <form onSubmit={login} method="post">
             <label>{t("email")}<input type="email" name="email" dir="ltr" autoComplete="username" required /></label>
             <label>{t("password")}<input type="password" name="password" autoComplete="current-password" required minLength={8} maxLength={128} /></label>
             {notice && <p role="alert">{t(notice)}</p>}
             <Button type="submit" disabled={busy}>{t(busy ? "sync" : "login")}</Button>
-            <Button className="preview" disabled={busy} onClick={() => setPreview(true)}>{t("preview")}</Button>
           </form>
         </Card>
+        </>
       ) : dashboard.isError && !data ? (
         <Card><RequestError locale={locale} retry={() => void dashboard.refetch()} /></Card>
       ) : !data ? <p role="status">{t("sync")}</p> : <>
@@ -195,12 +199,10 @@ function App() {
             <h2>{t("prompt")}</h2>
           </Card>
         </div>
-        <footer className="row">
-          <span>{t("tagline")}</span>
-          <span>{dashboard.isFetching ? t("sync") : preview ? t("preview") : ""}</span>
-        </footer>
+        <p role="status">{dashboard.isFetching ? t("sync") : preview ? t("preview") : ""}</p>
       </>}
     </main>
+    <Footer locale={locale} change={setLocale} />
   </>;
 }
 export default App;

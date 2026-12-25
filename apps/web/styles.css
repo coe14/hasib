@@ -152,8 +152,8 @@ footer { margin-block: 34px; border-top: 1px solid var(--line); padding-top: 20p
   .brand svg { width: 28px; }
 }
 
-.sign-in { max-width: 28rem; margin: clamp(2rem, 8vh, 6rem) auto; }
-.sign-in h1 { font-size: 2.25rem; }
+.sign-in { max-width: 28rem; margin: 1rem auto 3rem; scroll-margin-block: 2rem; }
+.sign-in h2 { font-size: 2.25rem; }
 .sign-in form, .sign-in label { display: grid; gap: .5rem; }
 .sign-in form { margin-top: 1.5rem; gap: 1rem; }
 .sign-in input {
@@ -161,7 +161,6 @@ footer { margin-block: 34px; border-top: 1px solid var(--line); padding-top: 20p
   padding: .8rem; background: var(--ivory); border: 1px solid var(--sage); border-radius: .75rem;
 }
 .sign-in button[type=submit] { color: var(--ivory); background: var(--forest); }
-.sign-in .preview { background: transparent; text-decoration: underline; }
 .sign-in button:disabled { opacity: .65; cursor: wait; }
 .sign-in [role=alert] { color: #923d21; }
 
