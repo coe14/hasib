@@ -12,6 +12,7 @@ import bcrypt from "bcryptjs";
 import { createApp } from "../src/app.js";
 
 const check = process.argv.includes("--check-https");
+const web = process.argv.includes("--check-web");
 const host = "127.0.0.1";
 const email = "device@example.invalid";
 
@@ -20,7 +21,7 @@ async function main() {
   if (!["localhost", host, "[::1]"].includes(url.hostname) || url.pathname !== "/hasib" ||
       url.searchParams.has("host") || process.env.NODE_ENV === "production")
     throw new Error("Expected local development database hasib");
-  const password = check ? randomBytes(24).toString("hex") : process.env.HASIB_DEVICE_PASSWORD;
+  const password = check || web ? randomBytes(24).toString("hex") : process.env.HASIB_DEVICE_PASSWORD;
   if (!password || password.length < 14 || bcrypt.truncates(password))
     throw new Error("Set a disposable HASIB_DEVICE_PASSWORD in the ignored root .env (14+ characters, max 72 bytes).");
 
@@ -51,7 +52,23 @@ async function main() {
       } } } }
     } });
 
-    if (check) {
+    if (web) {
+      server = http(app);
+      server.listen(0, host);
+      await once(server, "listening");
+      const address = server.address();
+      if (!address || typeof address === "string") throw new Error("Missing port");
+      const browserEnv = { ...process.env };
+      for (const key of Object.keys(browserEnv)) {
+        if (/PASSWORD|SECRET|TOKEN|DATABASE_URL|API_KEY/i.test(key)) delete browserEnv[key];
+      }
+      const child = spawn(process.execPath, ["tests/dashboard.mjs"], {
+        cwd: resolve("../web"), stdio: "inherit", windowsHide: true,
+        env: { ...browserEnv, HASIB_DEVICE_PASSWORD: password, HASIB_TEST_PORT: String(address.port) }
+      });
+      const [status] = await once(child, "exit");
+      if (status !== 0) process.exitCode = 1;
+    } else if (check) {
       temp = mkdtempSync(join(tmpdir(), "hasib-tls-"));
       const cert = join(temp, "cert.pem");
       const key = join(temp, "key.pem");

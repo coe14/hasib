@@ -1,0 +1,103 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright-core";
+import { preview } from "vite";
+
+const port = Number(process.env.HASIB_TEST_PORT);
+assert(Number.isInteger(port) && port > 0 && port < 65536);
+const password = process.env.HASIB_DEVICE_PASSWORD;
+assert(password);
+delete process.env.HASIB_DEVICE_PASSWORD;
+const server = await preview({
+  preview: { host: "127.0.0.1", port: 0, proxy: { "/api": "http://127.0.0.1:" + port } }
+});
+let browser;
+try {
+  browser = await chromium.launch({ channel: "chrome" });
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  page.setDefaultTimeout(8000);
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto(server.resolvedUrls.local[0]);
+  await page.fill("[name=email]", "device@example.invalid");
+  await page.fill("[name=password]", password);
+  await page.click("button[type=submit]");
+  await page.waitForSelector(".completion-labels");
+  await page.reload();
+  const goal = page.locator(".goal").filter({ hasText: "Reading" });
+  const timer = page.locator(".focus button").first();
+  const saved = page.locator(".reflection small");
+  let total = 1; // The test API starts with one open task.
+  for (const [lang, dir, start, savedLabel] of [
+    ["en", "ltr", "Start", "Saved"], ["am", "ltr", "ጀምር", "ተቀምጧል"], ["ar", "rtl", "بدء", "تم الحفظ"]
+  ]) {
+    await page.setViewportSize({ width: lang === "en" ? 1366 : 375, height: 850 });
+    await page.selectOption("#locale", lang);
+    await page.waitForSelector("html[lang=" + lang + "][dir=" + dir + "]");
+    await page.waitForSelector("textarea:enabled");
+    assert.equal(await timer.innerText(), start);
+    const title = "Reading " + lang;
+    const row = goal.filter({ hasText: title });
+    await page.locator(".card > .row > .add").click();
+    await page.fill(".add-item input", "  ");
+    await page.click(".add-item button[type=submit]");
+    await page.waitForSelector(".add-item [role=alert]");
+    await page.fill(".add-item input", title);
+    await page.click(".add-item button[type=submit]");
+    await row.locator(".add").click();
+    await row.locator("input").fill("Read a chapter");
+    await row.locator("button[type=submit]").click();
+    await row.locator(".habit button").waitFor();
+    await page.reload();
+    await row.locator(".habit button").click();
+    total++;
+    await page.waitForFunction(n => document.querySelector(".completion-labels bdi")?.textContent === "1 / " + n, total);
+    assert.equal(await row.locator("progress").evaluate(el => el.value), 100);
+    assert.equal(await page.locator(".intention progress").evaluate(el => el.value), Math.round(100 / total));
+    const labels = await page.locator(".completion-labels > span").evaluateAll(items => items.map(el => {
+      const {left,right,top,bottom} = el.getBoundingClientRect();
+      return {left,right,top,bottom};
+    }));
+    const [a,b] = labels;
+    assert(a.right <= b.left || b.right <= a.left || a.bottom <= b.top);
+    await row.locator(".habit button").click();
+    await page.waitForFunction(n => document.querySelector(".completion-labels bdi")?.textContent === "0 / " + n, total);
+    assert.equal(await row.locator("progress").evaluate(el => el.value), 0);
+    await timer.click();
+    await page.waitForFunction(() => document.querySelector(".timer").textContent.startsWith("24:"));
+    await timer.click();
+    const paused = await page.innerText(".timer");
+    await page.reload();
+    assert.equal(await page.innerText(".timer"), paused);
+    await timer.click();
+    await page.reload();
+    await page.waitForFunction(before => document.querySelector(".timer")?.textContent < before, paused);
+    await page.locator(".focus button").last().click();
+    assert.equal(await page.innerText(".timer"), "25:00");
+    await page.waitForSelector("textarea:enabled");
+    await page.fill("textarea", title);
+    await page.reload();
+    await page.waitForFunction(text => document.querySelector("textarea")?.value === text, title);
+    await page.waitForFunction(label => document.querySelector(".reflection small")?.textContent === label, savedLabel);
+    await page.route("**/api/reflection", route => route.abort(), { times: 1 });
+    await page.fill("textarea", title + " offline");
+    await page.waitForSelector(".reflection button");
+    await page.waitForFunction(label => document.querySelector(".reflection small")?.textContent === label, savedLabel);
+    assert.equal(await saved.innerText(), savedLabel);
+    await page.reload();
+    await page.waitForSelector("textarea:enabled");
+    assert.equal(await page.inputValue("textarea"), title + " offline");
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    console.log("Passed dashboard workflow", lang, dir);
+  }
+  const logout = page.waitForResponse(r => r.url().endsWith("/auth/logout"));
+  await page.click("header button");
+  assert.equal((await logout).status(), 204);
+  await page.reload();
+  await page.waitForSelector("[name=email]");
+  assert.equal(await page.locator(".completion-labels").count(), 0);
+  assert.deepEqual(errors, []);
+  console.log("Passed logout and signed-out reload");
+} finally {
+  await browser?.close();
+  server.httpServer.close();
+}
