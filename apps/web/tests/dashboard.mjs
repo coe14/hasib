@@ -1,3 +1,4 @@
+import { checkGiving } from "./giving.mjs";
 import { checkReminders } from "./reminders.mjs";
 import { checkRegistration } from "./register.mjs";
 import { checkEntry } from "./entry.mjs";
@@ -19,6 +20,7 @@ try {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   page.setDefaultTimeout(8000);
   const errors = [];
+  page.on("response", response => { if (response.status() === 429) errors.push("Rate limit reached"); });
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(server.resolvedUrls.local[0]);
   await checkEntry(page);
@@ -31,15 +33,19 @@ try {
   const goal = page.locator(".goal").filter({ hasText: "Reading" });
   const timer = page.locator(".focus button").first();
   const saved = page.locator(".reflection small");
+  assert(["en", "am", "ar"].includes(process.env.HASIB_TEST_LANGUAGE));
   let total = 1; // The test API starts with one open task.
   for (const [lang, dir, start, savedLabel] of [
     ["en", "ltr", "Start", "Saved"], ["am", "ltr", "ጀምር", "ተቀምጧል"], ["ar", "rtl", "بدء", "تم الحفظ"]
   ]) {
+    if (lang !== process.env.HASIB_TEST_LANGUAGE) continue;
     await page.setViewportSize({ width: lang === "en" ? 1366 : 375, height: 850 });
     await page.selectOption("#locale", lang);
     await page.waitForSelector("html[lang=" + lang + "][dir=" + dir + "]");
     await page.waitForSelector("textarea:enabled");
+    assert.equal(await page.locator(".reminders").count(), 1);
     await checkReminders(page);
+    await checkGiving(page, lang);
     assert.equal(await timer.innerText(), start);
     const title = "Reading " + lang;
     const row = goal.filter({ hasText: title });
@@ -101,6 +107,7 @@ try {
   await page.reload();
   await page.waitForSelector("[name=email]");
   assert.equal(await page.locator(".completion-labels").count(), 0);
+  assert.equal(await page.locator(".giving").count(), 0);
   assert.deepEqual(errors, []);
   console.log("Passed logout and signed-out reload");
 } finally {

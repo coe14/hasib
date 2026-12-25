@@ -18,7 +18,7 @@ const web = process.argv.includes("--check-web");
 const host = "127.0.0.1";
 const email = "device@example.invalid";
 
-async function main() {
+async function main(locale?: string) {
   const url = new URL(process.env.DATABASE_URL ?? "");
   if (!["localhost", host, "[::1]"].includes(url.hostname) || url.pathname !== "/hasib" ||
       url.searchParams.has("host") || process.env.NODE_ENV === "production")
@@ -66,7 +66,7 @@ async function main() {
       }
       const child = spawn(process.execPath, ["tests/dashboard.mjs"], {
         cwd: resolve("../web"), stdio: "inherit", windowsHide: true,
-        env: { ...browserEnv, HASIB_DEVICE_PASSWORD: password, HASIB_TEST_PORT: String(address.port) }
+        env: { ...browserEnv, HASIB_TEST_LANGUAGE: locale, HASIB_DEVICE_PASSWORD: password, HASIB_TEST_PORT: String(address.port) }
       });
       const [status] = await once(child, "exit");
       if (status !== 0) process.exitCode = 1;
@@ -118,7 +118,16 @@ async function main() {
   }
 }
 
-main().catch(error => {
+async function run() {
+  if (!web) return main();
+  // Each language runs the complete browser workflow against a fresh schema and server.
+  for (const locale of ["en", "am", "ar"]) {
+    await main(locale);
+    if (process.exitCode) break;
+  }
+}
+
+run().catch(error => {
   const message = error instanceof Error ? error.message : "";
   console.error(message.startsWith("Set a disposable") ? message :
     "Device API failed. Check local PostgreSQL, generated Prisma Client, port 3000 and OpenSSL for TLS checks.");
