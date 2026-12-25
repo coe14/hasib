@@ -1,24 +1,50 @@
 import assert from "node:assert/strict";
 
+export async function checkNavigation(page) {
+  assert.equal(await page.locator("header nav a").count(), 4);
+  for (const section of ["about", "reminders", "progress"]) {
+    const target = page.locator("main #" + section);
+    assert.equal(await target.count(), 1);
+    await page.click('header a[href="#' + section + '"]');
+    assert.equal(new URL(page.url()).hash, "#" + section);
+    assert(await target.evaluate(el => el.getBoundingClientRect().top < innerHeight && el.getBoundingClientRect().bottom > 0));
+  }
+  const media = page.locator("header .media-link");
+  assert.equal(await media.getAttribute("rel"), "noopener noreferrer");
+  assert.equal(await media.getAttribute("target"), "_blank");
+  assert.equal(await page.locator("footer #about, footer .media-link, footer select").count(), 0);
+  const contacts = await page.locator("footer address a").evaluateAll(links => links.map(a => a.getAttribute("href")));
+  assert.deepEqual(contacts, [
+    "mailto:rehimayesuf49@gmail.com", "https://github.com/coe14",
+    "https://www.linkedin.com/in/rehima-yesuf", "https://t.me/Dvp_272022"
+  ]);
+  await page.click("#privacy summary");
+  assert(await page.isVisible("#privacy p"));
+  await page.click("#privacy summary");
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+}
+
 export async function checkEntry(page) {
-  await page.setViewportSize({ width: 375, height: 820 });
   for (const code of ["am", "ar", "en"]) {
-    await page.click("footer button[lang=" + code + "]");
+    await page.selectOption("#locale", code);
     const dir = code === "ar" ? "rtl" : "ltr";
     await page.waitForSelector("html[lang=" + code + "][dir=" + dir + "]");
-    assert.equal(await page.inputValue("#locale"), code);
     assert.equal(await page.locator(".starter .actions > *").count(), 2);
-    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    for (const width of [1366, 768, 375, 320]) {
+      await page.setViewportSize({ width, height: 820 });
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      assert.equal(await page.locator("header nav").evaluate(el => getComputedStyle(el).direction), dir);
+    }
+    await checkNavigation(page);
     await page.click(".starter a");
     assert(await page.locator("[name=email]").evaluate(el => el === document.activeElement));
-    for (const section of ["about", "privacy"]) {
-      await page.click('footer a[href="#' + section + '"]');
-      assert.equal(new URL(page.url()).hash, "#" + section);
-    }
   }
-  assert.equal(await page.locator(".media-link a").getAttribute("rel"), "noopener noreferrer");
+  assert.equal(await page.innerText(".credit"), "Developed by Rehima Yesuf");
+  assert.equal(await page.innerText(".colophon span:first-child"), "© 2026 HASIB");
+  assert.equal(await page.innerText(".colophon span:last-child"), "Trust Allah. Strive. Reflect. Improve.");
   await page.click(".starter .preview");
   await page.waitForSelector(".completion-labels");
+  await checkNavigation(page);
   assert.equal(await page.locator(".add-item,textarea").count(), 0);
   await page.click("header button");
   await page.waitForSelector("[name=email]");
