@@ -4,9 +4,11 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --exclude \"dist/**\"",
     "device": "node --env-file=../../.env --import jiti/register tests/device.ts",
-    "test:https": "node --env-file=../../.env --import jiti/register tests/device.ts --check-https"
+    "test:https": "node --env-file=../../.env --import jiti/register tests/device.ts --check-https",
+    "build": "pnpm --filter @hasib/shared run build && tsc -p tsconfig.build.json",
+    "start": "node --conditions=hasib-production dist/server.js"
   },
   "dependencies": {
     "@hasib/shared": "workspace:*",
