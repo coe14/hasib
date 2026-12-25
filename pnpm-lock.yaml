@@ -110,6 +110,9 @@ importers:
 
   apps/solar-media:
     dependencies:
+      '@hasib/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       hls.js:
         specifier: ^1.6.0
         version: 1.7.5
