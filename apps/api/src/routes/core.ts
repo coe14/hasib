@@ -103,21 +103,21 @@ export function coreRouter(db: Db) {
   router.post("/donations/:id/transition", async (req, res) => {
     const { status, receiptUrl } = donationTransitionSchema.parse(req.body);
     const actor = req.user!;
-    const verifying = status === "VERIFIED" || status === "REJECTED";
-    if (verifying && actor.role !== "ADMIN") return fail(res, 403);
+    const reviewing = status === "VERIFIED" || status === "REJECTED";
+    if (reviewing && actor.role !== "ADMIN") return fail(res, 403);
 
     const result = await db.$transaction(async tx => {
-      const replay = verifying && await claim(tx, actor.id,
+      const replay = reviewing && await claim(tx, actor.id,
         requestKeySchema.parse(req.get("Idempotency-Key")), status + ":" + req.params.id);
       const donation = await tx.donation.findFirst({
-        where: { id: req.params.id, ...(verifying ? {} : { userId: actor.id }) },
-        include: { receipts: { orderBy: { createdAt: "desc" }, take: 1 } }
+        where: { id: req.params.id, ...(reviewing ? {} : { userId: actor.id }) },
+        include: { receipts: { orderBy: { createdAt: "asc" } } }
       });
       if (!donation) throw new MutationError(404);
-      if (verifying && actor.id === donation.userId) throw new MutationError(403);
-      if (replay && donation.status === status) return { code: 200, updated: donation };
+      if (reviewing && actor.id === donation.userId) throw new MutationError(403);
+      if (replay && donation.status === status) return donation;
       if (!transitions[donation.status]?.includes(status) ||
-          (status === "VERIFIED" && !receiptUrlSchema.safeParse(donation.receipts[0]?.receiptUrl).success)) throw new MutationError(409);
+          (status === "VERIFIED" && !receiptUrlSchema.safeParse(donation.receipts.at(-1)?.receiptUrl).success)) throw new MutationError(409);
 
       const updated = await tx.donation.update({
         where: { id: donation.id, userId: donation.userId, status: donation.status },
@@ -126,10 +126,9 @@ export function coreRouter(db: Db) {
       });
       await audit(tx, { actorId: actor.id, action: "DONATION_TRANSITIONED",
         entityType: "Donation", entityId: donation.id, metadata: { from: donation.status, to: status } });
-      return { code: 200, updated };
+      return updated;
     });
-    if (!result.updated) return fail(res, result.code);
-    res.json(result.updated);
+    res.json(result);
   });
 
   router.get("/admin/queue", requireRole("ADMIN"), async (_req, res, next) => { try { return res.json(await db.adminQueueItem.findMany({ where: { status: "OPEN" }, orderBy: { createdAt: "asc" } })); } catch (error) { return next(error); } });

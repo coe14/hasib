@@ -108,6 +108,19 @@ describe.skipIf(process.env.HASIB_PG_TEST !== "1")("PostgreSQL guardrails", () =
     await rotate(other.body.refreshToken).expect(200);
   });
 
+  it("allows only a separate admin to reject a submitted receipt and locks the decision", async () => {
+    const created = await post("owner", "donations", { type: "FAMILY" }).expect(201);
+    const path = "donations/" + created.body.id + "/transition";
+    const reject = { status: "REJECTED" };
+    await post("reviewer", path, reject).expect(409);
+    await post("owner", path, { status: "PLEDGED" }).expect(200);
+    await post("owner", path, { status: "RECEIPT_SUBMITTED", receiptUrl: "https://example.invalid/r" }).expect(200);
+    await post("owner", path, reject).expect(403);
+    await post("reviewer", path, reject, "reject-once").expect(200);
+    await post("reviewer", path, reject, "reject-once").expect(200);
+    await post("reviewer", path, { status: "VERIFIED" }).expect(409);
+  });
+
   it("rejects insecure submissions and refuses to verify an insecure legacy receipt", async () => {
     const { body } = await post("owner", "donations", { type: "CHARITY" }).expect(201);
     const path = "donations/" + body.id + "/transition";
@@ -137,8 +150,9 @@ describe.skipIf(process.env.HASIB_PG_TEST !== "1")("PostgreSQL guardrails", () =
     const verify = { status: "VERIFIED" };
     await post(owner, path, verify).expect(403);
     await post("owner", path, verify).expect(403);
-    await Promise.all([1, 2].map(() =>
+    const retries = await Promise.all([1, 2].map(() =>
       post("reviewer", path, verify, "verify-" + body.id).expect(200)));
+    expect(retries[0].body).toEqual(retries[1].body);
     await post("reviewer", path, { status: "REJECTED" }).expect(409);
     const record = await db.donation.findUniqueOrThrow({ where: { id: body.id }, include: { receipts: true } });
     expect(record.status).toBe("VERIFIED");
