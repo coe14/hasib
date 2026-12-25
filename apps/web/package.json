@@ -5,7 +5,7 @@
   "scripts": {
     "test:dashboard": "pnpm run build && pnpm --filter @hasib/api run test:dashboard",
     "dev": "vite",
-    "test": "node --experimental-strip-types --test tests/session.test.mjs",
+    "test": "node --experimental-strip-types --test \"tests/*.test.mjs\"",
     "build": "vite build",
     "typecheck": "tsc --noEmit"
   },
