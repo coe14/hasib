@@ -17,8 +17,6 @@ export default function App() {
   const [api, setApi] = useState<Client>();
   const [dashboard, setDashboard] = useState<DashboardDto>();
   const [goals, setGoals] = useState<GoalDetailDto[]>([]);
-  const [register, setRegister] = useState(false);
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [restoring, setRestoring] = useState(true);
@@ -35,10 +33,8 @@ export default function App() {
     setApi(undefined);
     setDashboard(undefined);
     setGoals([]);
-    setRegister(false);
     setPassword("");
     setEmail("");
-    setName("");
     navigate("account");
   }
   async function run(operation: () => Promise<void>) {
@@ -89,7 +85,7 @@ export default function App() {
   }
   function authenticate() {
     void run(async () => {
-      const client = await signIn(email, password, register ? name : undefined);
+      const client = await signIn(email, password);
       setPassword("");
       setApi(client);
       navigate("today");
@@ -133,12 +129,10 @@ export default function App() {
             ? <Card title="email"><Copy>{api.email}</Copy>
               <Action label="logout" onPress={() => run(async () => { clearSession(); await api.logout(); })} />
             </Card>
-            : <Card title={register ? "register" : "login"}>
-              {register && <Field label="name" value={name} onChangeText={setName} />}
+            : <Card title="login">
               <Field label="email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />
               <Field label="password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" onSubmitEditing={authenticate} />
-              <Action label={register ? "register" : "login"} onPress={authenticate} />
-              <Action subtle label={register ? "login" : "register"} onPress={() => { setRegister(!register); setError(undefined); }} />
+              <Action label="login" onPress={authenticate} />
             </Card>)}
         </ScrollView>
         <View style={{ padding: 10, paddingBottom: Platform.OS === "android" ? 32 : 10, backgroundColor: "#FFF" }}>
