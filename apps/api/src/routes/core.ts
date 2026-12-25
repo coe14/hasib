@@ -1,3 +1,4 @@
+import { fail } from "../middleware/errors.js";
 import { Router } from "express";
 import { donationCreateSchema, donationTransitionSchema, goalCreateSchema, receiptUrlSchema, rewardCreateSchema } from "@hasib/shared";
 import type { Db } from "../lib/prisma.js";
@@ -56,6 +57,7 @@ export function coreRouter(db: Db) {
         entityId: entry.id, metadata: { taskId, points: entry.points } });
       return { status: 201, body: entry };
     });
+    if (result.status >= 400) return fail(res, result.status);
     res.status(result.status).json(result.body);
   });
 
@@ -64,7 +66,7 @@ export function coreRouter(db: Db) {
     const { status, receiptUrl } = donationTransitionSchema.parse(req.body);
     const actor = req.user!;
     const verifying = status === "VERIFIED";
-    if (verifying && actor.role !== "ADMIN") return res.sendStatus(403);
+    if (verifying && actor.role !== "ADMIN") return fail(res, 403);
 
     const result = await db.$transaction(async tx => {
       const donation = await tx.donation.findFirst({
@@ -85,7 +87,7 @@ export function coreRouter(db: Db) {
         entityType: "Donation", entityId: donation.id, metadata: { from: donation.status, to: status } });
       return { code: 200, updated };
     });
-    if (!result.updated) return res.sendStatus(result.code);
+    if (!result.updated) return fail(res, result.code);
     res.json(result.updated);
   });
 

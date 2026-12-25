@@ -97,3 +97,16 @@ describe("HASIB API guardrails", () => {
   });
   it("permits a valid donation transition and rejects an invalid one", async () => { const app = createApp(db); const auth = { Authorization: `Bearer ${signAccessToken(user as any)}` }; const valid = await request(app).post("/api/donations/don-1/transition").set(auth).send({ status: "PLEDGED" }); expect(valid.status).toBe(200); db.donation.findFirst = async () => ({ id: "don-1", userId: user.id, type: "CHARITY", status: "VERIFIED", createdAt: new Date(), updatedAt: new Date(), receipts: [] }); const invalid = await request(app).post("/api/donations/don-1/transition").set(auth).send({ status: "PLEDGED" }); expect(invalid.status).toBe(409); });
 });
+
+it("correlates parser failures and missing routes without reflecting input", async () => {
+  const app = createApp(makeDb() as any);
+  for (const response of [
+    await request(app).post("/api/auth/login").type("json").send("{").expect(400),
+    await request(app).get("/missing").expect(404)
+  ]) {
+    expect(response.body).toEqual({
+      code: expect.any(String), message: expect.any(String), requestId: response.headers["x-request-id"]
+    });
+    expect(response.body.requestId).toBeTruthy();
+  }
+});
