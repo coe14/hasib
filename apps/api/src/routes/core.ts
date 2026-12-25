@@ -1,3 +1,4 @@
+import { drafts } from "./drafts.js";
 import { fail } from "../middleware/errors.js";
 import type { Prisma } from "@prisma/client";
 import { Router } from "express";
@@ -24,6 +25,7 @@ export function coreRouter(db: Db) {
   const router = Router();
   router.get("/health", (_req, res) => res.json({ ok: true, service: "hasib-api" }));
   router.use(requireAuth(db));
+  router.use("/reflection", drafts(db));
   router.get("/dashboard", async (req, res, next) => { try {
     const userId = req.user!.id; const [goals, tasks, habits, focus, rewards, sadaqah, grants] = await Promise.all([
       db.goal.findMany({ where: { userId }, include: { milestones: { include: { tasks: true } } }, orderBy: { createdAt: "desc" } }),

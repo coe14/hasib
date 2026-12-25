@@ -38,6 +38,17 @@ describe.skipIf(process.env.HASIB_PG_TEST !== "1")("PostgreSQL guardrails", () =
     }
   }, 30000);
 
+  it("isolates reflection drafts and refuses stale overwrites", async () => {
+    const draft = { content: "first", revision: 0 };
+    await post("owner", "reflection", draft).expect(200);
+    await post("owner", "reflection", draft).expect(200);
+    await post("owner", "reflection", { ...draft, content: "stale" }).expect(409);
+    await post("second", "reflection", { ...draft, content: "private" }).expect(200);
+    const read = await request(app).get("/api/reflection")
+      .set("Authorization", "Bearer " + signAccessToken({ id: "owner" })).expect(200);
+    expect(read.body).toEqual({ content: "first", revision: 1 });
+  });
+
   afterAll(async () => {
     try {
       if (created) await db.$executeRawUnsafe('DROP SCHEMA "' + schema + '" CASCADE');
