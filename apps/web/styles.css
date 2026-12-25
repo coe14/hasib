@@ -176,3 +176,12 @@ button, select { transition: background-color 200ms ease-out, color 200ms ease-o
   border: 1px solid var(--sage); border-radius: .75rem; resize: vertical;
   font: inherit; color: var(--forest); background: var(--ivory);
 }
+
+.goal + .goal { border-block-start: 1px solid var(--line); padding-block-start: 18px; }
+.add-item { display: grid; gap: .75rem; width: 100%; margin-block-start: .75rem; }
+.add-item input {
+  display: block; width: 100%; min-width: 0; margin-block-start: .5rem; padding: .75rem;
+  font: inherit; color: var(--forest); background: var(--ivory); border: 1px solid var(--sage); border-radius: .75rem;
+}
+.add-item .row { justify-content: flex-start; }
+.add-item [role=alert] { color: #823a24; }

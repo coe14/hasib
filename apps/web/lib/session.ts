@@ -99,6 +99,11 @@ export class WebSession {
     return this.request<ReflectionDraft>("/reflection", draft);
   }
 
+  createItem(title: string, key: string, goalId?: string) {
+    const path = goalId ? "/goals/" + encodeURIComponent(goalId) + "/tasks" : "/goals";
+    return this.request(path, { title }, key);
+  }
+
   changeTask(taskId: string, undo: boolean, key: string) {
     return this.request(undo ? "/rewards/undo" : "/rewards/ledger", { taskId }, key);
   }

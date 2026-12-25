@@ -1,3 +1,4 @@
+import { AddItem } from "./components/AddItem.js";
 import { Reflection } from "./components/Reflection.js";
 import { TaskActions } from "./components/TaskActions.js";
 import { useEffect, useState } from "react";
@@ -110,9 +111,10 @@ function App() {
             <Button className="preview" disabled={busy} onClick={() => setPreview(true)}>{t("preview")}</Button>
           </form>
         </Card>
-      ) : dashboard.isError ? (
+      ) : dashboard.isError && !data ? (
         <Card><RequestError locale={locale} retry={() => void dashboard.refetch()} /></Card>
       ) : !data ? <p role="status">{t("sync")}</p> : <>
+        {dashboard.isError && <RequestError locale={locale} retry={() => void dashboard.refetch()} />}
         <div className="intro">
           <Eyebrow>{t("today")} · {today}</Eyebrow>
           <h1>{t("greeting")}</h1>
@@ -149,16 +151,21 @@ function App() {
           <Card>
             <div className="row">
               <div><Eyebrow>{t("progress")}</Eyebrow><h2>{t("goals")}</h2></div>
-              <Button className="link">{t("addGoal")}</Button>
+              {session && <AddItem session={session} locale={locale}
+                reload={() => dashboard.refetch()} expire={expire} />}
             </div>
             {!data.goals.length && <Empty locale={locale} />}
             {data.goals.map(goal => <div className="goal" key={goal.id}>
               <div className="row"><strong>{goal.title}</strong><span>{goal.progress}%</span></div>
               {goal.description && <p>{goal.description}</p>}
               <Progress value={goal.progress} />
+              {session && <>
+                <TaskActions tasks={(data.tasks ?? []).filter(task => task.goalId === goal.id)}
+                  locale={locale} session={session} reload={() => dashboard.refetch()} expire={expire} />
+                {goal.status === "ACTIVE" && <AddItem goalId={goal.id} session={session}
+                  locale={locale} reload={() => dashboard.refetch()} expire={expire} />}
+              </>}
             </div>)}
-            {session && data.tasks && <TaskActions tasks={data.tasks} locale={locale}
-              session={session} reload={() => dashboard.refetch()} expire={expire} />}
           </Card>
           <Card>
             <Eyebrow>{t("habits")}</Eyebrow>
