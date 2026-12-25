@@ -1,3 +1,4 @@
+import { Register } from "./components/Register.js";
 import { Footer } from "./components/Footer.js";
 import { Starter } from "./components/Starter.js";
 import { Focus } from "./components/Focus.js";
@@ -202,7 +203,13 @@ function App() {
         <p role="status">{dashboard.isFetching ? t("sync") : preview ? t("preview") : ""}</p>
       </>}
     </main>
-    <Footer locale={locale} change={setLocale} />
+    <Footer locale={locale} change={setLocale}>
+      {!session && <Register locale={locale} disabled={busy} signedIn={client => {
+        setPreview(false);
+        setNotice(undefined);
+        setSession(client);
+      }} />}
+    </Footer>
   </>;
 }
 export default App;
