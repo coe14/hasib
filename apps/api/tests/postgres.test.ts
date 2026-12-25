@@ -13,8 +13,8 @@ describe.skipIf(process.env.HASIB_PG_TEST !== "1")("PostgreSQL guardrails", () =
   let db: PrismaClient;
   let created = false;
   let app: ReturnType<typeof createApp>;
-  const post = (id: string, path: string, body: object) => request(app)
-    .post("/api/" + path).set("Authorization", "Bearer " + signAccessToken({ id })).send(body);
+  const post = (id: string, path: string, body: object, key = randomBytes(16).toString("hex")) => request(app)
+    .post("/api/" + path).set("Idempotency-Key", key).set("Authorization", "Bearer " + signAccessToken({ id })).send(body);
 
   beforeAll(async () => {
     const url = new URL(process.env.DATABASE_URL!);
@@ -55,7 +55,7 @@ describe.skipIf(process.env.HASIB_PG_TEST !== "1")("PostgreSQL guardrails", () =
     await post("owner", path, { taskId: task.id, points: 999 }).expect(400);
     await post("second", path, { taskId: task.id }).expect(404);
     const responses = await Promise.all(Array.from({ length: 12 }, (_, i) =>
-      post("owner", path, { taskId: task.id, idempotencyKey: "retry-key-" + (i % 6) })));
+      post("owner", path, { taskId: task.id }, "retry-key-" + (i % 6))));
     expect(responses.filter(r => r.status === 201)).toHaveLength(1);
     expect(responses.filter(r => r.status === 200 && r.body.idempotent)).toHaveLength(11);
     const grants = await db.rewardLedger.findMany();
@@ -66,7 +66,36 @@ describe.skipIf(process.env.HASIB_PG_TEST !== "1")("PostgreSQL guardrails", () =
       status: "DONE", completedAt: expect.any(Date)
     });
     expect(await db.auditLog.count({ where: { action: "REWARD_RECORDED", entityId: grants[0].id } })).toBe(1);
+    const undo = "rewards/undo";
+    await post("owner", undo, { taskId: task.id }, "retry-key-0").expect(409);
+    await post("owner", undo, { taskId: task.id }, "reverse").expect(200);
+    await post("owner", undo, { taskId: task.id }, "reverse").expect(200);
+    expect(await db.rewardLedger.count({ where: { reversedAt: null } })).toBe(0);
+    await post("owner", path, { taskId: task.id }, "retry-key-0").expect(409);
+    await post("owner", path, { taskId: task.id }, "restore").expect(200);
+    expect(await db.rewardLedger.count()).toBe(1);
+    expect(await db.auditLog.count({ where: { action: "REWARD_REVERSED" } })).toBe(1);
+    const log = await db.auditLog.findFirstOrThrow();
+    await expect(db.auditLog.update({ where: { id: log.id }, data: { action: "changed" } })).rejects.toThrow(/append-only/);
+    await expect(db.auditLog.delete({ where: { id: log.id } })).rejects.toThrow(/append-only/);
   }, 15000);
+
+  it("isolates login families and blocks replay, missing keys and unauthorized reviews", async () => {
+    const credentials = { email: "smoke@example.invalid", password: randomBytes(20).toString("hex") };
+    const auth = (path: string, body: object) => request(app).post("/api/auth/" + path).send(body);
+    const first = await auth("register", { ...credentials, name: "Smoke" }).expect(201);
+    const other = await auth("login", credentials).expect(200);
+    const rotate = (refreshToken: string) => auth("refresh", { refreshToken });
+    const next = await rotate(first.body.refreshToken).expect(200);
+    expect(next.body.refreshToken).not.toBe(first.body.refreshToken);
+    await rotate(first.body.refreshToken).expect(401);
+    await rotate(next.body.refreshToken).expect(401);
+    await request(app).get("/api/dashboard").auth(next.body.accessToken, { type: "bearer" }).expect(401);
+    await request(app).get("/api/admin/queue").auth(other.body.accessToken, { type: "bearer" }).expect(403);
+    await request(app).post("/api/rewards/ledger").auth(other.body.accessToken, { type: "bearer" })
+      .send({ taskId: "unknown" }).expect(400);
+    await rotate(other.body.refreshToken).expect(200);
+  });
 
   it("rejects insecure submissions and refuses to verify an insecure legacy receipt", async () => {
     const { body } = await post("owner", "donations", { type: "CHARITY" }).expect(201);
@@ -97,7 +126,9 @@ describe.skipIf(process.env.HASIB_PG_TEST !== "1")("PostgreSQL guardrails", () =
     const verify = { status: "VERIFIED" };
     await post(owner, path, verify).expect(403);
     await post("owner", path, verify).expect(403);
-    await post("reviewer", path, verify).expect(200);
+    await Promise.all([1, 2].map(() =>
+      post("reviewer", path, verify, "verify-" + body.id).expect(200)));
+    await post("reviewer", path, { status: "REJECTED" }).expect(409);
     const record = await db.donation.findUniqueOrThrow({ where: { id: body.id }, include: { receipts: true } });
     expect(record.status).toBe("VERIFIED");
     expect(record.receipts).toHaveLength(2);
