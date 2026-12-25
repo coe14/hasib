@@ -1,3 +1,5 @@
+import { Header } from "./components/Header.js";
+import { About } from "./components/About.js";
 import { Log } from "./components/giving/Log.js";
 import { Reminders } from "./components/Reminders.js";
 import { Register } from "./components/Register.js";
@@ -13,8 +15,6 @@ import { loginSchema, getDirection, locales, messages, translate, type Locale } 
 import { InvalidCredentials, Expired, WebSession } from "./lib/session.js";
 import { demoDashboard } from "./lib/api.js";
 import { Badge, Button, Card, Empty, RequestError, Eyebrow, Progress } from "./components/ui.js";
-
-const localeNames: Record<Locale, string> = { en: "EN", am: "አማ", ar: "عربي" };
 
 function App() {
   const [locale, setLocale] = useState<Locale>(() => {
@@ -77,48 +77,40 @@ function App() {
   const t = (key: keyof typeof messages.en) => translate(locale, key);
   useEffect(() => { try { localStorage.setItem("hasib.locale", locale); } catch { /* Optional preference. */ } document.documentElement.lang = locale; document.documentElement.dir = getDirection(locale); }, [locale]);
   const today = new Intl.DateTimeFormat(locale === "am" ? "am-ET" : locale, { weekday: "long", month: "long", day: "numeric" }).format(new Date());
-  const completionLabel = data && `${data.progress.completedTasks} / ${data.progress.totalTasks}`;
+  const progress = data?.progress ?? demoDashboard.progress;
+  const completionLabel = `${progress.completedTasks} / ${progress.totalTasks}`;
 
   return <>
-    <header className="masthead">
-      <div className="wrap row">
-        <div className="brand">
-          <svg aria-hidden="true" viewBox="0 0 40 44" width="36" height="40">
-            <path d="M4 40V20Q4 11 20 3Q36 11 36 20V40Z" fill="none" stroke="currentColor" strokeWidth="2"/>
-            <path d="M12 40V23Q12 18 20 13Q28 18 28 23V40" fill="none" stroke="currentColor" strokeWidth="2"/>
-            <circle cx="20" cy="29" r="3" fill="currentColor"/>
-          </svg>
-          HASIB
-        </div>
-        <div className="row">
-        <label className="language">
-          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-            <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/>
-          </svg>
-          <select id="locale" aria-label={t("language")} value={locale} onChange={event => setLocale(event.target.value as Locale)}>
-            {locales.map(item => <option key={item} value={item}>{localeNames[item]}</option>)}
-          </select>
-        </label>
-        {session && <Button onClick={logout}>{t("logout")}</Button>}
-        {preview && <Button onClick={() => setPreview(false)}>{t("login")}</Button>}
-        </div>
-      </div>
-    </header>
+    <Header locale={locale} setLocale={setLocale}>
+      {session && <Button onClick={logout}>{t("logout")}</Button>}
+      {preview && <Button onClick={() => setPreview(false)}>{t("login")}</Button>}
+    </Header>
 
     <main className="wrap">
       {!session && !preview ? (
         <>
         <Starter locale={locale} preview={() => { setPreview(true); window.scrollTo(0, 0); }} />
-        <Card id="signin" className="sign-in">
-          <h2>{t("login")}</h2>
-          <p>{t("guest")}</p>
-          <form onSubmit={login} method="post">
-            <label>{t("email")}<input type="email" name="email" dir="ltr" autoComplete="username" required /></label>
-            <label>{t("password")}<input type="password" name="password" autoComplete="current-password" required minLength={8} maxLength={128} /></label>
-            {notice && <p role="alert">{t(notice)}</p>}
-            <Button type="submit" disabled={busy}>{t(busy ? "sync" : "login")}</Button>
-          </form>
-        </Card>
+        <div className="entry-tools">
+          <Card id="signin" className="sign-in">
+            <h2>{t("login")}</h2>
+            <p>{t("guest")}</p>
+            <form onSubmit={login} method="post">
+              <label>{t("email")}<input type="email" name="email" dir="ltr" autoComplete="username" required /></label>
+              <label>{t("password")}<input type="password" name="password" autoComplete="current-password" required minLength={8} maxLength={128} /></label>
+              {notice && <p role="alert">{t(notice)}</p>}
+              <Button type="submit" disabled={busy}>{t(busy ? "sync" : "login")}</Button>
+            </form>
+          </Card>
+          <div>
+            <Reminders owner="sample" locale={locale} />
+            <Card id="progress" tabIndex={-1}>
+              <Eyebrow>{t("preview")}</Eyebrow>
+              <h2>{t("progress")}</h2>
+              <p><bdi dir="ltr">{completionLabel}</bdi> {t("openTasks").toLowerCase()}</p>
+              <Progress value={demoDashboard.progress.percentage} />
+            </Card>
+          </div>
+        </div>
         </>
       ) : dashboard.isError && !data ? (
         <Card><RequestError locale={locale} retry={() => void dashboard.refetch()} /></Card>
@@ -137,7 +129,7 @@ function App() {
             <h2>{t("intentionText")}</h2>
             {session && data.userId && <Reflection key={data.userId}
               userId={data.userId} session={session} locale={locale} expire={expire} />}
-            <div className="progress-summary">
+            <div className="progress-summary" id="progress" tabIndex={-1}>
               <div>
                 <Eyebrow>{t("progress")}</Eyebrow>
                 <strong className="number">{data.progress.percentage}%</strong>
@@ -208,8 +200,9 @@ function App() {
           locale={locale} refresh={() => dashboard.refetch()} expire={expire} />}
         <p role="status">{dashboard.isFetching ? t("sync") : preview ? t("preview") : ""}</p>
       </>}
+      <About locale={locale} />
     </main>
-    <Footer locale={locale} change={setLocale}>
+    <Footer locale={locale}>
       {!session && <Register locale={locale} disabled={busy} signedIn={client => {
         setPreview(false);
         setNotice(undefined);
