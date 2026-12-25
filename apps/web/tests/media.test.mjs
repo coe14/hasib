@@ -12,3 +12,8 @@ test("media navigation rejects insecure links, credentials and URL parameters", 
     "https://media.example/?data=1", "https://media.example/#account"])
     assert.equal(mediaDestination("https://app.example", input), undefined);
 });
+
+test("production keeps the library off the account origin", () => {
+  assert.equal(mediaDestination("https://app.example"), undefined);
+  assert.equal(mediaDestination("https://app.example", "https://app.example/library/"), undefined);
+});
