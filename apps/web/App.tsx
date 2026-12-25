@@ -1,3 +1,4 @@
+import { Focus } from "./components/Focus.js";
 import { AddItem } from "./components/AddItem.js";
 import { Reflection } from "./components/Reflection.js";
 import { TaskActions } from "./components/TaskActions.js";
@@ -139,15 +140,8 @@ function App() {
               </div>
             </div>
           </Card>
-          <Card className="focus">
-            <div className="row">
-              <Eyebrow>{t("focus")}</Eyebrow>
-              <span className="timer" dir="ltr">25:00</span>
-            </div>
-            <p><strong className="number">{data.focusMinutes}</strong> {t("minutes")}</p>
-            <p className="hint">{t("focusHint")}</p>
-            <Button>{t("begin")}</Button>
-          </Card>
+          <Focus key={data.userId ?? "preview"} owner={data.userId ?? "preview"}
+            locale={locale} minutes={data.focusMinutes} />
           <Card>
             <div className="row">
               <div><Eyebrow>{t("progress")}</Eyebrow><h2>{t("goals")}</h2></div>

@@ -122,7 +122,7 @@ progress::-moz-progress-bar { background: var(--sage); border-radius: 8px; }
 .focus { background: var(--forest); color: var(--ivory); }
 .focus .eyebrow, .timer { color: var(--gold); }
 .timer, .badge { border-radius: 22px; padding: 5px 12px; font-weight: 600; font-size: .8125rem; }
-.timer { border: 1px solid #e3c67c70; }
+.timer { border: 1px solid #e3c67c70; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 .focus .number { margin-inline-end: 4px; }
 .hint, .empty, .goal p { margin-top: 14px; font-size: .875rem; }
 .focus .hint { color: #d7e1d9; border-top: 1px solid #ffffff36; padding-block: 16px; }
