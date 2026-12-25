@@ -3,7 +3,7 @@ import { fail } from "../middleware/errors.js";
 import { createHash } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { Router } from "express";
-import { donationCreateSchema, donationTransitionSchema, goalCreateSchema, taskCreateSchema, receiptUrlSchema, requestKeySchema, rewardCreateSchema } from "@hasib/shared";
+import { donationCreateSchema, donationHistoryQuery, donationTransitionSchema, goalCreateSchema, taskCreateSchema, receiptUrlSchema, requestKeySchema, rewardCreateSchema } from "@hasib/shared";
 import type { Db } from "../lib/prisma.js";
 import { audit } from "../lib/audit.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
@@ -137,7 +137,39 @@ export function coreRouter(db: Db) {
     });
   }
 
-  router.post("/donations", async (req, res, next) => { try { const body = donationCreateSchema.parse(req.body); const donation = await db.donation.create({ data: { userId: req.user!.id, type: body.type, note: body.note } }); await audit(db, { actorId: req.user!.id, action: "DONATION_CREATED", entityType: "Donation", entityId: donation.id }); return res.status(201).json(donation); } catch (error) { return next(error); } });
+  router.get("/donations", async (req, res) => {
+    const { type, cursor } = donationHistoryQuery.parse(req.query);
+    const where = { userId: req.user!.id, type };
+    if (cursor && !await db.donation.findFirst({ where: { ...where, id: cursor }, select: { id: true } }))
+      return fail(res, 404);
+    const limit = 12;
+    const rows = await db.donation.findMany({
+      where, orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: limit + 1, ...(cursor && { cursor: { id: cursor }, skip: 1 }),
+      select: { id: true, type: true, status: true, createdAt: true,
+        receipts: {
+          select: { id: true, receiptUrl: true, createdAt: true },
+          orderBy: [{ createdAt: "asc" }, { id: "asc" }]
+        }
+      }
+    });
+    res.set("Cache-Control", "private, no-store").json({
+      records: rows.slice(0, limit), next: rows.length > limit ? rows[limit - 1].id : null
+    });
+  });
+
+  router.post("/donations", async (req, res) => {
+    const input = donationCreateSchema.parse(req.body);
+    const userId = req.user!.id;
+    const key = requestKeySchema.optional().parse(req.get("Idempotency-Key"));
+    const donation = await db.$transaction(async tx => {
+      if (key && await claim(tx, userId, key, creationKey("donation", input))) return null;
+      const entry = await tx.donation.create({ data: { userId, ...input } });
+      await audit(tx, { actorId: userId, action: "DONATION_CREATED", entityType: "Donation", entityId: entry.id });
+      return entry;
+    });
+    res.status(donation ? 201 : 200).json(donation ?? { idempotent: true });
+  });
   router.post("/donations/:id/transition", async (req, res) => {
     const { status, receiptUrl } = donationTransitionSchema.parse(req.body);
     const actor = req.user!;
