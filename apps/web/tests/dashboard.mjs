@@ -1,3 +1,4 @@
+import { checkReminders } from "./reminders.mjs";
 import { checkRegistration } from "./register.mjs";
 import { checkEntry } from "./entry.mjs";
 import assert from "node:assert/strict";
@@ -38,6 +39,7 @@ try {
     await page.selectOption("#locale", lang);
     await page.waitForSelector("html[lang=" + lang + "][dir=" + dir + "]");
     await page.waitForSelector("textarea:enabled");
+    await checkReminders(page);
     assert.equal(await timer.innerText(), start);
     const title = "Reading " + lang;
     const row = goal.filter({ hasText: title });
