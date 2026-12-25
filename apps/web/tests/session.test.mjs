@@ -114,3 +114,18 @@ test("registration restores a valid pair but never persists the password", async
   assert.deepEqual([...saved.values()], [pair(1).refreshToken]);
   assert.ok(WebSession.restore());
 });
+
+test("the log uses the owner endpoint, forwards pagination and sends only voluntary record fields", async () => {
+  replies.push(Response.json(pair(1)), Response.json({}), Response.json({}), Response.json({}), Response.json({}));
+  const session = await login();
+  await session.donations("CHARITY", "page/id");
+  await session.draftDonation("FAMILY", "new-draft");
+  await session.advanceDonation("record/1", { status: "PLEDGED" });
+  const proof = { status: "RECEIPT_SUBMITTED", receiptUrl: "https://example.invalid/proof" };
+  await session.advanceDonation("record/1", proof);
+  assert.equal(calls[1].url, "/api/donations?type=CHARITY&cursor=page%2Fid");
+  assert.equal(calls[2].headers["Idempotency-Key"], "new-draft");
+  assert.deepEqual(JSON.parse(calls[2].body), { type: "FAMILY" });
+  assert.equal(calls[3].url, "/api/donations/record%2F1/transition");
+  assert.deepEqual(JSON.parse(calls[4].body), proof);
+});
