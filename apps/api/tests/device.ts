@@ -19,6 +19,9 @@ const host = "127.0.0.1";
 const email = "device@example.invalid";
 
 async function main(locale?: string) {
+  const port = preview ? Number(process.env.HASIB_PREVIEW_PORT ?? "5174") : 3000;
+  if (!Number.isInteger(port) || port < 1 || port > 65535)
+    throw new Error("Invalid preview port");
   const url = new URL(process.env.DATABASE_URL ?? "");
   if (!["localhost", host, "[::1]"].includes(url.hostname) || url.pathname !== "/hasib" ||
       url.searchParams.has("host") || process.env.NODE_ENV === "production")
@@ -97,7 +100,6 @@ async function main(locale?: string) {
       const [status] = await once(child, "exit");
       if (status !== 0) process.exitCode = 1;
     } else {
-      const port = preview ? 5174 : 3000;
       server = http(preview ? express().use(express.static(resolve("../web/dist"))).use(app) : app);
       server.listen(port, host);
       await once(server, "listening");
@@ -130,6 +132,6 @@ async function run() {
 run().catch(error => {
   const message = error instanceof Error ? error.message : "";
   console.error(message.startsWith("Set a disposable") ? message :
-    "Device API failed. Check local PostgreSQL, generated Prisma Client, port 3000 and OpenSSL for TLS checks.");
+    "Device API failed. Check local PostgreSQL, generated Prisma Client, the selected port and OpenSSL for TLS checks.");
   process.exitCode = 1;
 });
