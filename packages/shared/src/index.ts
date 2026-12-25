@@ -22,8 +22,7 @@ export const errorSchema = z.object({ code: z.string(), message: z.string(), req
 export type ApiFailure = z.infer<typeof errorSchema>;
 export const refreshSchema = z.object({ refreshToken: z.string().regex(/^[0-9a-f]{64}$/) });
 export const rewardCreateSchema = z.object({
-  taskId: z.string().min(1).max(128),
-  idempotencyKey: z.string().min(8).max(100).optional()
+  taskId: z.string().min(1).max(128)
 }).strict();
 export const donationCreateSchema = z.object({
   type: donationTypeSchema, note: z.string().max(500).optional()
@@ -35,7 +34,7 @@ export const donationTransitionSchema = z.object({
 }).strict().refine(input => (input.status === "RECEIPT_SUBMITTED") === !!input.receiptUrl);
 
 export type GoalDto = { id: string; title: string; description: string | null; progress: number; status: "ACTIVE" | "COMPLETED" | "ARCHIVED"; dueDate: string | null };
-export type DashboardDto = { userId?: string; tasks?: { id: string; title: string; status: TaskStatus; canUndo: boolean }[]; greeting: string; progress: { completedTasks: number; totalTasks: number; percentage: number }; habits: { name: string; streak: number; completedToday: boolean }[]; focusMinutes: number; rewardsPoints: number; recentSadaqah: { type: string; status: string; createdAt: string }[]; goals: GoalDto[] };
+export type DashboardDto = { userId?: string; tasks?: { id: string; title: string; status: TaskStatus; canUndo: boolean }[]; greeting: string; progress: { completedTasks: number; totalTasks: number; percentage: number }; habits: { name: string; streak: number; completedToday: boolean }[]; focusMinutes: number; rewardsPoints: number; recentSadaqah: { type: DonationDto["type"]; status: DonationStatus; createdAt: string }[]; goals: GoalDto[] };
 
 export type SessionDto = { accessToken: string; refreshToken: string };
 export type GoalDetailDto = Pick<GoalDto, "id" | "title" | "status"> & {

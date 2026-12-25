@@ -68,13 +68,14 @@ describe("HASIB API guardrails", () => {
   it("allows ADMIN access to the admin queue", async () => { const response = await request(createApp(db)).get("/api/admin/queue").set("Authorization", `Bearer ${signAccessToken(admin as any)}`); expect(response.status).toBe(200); });
   it("issues server points once for an owned task even with different retry keys", async () => {
     const app = createApp(db);
-    const earn = (actor: typeof user, body: object) => request(app).post("/api/rewards/ledger")
-      .set("Idempotency-Key", randomBytes(16).toString("hex")).set("Authorization", "Bearer " + signAccessToken(actor)).send({ taskId: "t1", ...body });
+    const earn = (actor: typeof user, body: object, key = randomBytes(16).toString("hex")) => request(app).post("/api/rewards/ledger")
+      .set("Idempotency-Key", key).set("Authorization", "Bearer " + signAccessToken(actor)).send({ taskId: "t1", ...body });
     await earn(user, { points: 999 }).expect(400);
     await earn(admin, {}).expect(404);
-    const first = await earn(user, { idempotencyKey: "request-1" }).expect(201);
+    await earn(user, { idempotencyKey: "body-key" }).expect(400);
+    const first = await earn(user, {}, "request-1").expect(201);
     expect(first.body.points).toBe(10);
-    const retry = await earn(user, { idempotencyKey: "request-2" }).expect(200);
+    const retry = await earn(user, {}, "request-2").expect(200);
     expect(retry.body).toMatchObject({ id: first.body.id, idempotent: true });
   });
 
