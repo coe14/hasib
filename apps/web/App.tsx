@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { loginSchema, getDirection, locales, messages, translate, type Locale } from "@hasib/shared";
 import { InvalidCredentials, Expired, WebSession } from "./lib/session.js";
 import { demoDashboard } from "./lib/api.js";
-import { Badge, Button, Card, Eyebrow, Progress } from "./components/ui.js";
+import { Badge, Button, Card, Empty, RequestError, Eyebrow, Progress } from "./components/ui.js";
 
 const localeNames: Record<Locale, string> = { en: "EN", am: "አማ", ar: "عربي" };
 
@@ -104,10 +104,7 @@ function App() {
           </form>
         </Card>
       ) : dashboard.isError ? (
-        <Card role="alert">
-          <p>{t("failed")}</p>
-          <Button onClick={() => void dashboard.refetch()}>{t("refresh")}</Button>
-        </Card>
+        <Card><RequestError locale={locale} retry={() => void dashboard.refetch()} /></Card>
       ) : !data ? <p role="status">{t("sync")}</p> : <>
         <div className="intro">
           <Eyebrow>{t("today")} · {today}</Eyebrow>
@@ -147,7 +144,7 @@ function App() {
               <div><Eyebrow>{t("progress")}</Eyebrow><h2>{t("goals")}</h2></div>
               <Button className="link">{t("addGoal")}</Button>
             </div>
-            {!data.goals.length && <p className="empty">{t("empty")}</p>}
+            {!data.goals.length && <Empty locale={locale} />}
             {data.goals.map(goal => <div className="goal" key={goal.id}>
               <div className="row"><strong>{goal.title}</strong><span>{goal.progress}%</span></div>
               {goal.description && <p>{goal.description}</p>}
@@ -157,7 +154,7 @@ function App() {
           <Card>
             <Eyebrow>{t("habits")}</Eyebrow>
             <h2>{t("routine")}</h2>
-            {!data.habits.length && <p className="empty">{t("empty")}</p>}
+            {!data.habits.length && <Empty locale={locale} />}
             {data.habits.map((habit, i) => <div key={i} className="row habit">
               <span className={habit.completedToday ? "done" : ""}>{habit.name}</span>
               <small>{habit.streak} {t("days")}</small>
@@ -174,6 +171,7 @@ function App() {
           <Card>
             <Eyebrow>{t("sadaqah")}</Eyebrow>
             <h2>{t("service")}</h2>
+            {!data.recentSadaqah.length && <Empty locale={locale} />}
             <div className="badges">
               {data.recentSadaqah.map((item, index) => <Badge key={index} tone={item.status === "VERIFIED" ? "sage" : "gold"}>
                 {translate(locale, item.type)} · {translate(locale, item.status)}
