@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getDirection, locales, messages, translate, type Locale } from "@hasib/shared";
 import { demoDashboard, getDashboard } from "./lib/api.js";
@@ -8,11 +8,18 @@ const localeNames: Record<Locale, string> = { en: "EN", am: "አማ", ar: "عر�
 
 function App() {
   const [locale, setLocale] = useState<Locale>(() => locales.find(item => item === localStorage.getItem("hasib.locale")) ?? "en");
-  const { data = demoDashboard, isFetching, isError } = useQuery({ queryKey: ["dashboard"], queryFn: () => getDashboard(sessionStorage.getItem('hasib.accessToken') ?? undefined) });
+  const token = sessionStorage.getItem("hasib.accessToken") || undefined;
+  const dashboard = useQuery({
+    queryKey: ["dashboard", Boolean(token)],
+    queryFn: () => getDashboard(token),
+    enabled: Boolean(token),
+    retry: false
+  });
+  const data = token ? dashboard.data : demoDashboard;
   const t = (key: keyof typeof messages.en) => translate(locale, key);
   useEffect(() => { localStorage.setItem("hasib.locale", locale); document.documentElement.lang = locale; document.documentElement.dir = getDirection(locale); }, [locale]);
   const today = new Intl.DateTimeFormat(locale === "am" ? "am-ET" : locale, { weekday: "long", month: "long", day: "numeric" }).format(new Date());
-  const completionLabel = useMemo(() => `${data.progress.completedTasks} / ${data.progress.totalTasks}`, [data.progress]);
+  const completionLabel = data && `${data.progress.completedTasks} / ${data.progress.totalTasks}`;
 
   return <>
     <header className="masthead">
@@ -37,86 +44,93 @@ function App() {
     </header>
 
     <main className="wrap">
-      <div className="intro">
-        <Eyebrow>{t("today")} · {today}</Eyebrow>
-        <h1>{t("greeting")}</h1>
-        <p>{t("noJudgment")}</p>
-      </div>
+      {dashboard.isError ? (
+        <Card role="alert">
+          <p>{t("failed")}</p>
+          <Button onClick={() => void dashboard.refetch()}>{t("refresh")}</Button>
+        </Card>
+      ) : !data ? <p role="status">{t("sync")}</p> : <>
+        <div className="intro">
+          <Eyebrow>{t("today")} · {today}</Eyebrow>
+          <h1>{t("greeting")}</h1>
+          <p>{t("noJudgment")}</p>
+        </div>
 
-      <div className="grid">
-        <Card className="intention">
-          <Eyebrow>{t("intention")}</Eyebrow>
-          <h2>{t("intentionText")}</h2>
-          <div className="progress-summary">
-            <div>
-              <Eyebrow>{t("progress")}</Eyebrow>
-              <strong className="number">{data.progress.percentage}%</strong>
-            </div>
-            <div className="completion">
-              <div className="row completion-labels">
-                <span><bdi dir="ltr">{completionLabel}</bdi> {t("openTasks").toLowerCase()}</span>
-                <span>{t("streakSafe")}</span>
+        <div className="grid">
+          <Card className="intention">
+            <Eyebrow>{t("intention")}</Eyebrow>
+            <h2>{t("intentionText")}</h2>
+            <div className="progress-summary">
+              <div>
+                <Eyebrow>{t("progress")}</Eyebrow>
+                <strong className="number">{data.progress.percentage}%</strong>
               </div>
-              <Progress value={data.progress.percentage} />
+              <div className="completion">
+                <div className="row completion-labels">
+                  <span><bdi dir="ltr">{completionLabel}</bdi> {t("openTasks").toLowerCase()}</span>
+                  <span>{t("streakSafe")}</span>
+                </div>
+                <Progress value={data.progress.percentage} />
+              </div>
             </div>
-          </div>
-        </Card>
-        <Card className="focus">
-          <div className="row">
-            <Eyebrow>{t("focus")}</Eyebrow>
-            <span className="timer" dir="ltr">25:00</span>
-          </div>
-          <p><strong className="number">{data.focusMinutes}</strong> {t("minutes")}</p>
-          <p className="hint">{t("focusHint")}</p>
-          <Button>{t("begin")}</Button>
-        </Card>
-        <Card>
-          <div className="row">
-            <div><Eyebrow>{t("progress")}</Eyebrow><h2>{t("goals")}</h2></div>
-            <Button className="link">{t("addGoal")}</Button>
-          </div>
-          {!data.goals.length && <p className="empty">{t("empty")}</p>}
-          {data.goals.map(goal => <div className="goal" key={goal.id}>
-            <div className="row"><strong>{goal.title}</strong><span>{goal.progress}%</span></div>
-            {goal.description && <p>{goal.description}</p>}
-            <Progress value={goal.progress} />
-          </div>)}
-        </Card>
-        <Card>
-          <Eyebrow>{t("habits")}</Eyebrow>
-          <h2>{t("routine")}</h2>
-          {!data.habits.length && <p className="empty">{t("empty")}</p>}
-          {data.habits.map((habit, i) => <div key={i} className="row habit">
-            <span className={habit.completedToday ? "done" : ""}>{habit.name}</span>
-            <small>{habit.streak} {t("days")}</small>
-          </div>)}
-        </Card>
-      </div>
+          </Card>
+          <Card className="focus">
+            <div className="row">
+              <Eyebrow>{t("focus")}</Eyebrow>
+              <span className="timer" dir="ltr">25:00</span>
+            </div>
+            <p><strong className="number">{data.focusMinutes}</strong> {t("minutes")}</p>
+            <p className="hint">{t("focusHint")}</p>
+            <Button>{t("begin")}</Button>
+          </Card>
+          <Card>
+            <div className="row">
+              <div><Eyebrow>{t("progress")}</Eyebrow><h2>{t("goals")}</h2></div>
+              <Button className="link">{t("addGoal")}</Button>
+            </div>
+            {!data.goals.length && <p className="empty">{t("empty")}</p>}
+            {data.goals.map(goal => <div className="goal" key={goal.id}>
+              <div className="row"><strong>{goal.title}</strong><span>{goal.progress}%</span></div>
+              {goal.description && <p>{goal.description}</p>}
+              <Progress value={goal.progress} />
+            </div>)}
+          </Card>
+          <Card>
+            <Eyebrow>{t("habits")}</Eyebrow>
+            <h2>{t("routine")}</h2>
+            {!data.habits.length && <p className="empty">{t("empty")}</p>}
+            {data.habits.map((habit, i) => <div key={i} className="row habit">
+              <span className={habit.completedToday ? "done" : ""}>{habit.name}</span>
+              <small>{habit.streak} {t("days")}</small>
+            </div>)}
+          </Card>
+        </div>
 
-      <div className="grid details">
-        <Card>
-          <Eyebrow>{t("rewards")}</Eyebrow>
-          <div className="row"><strong className="number">{data.rewardsPoints}</strong><Badge tone="gold">{t("points")}</Badge></div>
-          <p className="hint">{t("noJudgment")}</p>
-        </Card>
-        <Card>
-          <Eyebrow>{t("sadaqah")}</Eyebrow>
-          <h2>{t("service")}</h2>
-          <div className="badges">
-            {data.recentSadaqah.map((item, index) => <Badge key={index} tone={item.status === "VERIFIED" ? "sage" : "gold"}>
-              {translate(locale, item.type)} · {translate(locale, item.status)}
-            </Badge>)}
-          </div>
-        </Card>
-        <Card>
-          <Eyebrow>{t("tadhkirah")}</Eyebrow>
-          <h2>{t("prompt")}</h2>
-        </Card>
-      </div>
-      <footer className="row">
-        <span>{t("tagline")}</span>
-        <span>{isFetching ? t("sync") : isError || !sessionStorage.getItem("hasib.accessToken") ? t("preview") : ""}</span>
-      </footer>
+        <div className="grid details">
+          <Card>
+            <Eyebrow>{t("rewards")}</Eyebrow>
+            <div className="row"><strong className="number">{data.rewardsPoints}</strong><Badge tone="gold">{t("points")}</Badge></div>
+            <p className="hint">{t("noJudgment")}</p>
+          </Card>
+          <Card>
+            <Eyebrow>{t("sadaqah")}</Eyebrow>
+            <h2>{t("service")}</h2>
+            <div className="badges">
+              {data.recentSadaqah.map((item, index) => <Badge key={index} tone={item.status === "VERIFIED" ? "sage" : "gold"}>
+                {translate(locale, item.type)} · {translate(locale, item.status)}
+              </Badge>)}
+            </div>
+          </Card>
+          <Card>
+            <Eyebrow>{t("tadhkirah")}</Eyebrow>
+            <h2>{t("prompt")}</h2>
+          </Card>
+        </div>
+        <footer className="row">
+          <span>{t("tagline")}</span>
+          <span>{dashboard.isFetching ? t("sync") : !token ? t("preview") : ""}</span>
+        </footer>
+      </>}
     </main>
   </>;
 }
