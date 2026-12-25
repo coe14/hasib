@@ -1,3 +1,4 @@
+import { Log } from "./components/giving/Log.js";
 import { Reminders } from "./components/Reminders.js";
 import { Register } from "./components/Register.js";
 import { Footer } from "./components/Footer.js";
@@ -36,6 +37,7 @@ function App() {
   function resetSession() {
     setSession(null);
     client.removeQueries({ queryKey: ["dashboard"] });
+    client.removeQueries({ queryKey: ["donations"] });
   }
 
   useEffect(() => {
@@ -202,6 +204,8 @@ function App() {
             <h2>{t("prompt")}</h2>
           </Card>
         </div>
+        {session && data.userId && <Log key={"giving-" + data.userId} owner={data.userId} session={session}
+          locale={locale} refresh={() => dashboard.refetch()} expire={expire} />}
         <p role="status">{dashboard.isFetching ? t("sync") : preview ? t("preview") : ""}</p>
       </>}
     </main>
