@@ -1,0 +1,12 @@
+.editorial { margin-block: 3rem 2rem; font-size: .94rem; }
+.editorial a { color: var(--forest); text-underline-offset: .3em; }
+.editorial button { background: transparent; min-height: 44px; padding-inline: 1rem; }
+.editorial [aria-pressed=true] { color: var(--ivory); background: var(--forest); }
+.notes { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 2rem; padding-block: 2.25rem; }
+.notes > * { scroll-margin-block-start: 2rem; }
+.notes h2 { font-size: 1.6rem; }
+.notes p { color: var(--sage); margin-block-start: .75rem; }
+.media-link { align-self: start; border-radius: 1rem; padding: 1.5rem; background: #eee7d5; }
+.media-link a { font-size: 1.05rem; font-weight: 600; }
+.editorial > .row:last-child { border-top: 1px solid var(--line); padding-block-start: 1rem; font-size: .85rem; }
+@media(max-width: 850px) { .notes { grid-template-columns: 1fr; } }
