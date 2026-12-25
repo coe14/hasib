@@ -1,0 +1,14 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mediaDestination } from "../lib/media.ts";
+
+test("the local media library uses its own origin and production respects a configured HTTPS origin", () => {
+  assert.equal(mediaDestination("http://localhost:5173"), "http://127.0.0.1:5187/");
+  assert.equal(mediaDestination("https://app.example", "https://media.example"), "https://media.example/");
+});
+
+test("media navigation rejects insecure links, credentials and URL parameters", () => {
+  for (const input of ["javascript:void(0)", "http://media.example", "https://user@media.example",
+    "https://media.example/?data=1", "https://media.example/#account"])
+    assert.equal(mediaDestination("https://app.example", input), undefined);
+});
