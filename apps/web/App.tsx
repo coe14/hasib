@@ -1,23 +1,66 @@
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { getDirection, locales, messages, translate, type Locale } from "@hasib/shared";
-import { demoDashboard, getDashboard } from "./lib/api.js";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { loginSchema, getDirection, locales, messages, translate, type Locale } from "@hasib/shared";
+import { InvalidCredentials, Expired, WebSession } from "./lib/session.js";
+import { demoDashboard } from "./lib/api.js";
 import { Badge, Button, Card, Eyebrow, Progress } from "./components/ui.js";
 
 const localeNames: Record<Locale, string> = { en: "EN", am: "አማ", ar: "عربي" };
 
 function App() {
-  const [locale, setLocale] = useState<Locale>(() => locales.find(item => item === localStorage.getItem("hasib.locale")) ?? "en");
-  const token = sessionStorage.getItem("hasib.accessToken") || undefined;
+  const [locale, setLocale] = useState<Locale>(() => {
+    try { return locales.find(item => item === localStorage.getItem("hasib.locale")) ?? "en"; }
+    catch { return "en"; }
+  });
+  const [session, setSession] = useState(WebSession.restore);
+  const [notice, setNotice] = useState<keyof typeof messages.en>();
+  const [busy, setBusy] = useState(false);
+  const [preview, setPreview] = useState(false);
+  const client = useQueryClient();
   const dashboard = useQuery({
-    queryKey: ["dashboard", Boolean(token)],
-    queryFn: () => getDashboard(token),
-    enabled: Boolean(token),
+    queryKey: ["dashboard"],
+    queryFn: () => session!.dashboard(),
+    enabled: !!session,
     retry: false
   });
-  const data = token ? dashboard.data : demoDashboard;
+  const data = preview ? demoDashboard : dashboard.data;
+
+  function resetSession() {
+    setSession(null);
+    client.removeQueries({ queryKey: ["dashboard"] });
+  }
+
+  useEffect(() => {
+    if (dashboard.error instanceof Expired) {
+      resetSession();
+      setNotice("expired");
+    }
+  }, [dashboard.error]);
+
+  async function login(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    const result = loginSchema.safeParse({
+      email: String(fields.get("email")).trim(), password: fields.get("password")
+    });
+    if (!result.success) return setNotice("invalid");
+    setBusy(true);
+    setNotice(undefined);
+    try { setSession(await WebSession.login(result.data.email, result.data.password)); }
+    catch (error) { setNotice(error instanceof InvalidCredentials ? "credentials" : "failed"); }
+    finally { setBusy(false); }
+  }
+
+  async function logout() {
+    if (!session) return;
+    setBusy(true);
+    resetSession();
+    setNotice(await session.logout() ? undefined : "logoutOffline");
+    setBusy(false);
+  }
+
   const t = (key: keyof typeof messages.en) => translate(locale, key);
-  useEffect(() => { localStorage.setItem("hasib.locale", locale); document.documentElement.lang = locale; document.documentElement.dir = getDirection(locale); }, [locale]);
+  useEffect(() => { try { localStorage.setItem("hasib.locale", locale); } catch { /* Optional preference. */ } document.documentElement.lang = locale; document.documentElement.dir = getDirection(locale); }, [locale]);
   const today = new Intl.DateTimeFormat(locale === "am" ? "am-ET" : locale, { weekday: "long", month: "long", day: "numeric" }).format(new Date());
   const completionLabel = data && `${data.progress.completedTasks} / ${data.progress.totalTasks}`;
 
@@ -32,6 +75,7 @@ function App() {
           </svg>
           HASIB
         </div>
+        <div className="row">
         <label className="language">
           <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
             <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/>
@@ -40,11 +84,26 @@ function App() {
             {locales.map(item => <option key={item} value={item}>{localeNames[item]}</option>)}
           </select>
         </label>
+        {session && <Button onClick={logout}>{t("logout")}</Button>}
+        {preview && <Button onClick={() => setPreview(false)}>{t("login")}</Button>}
+        </div>
       </div>
     </header>
 
     <main className="wrap">
-      {dashboard.isError ? (
+      {!session && !preview ? (
+        <Card className="sign-in">
+          <h1>{t("login")}</h1>
+          <p>{t("guest")}</p>
+          <form onSubmit={login} method="post">
+            <label>{t("email")}<input type="email" name="email" dir="ltr" autoComplete="username" required /></label>
+            <label>{t("password")}<input type="password" name="password" autoComplete="current-password" required minLength={8} maxLength={128} /></label>
+            {notice && <p role="alert">{t(notice)}</p>}
+            <Button type="submit" disabled={busy}>{t(busy ? "sync" : "login")}</Button>
+            <Button className="preview" disabled={busy} onClick={() => setPreview(true)}>{t("preview")}</Button>
+          </form>
+        </Card>
+      ) : dashboard.isError ? (
         <Card role="alert">
           <p>{t("failed")}</p>
           <Button onClick={() => void dashboard.refetch()}>{t("refresh")}</Button>
@@ -128,7 +187,7 @@ function App() {
         </div>
         <footer className="row">
           <span>{t("tagline")}</span>
-          <span>{dashboard.isFetching ? t("sync") : !token ? t("preview") : ""}</span>
+          <span>{dashboard.isFetching ? t("sync") : preview ? t("preview") : ""}</span>
         </footer>
       </>}
     </main>
