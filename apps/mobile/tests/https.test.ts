@@ -51,10 +51,6 @@ live("mobile login, restart, rotation, one task grant, all Sadaqah categories an
   const rotated = await readSession();
   if (!rotated) throw new Error("Rotation failed");
   expect(rotated.refreshToken !== saved.refreshToken).toBe(true);
-  const replay = await fetch(apiBase() + "/auth/refresh", { method: "POST",
-    headers: { "Content-Type": "application/json" }, body: JSON.stringify({ refreshToken: saved.refreshToken }) });
-  expect(replay.status).toBe(401);
-
   const taskId = goals[0].milestones[0].tasks[0].id;
   await Promise.all([client.complete(taskId), client.complete(taskId)]);
   expect((await client.dashboard()).rewardsPoints).toBe(25);
@@ -68,6 +64,14 @@ live("mobile login, restart, rotation, one task grant, all Sadaqah categories an
     expect(record).toMatchObject({ type, status: "RECEIPT_SUBMITTED", receipts: [{ receiptUrl }] });
   }
   expect((await client.dashboard()).recentSadaqah).toHaveLength(3);
+  const replay = await fetch(apiBase() + "/auth/refresh", { method: "POST",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify({ refreshToken: saved.refreshToken }) });
+  expect(replay.status).toBe(401);
+
+  const revoked = await fetch(apiBase() + "/dashboard", {
+    headers: { Authorization: "Bearer " + rotated.accessToken }
+  });
+  expect(revoked.status).toBe(401);
   await client.logout();
   expect(await restoreSession()).toBeUndefined();
 }, 15000);

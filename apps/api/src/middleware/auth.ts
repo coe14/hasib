@@ -12,7 +12,12 @@ declare global {
 export function requireAuth(db: Db): RequestHandler {
   return async (req, res, next) => {
     const token = /^Bearer (\S+)$/i.exec(req.get("authorization") ?? "")?.[1];
-    const id = token && verifyAccessToken(token);
+    const claims = token ? verifyAccessToken(token) : undefined;
+    const id = claims?.id;
+    if (claims?.familyId && !await db.refreshToken.findFirst({
+      where: { userId: id, familyId: claims.familyId, revokedAt: null, expiresAt: { gt: new Date() } },
+      select: { id: true }
+    })) return res.sendStatus(401);
     const user = id && await db.user.findUnique({ where: { id }, select: { id: true, role: true } });
     if (!user) return res.status(401).json({ error: "Authentication required" });
     req.user = user;

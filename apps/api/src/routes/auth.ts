@@ -28,28 +28,32 @@ export function authRouter(db: Db) {
     res.json(await issueTokens(db, user));
   });
 
-  router.post("/refresh", async (req, res) => {
-    const { refreshToken } = refreshSchema.parse(req.body);
-    const tokens = await db.$transaction(async tx => {
-      const where = { tokenHash: tokenHash(refreshToken) };
-      const current = await tx.refreshToken.findUnique({ where });
-      if (!current) return null;
-      const now = new Date();
-      const revoked = await tx.refreshToken.updateMany({
-        where: { ...where, revokedAt: null, expiresAt: { gt: now } }, data: { revokedAt: now }
+  for (const action of ["refresh", "logout"]) {
+    router.post("/" + action, async (req, res) => {
+      const { refreshToken } = refreshSchema.parse(req.body);
+      const tokens = await db.$transaction(async tx => {
+        const where = { tokenHash: tokenHash(refreshToken) };
+        const current = await tx.refreshToken.findUnique({ where });
+        if (!current) return null;
+        const { userId, familyId } = current;
+        // Serialize even when replay and rotation target different generations.
+        await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
+        const now = new Date();
+        if (action === "refresh") {
+          const consumed = await tx.refreshToken.updateMany({
+            where: { ...where, revokedAt: null, expiresAt: { gt: now } }, data: { revokedAt: now }
+          });
+          if (consumed.count) return issueTokens(tx, { id: userId }, familyId);
+        }
+        await tx.refreshToken.updateMany({
+          where: { familyId, userId, revokedAt: null }, data: { revokedAt: now }
+        });
+        return null;
       });
-      return revoked.count ? issueTokens(tx, { id: current.userId }) : null;
+      if (action === "logout") return res.sendStatus(204);
+      if (!tokens) return res.sendStatus(401);
+      res.json(tokens);
     });
-    if (!tokens) return res.sendStatus(401);
-    res.json(tokens);
-  });
-
-  router.post("/logout", async (req, res) => {
-    const { refreshToken } = refreshSchema.parse(req.body);
-    await db.refreshToken.updateMany({
-      where: { tokenHash: tokenHash(refreshToken), revokedAt: null }, data: { revokedAt: new Date() }
-    });
-    res.sendStatus(204);
-  });
+  }
   return router;
 }
