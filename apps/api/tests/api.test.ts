@@ -1,8 +1,23 @@
 import { randomBytes } from "node:crypto";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 import { createApp } from "../src/app.js";
 import { signAccessToken } from "../src/lib/auth.js";
+
+it("only allows explicitly configured browser origins", async () => {
+  const origin = "https://app.example.org";
+  const preflight = () => request(createApp()).options("/api/dashboard").set("Origin", origin);
+  try {
+    vi.stubEnv("WEB_ORIGIN", undefined);
+    expect((await preflight()).headers["access-control-allow-origin"]).toBeUndefined();
+    vi.stubEnv("WEB_ORIGIN", "https://other.example.org");
+    expect((await preflight()).headers["access-control-allow-origin"]).toBeUndefined();
+    vi.stubEnv("WEB_ORIGIN", "https://other.example.org, " + origin);
+    await preflight().expect("Access-Control-Allow-Origin", origin);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
 
 const user = { id: "user-1", name: "Demo", email: "demo@example.com", role: "USER", locale: "en", passwordHash: "hash" };
 const admin = { id: "admin-1", name: "Admin", email: "admin@example.com", role: "ADMIN", locale: "en", passwordHash: "hash" };

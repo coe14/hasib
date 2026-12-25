@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import type { Db } from "./lib/prisma.js";
 import { prisma } from "./lib/prisma.js";
 import { authRouter } from "./routes/auth.js";
@@ -12,7 +12,8 @@ export function createApp(db: Db = prisma) {
   const app = express();
   app.disable("x-powered-by");
   app.use(helmet({ contentSecurityPolicy: false }));
-  app.use(cors({ origin: process.env.WEB_ORIGIN?.split(",") ?? true }));
+  const origins = (process.env.WEB_ORIGIN ?? "").split(",").map(origin => origin.trim()).filter(Boolean);
+  app.use(cors({ origin: origins }));
   app.use(express.json({ limit: "1mb" }));
   app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 120, standardHeaders: "draft-8", legacyHeaders: false }));
   app.use("/api/auth", authRouter(db));
