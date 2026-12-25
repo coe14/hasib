@@ -10,7 +10,7 @@ try{
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  await p.route('https://www.youtube.com/iframe_api',r=>r.fulfill({contentType:'text/javascript',body:
- 'window.YT={Player:class {constructor(el,opts){opts.events.onReady()}getCurrentTime(){return 1}destroy(){}}};window.onYouTubeIframeAPIReady()'}))
+ 'window.YT={Player:class {constructor(el,opts){window.buffer=()=>opts.events.onStateChange({data:3});opts.events.onReady()}getCurrentTime(){return 1}destroy(){}}};window.onYouTubeIframeAPIReady()'}))
  await p.goto(server.resolvedUrls.local[0])
  await p.waitForSelector('.card')
  for(const width of [1366,375]){
@@ -26,6 +26,11 @@ try{
    await p.waitForFunction(()=>document.querySelector('video')?.currentTime>0)
    await p.click('.close')
  }
+ await p.evaluate(()=>Object.defineProperty(navigator,'connection',{configurable:true,value:{saveData:true}}))
+ await p.locator('.card').first().click()
+ assert.ok(await p.locator('video').evaluate(v=>!v.autoplay&&v.preload==='none'))
+ await p.click('.close')
+ await p.evaluate(()=>delete navigator.connection)
  await p.click('#add')
  await p.setInputFiles('[name=files]',['public/studies/tilt.webm','public/studies/storage.webm'])
  await p.click('form button')
@@ -44,6 +49,12 @@ try{
  await p.waitForSelector('.caption:text("ተስፋ")')
  await p.click('.tools button:first-child')
  assert.ok(await p.isHidden('.caption'))
+ await p.evaluate(()=>window.buffer())
+ assert.ok(await p.isVisible('.text'))
+ await p.emulateMedia({reducedMotion:'reduce'})
+ assert.equal(await p.locator('.tools button').first().evaluate(el=>getComputedStyle(el).transitionDuration),'0s')
+ await p.click('.tools button:last-child')
+ assert.ok(await p.isHidden('.text'))
  await p.click('.tools button:last-child')
  assert.equal(await p.innerText('.text'),'ተስፋ')
  assert.deepEqual(errors,[])
