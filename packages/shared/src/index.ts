@@ -12,7 +12,8 @@ export type DonationStatus = z.infer<typeof donationStatusSchema>;
 
 export const registerSchema = z.object({ name: z.string().min(2).max(80), email: z.string().email(), password: z.string().min(8).max(128) });
 export const loginSchema = z.object({ email: z.string().email(), password: z.string().min(8).max(128) });
-export const goalCreateSchema = z.object({ title: z.string().min(2).max(120), description: z.string().max(500).optional(), dueDate: z.coerce.date().optional() });
+export const taskCreateSchema = z.object({ title: z.string().trim().min(2).max(120) }).strict();
+export const goalCreateSchema = taskCreateSchema.extend({ description: z.string().max(500).optional(), dueDate: z.coerce.date().optional() });
 export const requestKeySchema = z.string().regex(/^[A-Za-z0-9._:-]{1,160}$/);
 export const draftSchema = z.object({
   content: z.string().max(20000), revision: z.number().int().min(0).max(2147483646)
@@ -34,7 +35,7 @@ export const donationTransitionSchema = z.object({
 }).strict().refine(input => (input.status === "RECEIPT_SUBMITTED") === !!input.receiptUrl);
 
 export type GoalDto = { id: string; title: string; description: string | null; progress: number; status: "ACTIVE" | "COMPLETED" | "ARCHIVED"; dueDate: string | null };
-export type DashboardDto = { userId?: string; tasks?: { id: string; title: string; status: TaskStatus; canUndo: boolean }[]; greeting: string; progress: { completedTasks: number; totalTasks: number; percentage: number }; habits: { name: string; streak: number; completedToday: boolean }[]; focusMinutes: number; rewardsPoints: number; recentSadaqah: { type: DonationDto["type"]; status: DonationStatus; createdAt: string }[]; goals: GoalDto[] };
+export type DashboardDto = { userId?: string; tasks?: { goalId: string; id: string; title: string; status: TaskStatus; canUndo: boolean }[]; greeting: string; progress: { completedTasks: number; totalTasks: number; percentage: number }; habits: { name: string; streak: number; completedToday: boolean }[]; focusMinutes: number; rewardsPoints: number; recentSadaqah: { type: DonationDto["type"]; status: DonationStatus; createdAt: string }[]; goals: GoalDto[] };
 
 export type SessionDto = { accessToken: string; refreshToken: string };
 export type GoalDetailDto = Pick<GoalDto, "id" | "title" | "status"> & {
