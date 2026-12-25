@@ -9,9 +9,11 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import express from "express";
 import { createApp } from "../src/app.js";
 
 const check = process.argv.includes("--check-https");
+const preview = process.argv.includes("--preview-web");
 const web = process.argv.includes("--check-web");
 const host = "127.0.0.1";
 const email = "device@example.invalid";
@@ -95,10 +97,11 @@ async function main() {
       const [status] = await once(child, "exit");
       if (status !== 0) process.exitCode = 1;
     } else {
-      server = http(app);
-      server.listen(3000, host);
+      const port = preview ? 5174 : 3000;
+      server = http(preview ? express().use(express.static(resolve("../web/dist"))).use(app) : app);
+      server.listen(port, host);
       await once(server, "listening");
-      console.log("Device API ready at http://127.0.0.1:3000/api/health. Press Ctrl+C to discard test data.");
+      console.log("Device API ready at http://" + host + ":" + port + "/api/health. Press Ctrl+C to discard test data.");
       await new Promise<void>(done => {
         process.once("SIGINT", done);
         process.once("SIGTERM", done);

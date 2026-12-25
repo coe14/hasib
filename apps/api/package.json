@@ -6,6 +6,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --exclude \"dist/**\"",
     "device": "node --env-file=../../.env --import jiti/register tests/device.ts",
+    "preview:dashboard": "pnpm --filter @hasib/web build && node --env-file=../../.env --import jiti/register tests/device.ts --preview-web",
     "test:dashboard": "node --env-file=../../.env --import jiti/register tests/device.ts --check-web",
     "test:https": "node --env-file=../../.env --import jiti/register tests/device.ts --check-https",
     "build": "pnpm --filter @hasib/shared run build && tsc -p tsconfig.build.json",
