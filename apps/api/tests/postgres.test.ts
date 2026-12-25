@@ -147,4 +147,24 @@ describe.skipIf(process.env.HASIB_PG_TEST !== "1")("PostgreSQL guardrails", () =
     const logs = await db.auditLog.findMany({ where: { entityId: body.id, actorId: "reviewer" } });
     expect(logs).toMatchObject([{ createdAt: expect.any(Date), metadata: { to: "VERIFIED" } }]);
   });
+
+  it("seeds the disposable schema twice with stable records", async () => {
+    const url = new URL(process.env.DATABASE_URL!);
+    url.searchParams.set("schema", schema);
+    const env = {
+      ...process.env, DATABASE_URL: url.href, NODE_ENV: "development", ALLOW_DEV_SEED: "true",
+      SEED_ADMIN_PASSWORD: randomBytes(24).toString("hex"),
+      SEED_USER_PASSWORD: randomBytes(24).toString("hex"), SEED_REFLECTION_URL: ""
+    };
+    const root = fileURLToPath(new URL("../../../", import.meta.url));
+    const seed = () => execFileSync(process.execPath, ["--experimental-strip-types", "prisma/seed.ts"],
+      { env, cwd: root, stdio: "pipe" });
+    const counts = () => Promise.all([db.user.count(), db.task.count(), db.habit.count(),
+      db.adminQueueItem.count(), db.donation.count()]);
+    seed();
+    const first = await counts();
+    expect(await db.habit.count({ where: { id: { in: ["seed-morning", "seed-evening"] } } })).toBe(2);
+    seed();
+    expect(await counts()).toEqual(first);
+  }, 30000);
 });
