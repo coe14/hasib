@@ -1,3 +1,4 @@
+import { Reminders } from "./components/Reminders.js";
 import { Register } from "./components/Register.js";
 import { Footer } from "./components/Footer.js";
 import { Starter } from "./components/Starter.js";
@@ -127,6 +128,7 @@ function App() {
           <p>{t("noJudgment")}</p>
         </div>
 
+        <Reminders key={data.userId ?? "sample"} owner={data.userId ?? "sample"} locale={locale} />
         <div className="grid">
           <Card className="intention">
             <Eyebrow>{t("intention")}</Eyebrow>
