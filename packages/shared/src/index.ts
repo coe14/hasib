@@ -47,3 +47,11 @@ export type DonationDto = {
   status: DonationStatus;
   receipts?: { id: string; receiptUrl: string; createdAt: string }[];
 };
+
+export const donationHistoryQuery = z.object({
+  type: donationTypeSchema.optional(),
+  cursor: z.string().min(1).max(128).optional()
+}).strict();
+
+export type DonationRecord = Required<DonationDto> & { createdAt: string };
+export type DonationHistory = { records: DonationRecord[]; next: string | null };
