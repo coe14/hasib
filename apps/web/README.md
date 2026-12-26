@@ -1,5 +1,16 @@
 # HASIB web
 
+## Editorial entry
+
+Sign in focuses the email field. Sample preview opens the sample dashboard.
+The two illustrated notes use localized intention and focus prompts. At widths
+below 960px they move below the actions. Arabic mirrors their positions.
+Reminders stay opt-in and the footer keeps registration and privacy available.
+
+The header and library card share the same SolarMedia destination check.
+Both disappear when the production URL is missing or invalid. Both open a
+separate origin in a new tab without passing the account URL or opener.
+
 ## Local preview
 
 Use Node 22.14 or later and the repository's pnpm version. From the root, install with

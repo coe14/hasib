@@ -13,6 +13,10 @@ export async function checkNavigation(page) {
   assert.equal(await media.getAttribute("rel"), "noopener noreferrer");
   assert.equal(await media.getAttribute("target"), "_blank");
   assert.equal(await page.locator("footer #about, footer .media-link, footer select").count(), 0);
+  const card = page.locator("main .media-card");
+  for (const attr of ["href", "target", "rel", "aria-label"])
+    assert.equal(await card.getAttribute(attr), await media.getAttribute(attr));
+  assert.notEqual(await card.evaluate(link => link.origin), new URL(page.url()).origin);
   const contacts = await page.locator("footer address a").evaluateAll(links => links.map(a => a.getAttribute("href")));
   assert.deepEqual(contacts, [
     "mailto:rehimayesuf49@gmail.com", "https://github.com/coe14",
@@ -27,21 +31,64 @@ export async function checkNavigation(page) {
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 }
 
+async function checkEntrance(page) {
+  const elements = page.locator(".masthead, .welcome-copy, .thought");
+  for (const reducedMotion of ["no-preference", "reduce"]) {
+    await page.emulateMedia({ reducedMotion });
+    await page.reload();
+    await page.waitForSelector("#welcome");
+    const styles = await elements.evaluateAll(nodes => nodes.map(node => {
+      const css = getComputedStyle(node);
+      return [css.animationName, css.animationDuration, css.animationTimingFunction,
+        css.animationIterationCount, css.opacity, css.translate];
+    }));
+    assert.equal(styles.length, 4);
+    if (reducedMotion === "reduce") {
+      for (const [name, , , , opacity, translate] of styles) {
+        assert.deepEqual([name, opacity, translate], ["none", "1", "none"]);
+      }
+    } else {
+      assert.deepEqual(styles.map(row => row.slice(0, 4)),
+        ["0.18s", "0.22s", "0.24s", "0.24s"].map(time => ["enter-page", time, "ease-out", "1"]));
+    }
+  }
+}
+
 export async function checkEntry(page) {
+  await checkEntrance(page);
   for (const code of ["am", "ar", "en"]) {
     await page.selectOption("#locale", code);
     const dir = code === "ar" ? "rtl" : "ltr";
     await page.waitForSelector("html[lang=" + code + "][dir=" + dir + "]");
     assert.equal(await page.locator(".starter .actions > *").count(), 2);
+    assert.equal(await page.locator('header svg[aria-hidden="true"][focusable="false"], .starter svg[aria-hidden="true"][focusable="false"]').count(), 7);
+    assert.equal(await page.locator(".actions a svg").evaluate(el => getComputedStyle(el).transform),
+      dir === "rtl" ? "matrix(-1, 0, 0, 1, 0, 0)" : "none");
+    for (const selector of [".actions a", ".actions button", "#locale"]) {
+      const control = page.locator(selector);
+      const label = await control.getAttribute("aria-label") || await control.innerText();
+      assert(label.trim());
+    }
     const about = page.locator("#about");
     assert.equal(await about.locator(".review-card .eyebrow").innerText().then(t => t.toLowerCase()),
       { en: "muhasabah", am: "ሙሐሰባ", ar: "المحاسبة" }[code]);
     assert.match(await about.innerText(), { en: /barakah/, am: /በረካ/, ar: /البركة/ }[code]);
     assert.match(await about.locator(".maintainer").innerText(),
       { en: /Rehima Yesuf/, am: /ረሒማ የሱፍ/, ar: /رحيمة يوسف/ }[code]);
-    for (const width of [1366, 768, 375, 320]) {
+    assert.equal(await page.locator(".starter .thought").count(), 2);
+    assert.equal(await page.locator(".register").getAttribute("aria-haspopup"), "dialog");
+    for (const width of [1366, 961, 960, 959, 768, 375, 320]) {
       await page.setViewportSize({ width, height: 820 });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      const [hero, first, last] = await page.locator(".welcome-copy, .thought").evaluateAll(
+        items => items.map(item => item.getBoundingClientRect().toJSON()));
+      assert(Math.abs(hero.x + hero.width / 2 - width / 2) < 2);
+      if (width >= 960) {
+        const [left, right] = dir === "rtl" ? [last, first] : [first, last];
+        assert(left.right <= hero.left && right.left >= hero.right);
+      } else {
+        assert(first.top >= hero.bottom && last.top >= hero.bottom);
+      }
       assert.equal(await about.evaluate(el => getComputedStyle(el).direction), dir);
       assert(await about.locator(".review-prompt").isVisible());
       assert(await about.evaluate(el => el.scrollWidth <= el.clientWidth));
