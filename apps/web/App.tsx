@@ -4,6 +4,7 @@ import { Log } from "./components/giving/Log.js";
 import { Reminders } from "./components/Reminders.js";
 import { Register } from "./components/Register.js";
 import { Footer } from "./components/Footer.js";
+import { MediaLink } from "./components/MediaLink.js";
 import { Starter } from "./components/Starter.js";
 import { Focus } from "./components/Focus.js";
 import { AddItem } from "./components/AddItem.js";
@@ -201,6 +202,7 @@ function App() {
         <p role="status">{dashboard.isFetching ? t("sync") : preview ? t("preview") : ""}</p>
       </>}
       <About locale={locale} />
+      <MediaLink locale={locale} card />
     </main>
     <Footer locale={locale}>
       {!session && <Register locale={locale} disabled={busy} signedIn={client => {

@@ -282,3 +282,21 @@ button, select { transition: background-color 200ms ease-out, color 200ms ease-o
   .masthead .wrap { column-gap: .4rem; }
   .account-controls:has(button) { width: 100%; }
 }
+
+.media-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 2rem;
+  flex-wrap: wrap;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  margin-block-end: 3rem;
+  border-radius: 1.25rem;
+  background: var(--forest);
+  color: var(--ivory);
+  text-decoration: none;
+}
+.media-card strong { color: var(--gold); font-size: 1.5rem; }
+.media-card strong:lang(en) { font-family: Georgia, serif; }
+.media-card span { text-decoration: underline; text-underline-offset: .3em; }
+.media-card:hover span { color: var(--gold); }
