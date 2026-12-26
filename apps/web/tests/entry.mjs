@@ -13,6 +13,10 @@ export async function checkNavigation(page) {
   assert.equal(await media.getAttribute("rel"), "noopener noreferrer");
   assert.equal(await media.getAttribute("target"), "_blank");
   assert.equal(await page.locator("footer #about, footer .media-link, footer select").count(), 0);
+  const card = page.locator("main .media-card");
+  for (const attr of ["href", "target", "rel", "aria-label"])
+    assert.equal(await card.getAttribute(attr), await media.getAttribute(attr));
+  assert.notEqual(await card.evaluate(link => link.origin), new URL(page.url()).origin);
   const contacts = await page.locator("footer address a").evaluateAll(links => links.map(a => a.getAttribute("href")));
   assert.deepEqual(contacts, [
     "mailto:rehimayesuf49@gmail.com", "https://github.com/coe14",
@@ -39,9 +43,20 @@ export async function checkEntry(page) {
     assert.match(await about.innerText(), { en: /barakah/, am: /በረካ/, ar: /البركة/ }[code]);
     assert.match(await about.locator(".maintainer").innerText(),
       { en: /Rehima Yesuf/, am: /ረሒማ የሱፍ/, ar: /رحيمة يوسف/ }[code]);
-    for (const width of [1366, 768, 375, 320]) {
+    assert.equal(await page.locator(".starter .thought").count(), 2);
+    assert.equal(await page.locator(".register").getAttribute("aria-haspopup"), "dialog");
+    for (const width of [1366, 961, 960, 959, 768, 375, 320]) {
       await page.setViewportSize({ width, height: 820 });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      const [hero, first, last] = await page.locator(".welcome-copy, .thought").evaluateAll(
+        items => items.map(item => item.getBoundingClientRect().toJSON()));
+      assert(Math.abs(hero.x + hero.width / 2 - width / 2) < 2);
+      if (width >= 960) {
+        const [left, right] = dir === "rtl" ? [last, first] : [first, last];
+        assert(left.right <= hero.left && right.left >= hero.right);
+      } else {
+        assert(first.top >= hero.bottom && last.top >= hero.bottom);
+      }
       assert.equal(await about.evaluate(el => getComputedStyle(el).direction), dir);
       assert(await about.locator(".review-prompt").isVisible());
       assert(await about.evaluate(el => el.scrollWidth <= el.clientWidth));
