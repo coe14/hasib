@@ -1,21 +1,17 @@
-import { Planner } from "./components/planner/Planner.js";
+import { Dashboard } from "./components/Dashboard.js";
+import { sample } from "./lib/sample.js";
 import { Header } from "./components/Header.js";
 import { About } from "./components/About.js";
-import { Log } from "./components/giving/Log.js";
 import { Reminders } from "./components/Reminders.js";
 import { Register } from "./components/Register.js";
 import { Footer } from "./components/Footer.js";
 import { Starter } from "./components/Starter.js";
-import { Focus } from "./components/Focus.js";
-import { AddItem } from "./components/AddItem.js";
-import { Reflection } from "./components/Reflection.js";
-import { TaskActions } from "./components/TaskActions.js";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { loginSchema, getDirection, locales, messages, translate, type Locale } from "@hasib/shared";
 import { InvalidCredentials, Expired, WebSession } from "./lib/session.js";
 import { demoDashboard } from "./lib/api.js";
-import { Badge, Button, Card, Empty, RequestError, Eyebrow, Progress } from "./components/ui.js";
+import { Button, Card, RequestError, Eyebrow, Progress } from "./components/ui.js";
 
 function App() {
   const [locale, setLocale] = useState<Locale>(() => {
@@ -33,7 +29,7 @@ function App() {
     enabled: !!session,
     retry: false
   });
-  const data = preview ? demoDashboard : dashboard.data;
+  const data = preview ? sample(locale) : dashboard.data;
 
   function resetSession() {
     setSession(null);
@@ -77,7 +73,6 @@ function App() {
 
   const t = (key: keyof typeof messages.en) => translate(locale, key);
   useEffect(() => { try { localStorage.setItem("hasib.locale", locale); } catch { /* Optional preference. */ } document.documentElement.lang = locale; document.documentElement.dir = getDirection(locale); }, [locale]);
-  const today = new Intl.DateTimeFormat(locale === "am" ? "am-ET" : locale, { weekday: "long", month: "long", day: "numeric" }).format(new Date());
   const progress = data?.progress ?? demoDashboard.progress;
   const completionLabel = `${progress.completedTasks} / ${progress.totalTasks}`;
 
@@ -117,89 +112,8 @@ function App() {
         <Card><RequestError locale={locale} retry={() => void dashboard.refetch()} /></Card>
       ) : !data ? <p role="status">{t("sync")}</p> : <>
         {dashboard.isError && <RequestError locale={locale} retry={() => void dashboard.refetch()} />}
-        <div className="intro">
-          <Eyebrow>{t("today")} · {today}</Eyebrow>
-          <h1>{t("greeting")}</h1>
-          <p>{t("noJudgment")}</p>
-        </div>
-
-        <Reminders key={data.userId ?? "sample"} owner={data.userId ?? "sample"} locale={locale} />
-        <div className="grid">
-          <Card className="intention">
-            <Eyebrow>{t("intention")}</Eyebrow>
-            <h2>{t("intentionText")}</h2>
-            {session && data.userId && <Reflection key={data.userId}
-              userId={data.userId} session={session} locale={locale} expire={expire} />}
-            <div className="progress-summary" id="progress" tabIndex={-1}>
-              <div>
-                <Eyebrow>{t("progress")}</Eyebrow>
-                <strong className="number">{data.progress.percentage}%</strong>
-              </div>
-              <div className="completion">
-                <div className="row completion-labels">
-                  <span><bdi dir="ltr">{completionLabel}</bdi> {t("openTasks").toLowerCase()}</span>
-                  <span>{t("streakSafe")}</span>
-                </div>
-                <Progress value={data.progress.percentage} />
-              </div>
-            </div>
-          </Card>
-          <Focus key={data.userId ?? "preview"} owner={data.userId ?? "preview"}
-            locale={locale} minutes={data.focusMinutes} />
-          <Card>
-            <div className="row">
-              <div><Eyebrow>{t("progress")}</Eyebrow><h2>{t("goals")}</h2></div>
-              {session && <AddItem session={session} locale={locale}
-                reload={() => dashboard.refetch()} expire={expire} />}
-            </div>
-            {!data.goals.length && <Empty locale={locale} />}
-            {data.goals.map(goal => <div className="goal" key={goal.id}>
-              <div className="row"><strong>{goal.title}</strong><span>{goal.progress}%</span></div>
-              {goal.description && <p>{goal.description}</p>}
-              <Progress value={goal.progress} />
-              {session && <>
-                <TaskActions tasks={(data.tasks ?? []).filter(task => task.goalId === goal.id)}
-                  locale={locale} session={session} reload={() => dashboard.refetch()} expire={expire} />
-                {goal.status === "ACTIVE" && <AddItem goalId={goal.id} session={session}
-                  locale={locale} reload={() => dashboard.refetch()} expire={expire} />}
-              </>}
-            </div>)}
-          </Card>
-          <Card>
-            <Eyebrow>{t("habits")}</Eyebrow>
-            <h2>{t("routine")}</h2>
-            {!data.habits.length && <Empty locale={locale} />}
-            {data.habits.map((habit, i) => <div key={i} className="row habit">
-              <span className={habit.completedToday ? "done" : ""}>{habit.name}</span>
-              <small>{habit.streak} {t("days")}</small>
-            </div>)}
-          </Card>
-        </div>
-
-        <Planner key={"planner-" + (data.userId ?? "sample")} owner={data.userId ?? "sample"} locale={locale} />
-        <div className="grid details">
-          <Card>
-            <Eyebrow>{t("rewards")}</Eyebrow>
-            <div className="row"><strong className="number">{data.rewardsPoints}</strong><Badge tone="gold">{t("points")}</Badge></div>
-            <p className="hint">{t("noJudgment")}</p>
-          </Card>
-          <Card>
-            <Eyebrow>{t("sadaqah")}</Eyebrow>
-            <h2>{t("service")}</h2>
-            {!data.recentSadaqah.length && <Empty locale={locale} />}
-            <div className="badges">
-              {data.recentSadaqah.map((item, index) => <Badge key={index} tone={item.status === "VERIFIED" ? "sage" : "gold"}>
-                {translate(locale, item.type)} · {translate(locale, item.status)}
-              </Badge>)}
-            </div>
-          </Card>
-          <Card>
-            <Eyebrow>{t("tadhkirah")}</Eyebrow>
-            <h2>{t("prompt")}</h2>
-          </Card>
-        </div>
-        {session && data.userId && <Log key={"giving-" + data.userId} owner={data.userId} session={session}
-          locale={locale} refresh={() => dashboard.refetch()} expire={expire} />}
+        <Dashboard key={data.userId ?? "preview"} data={data} session={session} locale={locale}
+          reload={() => dashboard.refetch({ throwOnError: true })} expire={expire} />
         <p role="status">{dashboard.isFetching ? t("sync") : preview ? t("preview") : ""}</p>
       </>}
       <About locale={locale} />
