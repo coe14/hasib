@@ -4,7 +4,7 @@ import { LineIcon } from "./LineIcon.js";
 import "./starter.css";
 
 export function Starter({ locale, preview }: { locale: Locale; preview: () => void }) {
-  return <section className="starter" aria-labelledby="welcome">
+  return <section id="dashboard" tabIndex={-1} className="starter" aria-labelledby="welcome">
     <div className="welcome-copy">
       <svg viewBox="0 0 360 310" aria-hidden="true" focusable="false">
         <defs>

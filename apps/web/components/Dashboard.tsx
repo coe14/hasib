@@ -3,6 +3,7 @@ import type { DashboardDto, Locale } from "@hasib/shared";
 import type { WebSession } from "../lib/session.js";
 import { copy } from "../lib/copy.js";
 import { useTaskChange } from "./useTaskChange.js";
+import { DashboardNav } from "./DashboardNav.js";
 import { Overview } from "./Overview.js";
 import { Planner } from "./planner/Planner.js";
 import { Reminders } from "./Reminders.js";
@@ -21,12 +22,13 @@ export function Dashboard({ locale, data, session, reload, expire }: {
   const actions = useTaskChange(session, reload, expire);
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "full" }).format(new Date());
   const owner = data.userId ?? "sample";
-  return <div className="dashboard">
-    <div className="intro" id="overview" tabIndex={-1}>
-      <Eyebrow>{copy(locale, "overview")} · {date}</Eyebrow>
+  return <div className="dashboard" id="dashboard" tabIndex={-1}>
+    <div className="intro">
+      <Eyebrow>{copy(locale, "navDashboard")} · {date}</Eyebrow>
       <h1>{copy(locale, "greeting")}</h1>
       <p>{copy(locale, "noJudgment")}</p>
     </div>
+    <DashboardNav locale={locale} />
     <Overview locale={locale} data={data} actions={actions} />
     <Planner owner={owner} locale={locale} />
     <Reminders owner={owner} locale={locale} />

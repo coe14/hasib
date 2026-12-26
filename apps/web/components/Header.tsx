@@ -1,5 +1,4 @@
 import "./shell.css";
-import { DashboardNav } from "./DashboardNav.js";
 import { locales, type Locale } from "@hasib/shared";
 import { copy } from "../lib/copy.js";
 import { LineIcon } from "./LineIcon.js";
@@ -14,11 +13,11 @@ export function Header({ locale, setLocale, mode, children }: {
           <LineIcon name="arch" size={38} />
           HASIB
         </div>
-        {mode ? <DashboardNav locale={locale} /> : <nav className="primary" aria-label={copy(locale, "primaryNav")}>
-          <a href="#about">{copy(locale, "navAbout")}</a>
+        <nav className="primary" aria-label={copy(locale, "primaryNav")}>
+          <a href="#dashboard">{copy(locale, "navDashboard")}</a>
           <a href="#reminders">{copy(locale, "navReminders")}</a>
-          <a href="#progress">{copy(locale, "progress")}</a>
-        </nav>}
+          <a href="#about">{copy(locale, "navAbout")}</a>
+        </nav>
         <div className="row account-controls">
           {mode && <span className="session-state">{copy(locale, mode)}</span>}
           <label className="language">
