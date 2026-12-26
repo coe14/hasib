@@ -1,0 +1,32 @@
+.masthead .dashboard-nav {
+  gap: 0 clamp(.85rem, 1.35vw, 1.5rem);
+}
+.dashboard-nav a { font-size: .9rem; }
+.account-controls .session-state {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  color: var(--ivory);
+  font-size: .8rem;
+}
+.session-state::before {
+  content: "";
+  width: .48rem;
+  height: .48rem;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.masthead:has(.dashboard-nav) .account-controls { gap: .65rem; }
+@media (max-width: 1270px) {
+  .masthead .dashboard-nav { width: 100%; order: 1; border-block-start: 1px solid #ffffff30; }
+  .masthead:has(.dashboard-nav) .wrap { border-radius: 1.75rem; padding-block-end: .25rem; }
+}
+@media (max-width: 640px) {
+  .masthead .dashboard-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center; gap: 0 .4rem; }
+  .masthead:has(.dashboard-nav) .account-controls { width: 100%; }
+  .dashboard-nav a { font-size: .84rem; overflow-wrap: anywhere; }
+}
+@media (max-width: 390px) {
+  .masthead .dashboard-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .masthead .session-state { flex: 1 0 100%; }
+}
