@@ -155,9 +155,6 @@ button:hover { background: var(--ivory); }
 .habit span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--sage); margin-inline-end: 10px; }
 .habit .done::before { background: var(--sage); }
 
-.details { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--gap); }
-.details h2 { font-size: 1.5rem; }
-.details .number { font-size: 2rem; }
 .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .gold { background: #f6ecd0; color: #715414; }
 .sage { background: #e4efe5; color: #315344; }
@@ -217,7 +214,6 @@ button, select { transition: background-color 200ms ease-out, color 200ms ease-o
 .add-item .row { justify-content: flex-start; }
 .add-item [role=alert] { color: #823a24; }
 
-.intention .reflection { margin-block-start: 1.5rem; }
 .reflection small { color: var(--sage); }
 
 .primary {
