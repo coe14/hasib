@@ -2,6 +2,12 @@
 
 HASIB supports goals, habits, reflection and voluntary Sadaqah in English, Amharic and Arabic. Read [AGENTS.md](AGENTS.md) before making changes.
 
+## Why HASIB exists
+
+HASIB gives you a quiet moment to gather your thoughts before deciding what needs your attention. Choose a task, set a gentle reminder and leave room for rest. When you plan ahead, consider who your work serves and how you hope to find barakah (blessing) in it.
+
+The foundation is Muhasabah, an honest and compassionate review of your own actions. At the end of the day, name something that helped you and one change you want to try tomorrow. There is no streak to protect, no comparison with others and no score for faith.
+
 ## Workspace
 
 - `apps/api` contains the Express app, routes and mocked API tests.
