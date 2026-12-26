@@ -17,3 +17,10 @@ test("production keeps the library off the account origin", () => {
   assert.equal(mediaDestination("https://app.example"), undefined);
   assert.equal(mediaDestination("https://app.example", "https://app.example/library/"), undefined);
 });
+
+test("both media links can use a dedicated library path without carrying account state", () => {
+  const origin = "https://app.example";
+  assert.equal(mediaDestination(origin, "https://media.example/library/"), "https://media.example/library/");
+  assert.equal(mediaDestination(origin, "https://APP.example:443/library/"), undefined);
+  assert.equal(mediaDestination(origin, "/library/"), undefined);
+});
