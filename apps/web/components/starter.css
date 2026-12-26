@@ -15,7 +15,7 @@
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
-.starter h1:lang(en) { line-height: 1.03; letter-spacing: -.045em; }
+.starter h1:lang(en) { line-height: 1.08; letter-spacing: -.035em; }
 .welcome-copy p {
   max-inline-size: 40ch;
   margin-inline: auto;
@@ -35,7 +35,7 @@
   padding: .85rem 1.65rem;
   border: 1px solid var(--forest);
   border-radius: 3rem;
-  font: 600 .95rem/1.4 system-ui, sans-serif;
+  font: 600 .95rem/1.4 var(--sans);
   text-decoration: none;
 }
 .actions a { background: var(--forest); color: var(--ivory); }
@@ -72,7 +72,6 @@
 
 .welcome-copy h1:is(:lang(ar), :lang(am)) {
   max-inline-size: 15ch;
-  font-family: "Noto Naskh Arabic", "Noto Serif Ethiopic", serif;
   line-height: 1.35;
   letter-spacing: normal;
 }
