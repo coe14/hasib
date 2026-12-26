@@ -14,6 +14,7 @@ export const board = {
   "badRange": "Enter a title and an end time after the start.",
   "overlap": "That time overlaps another block. Try a different time.",
   "remove": "Remove",
+  "save": "Save changes",
   "edit": "Edit",
   "localPlan": "Blocks stay in this tab for this account. Closing the tab clears them.",
   "failedPlan": "This tab cannot save changes. Keep a separate copy.",
