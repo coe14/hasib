@@ -63,6 +63,21 @@ try {
     await row.locator("button[type=submit]").click();
     await row.locator(".habit button").waitFor();
     await page.reload();
+    // Fail the first request before it reaches PostgreSQL. A refresh must restore the open row.
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    await page.route("**/api/rewards/ledger", async route => {
+      assert.deepEqual(Object.keys(route.request().postDataJSON()), ["taskId"]);
+      assert(route.request().headers()["idempotency-key"]);
+      await gate;
+      await route.abort();
+    }, { times: 1 });
+    await row.locator(".habit button").click();
+    try {
+      await row.locator('[aria-busy=true] .done').waitFor();
+      assert.equal(await row.locator("progress").evaluate(el => el.value), 0);
+    } finally { release(); }
+    await page.locator("#goals [role=alert] button").click();
     await row.locator(".habit button").click();
     total++;
     await page.waitForFunction(n => document.querySelector(".completion-labels bdi")?.textContent === "1 / " + n, total);
@@ -74,7 +89,9 @@ try {
     }));
     const [a,b] = labels;
     assert(a.right <= b.left || b.right <= a.left || a.bottom <= b.top);
-    await row.locator(".habit button").click();
+    await page.locator(".task-filter button").last().click();
+    assert.equal(await row.locator(".done").count(), 1);
+    await page.locator(".quick-undo").click();
     await page.waitForFunction(n => document.querySelector(".completion-labels bdi")?.textContent === "0 / " + n, total);
     assert.equal(await row.locator("progress").evaluate(el => el.value), 0);
     await timer.click();
