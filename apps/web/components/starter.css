@@ -1,18 +1,46 @@
 .starter {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  align-items: center;
-  gap: var(--gap);
-  padding-block: clamp(2rem,6vw,5rem);
+  justify-items: center;
+  text-align: center;
+  gap: 1.3rem;
+  padding-block: clamp(2.25rem, 4vw, 4rem) clamp(3rem, 6vw, 6rem);
 }
-.starter h1 { max-width: 15ch; font-size: clamp(2.6rem,5vw,5rem); text-wrap: balance; }
-.starter p { max-width: 45ch; font-size: 1.125rem; color: var(--sage); }
-.starter svg { width: 100%; max-width: 26rem; justify-self: center; }
-.actions { display: flex; gap: 1rem; flex-wrap: wrap; margin-block-start: 1.6rem; }
-.actions a { background: var(--forest); color: var(--ivory); padding: .7rem 1.4rem; text-decoration: none; border-radius: 2rem; }
-.actions button { background: transparent; border: 1px solid var(--sage); }
-@media (max-width: 660px) {
-  .starter { grid-template-columns: 1fr; }
-  .starter svg { max-width: 12rem; grid-row: 1; }
-  .actions { gap: .6rem; }
+.starter > svg { grid-row: 1; width: clamp(6rem, 10vw, 8rem); }
+.starter h1 {
+  max-inline-size: 13ch;
+  margin-inline: auto;
+  font-size: clamp(2.6rem, 6vw, 5.5rem);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.starter h1:lang(en) { line-height: 1.03; letter-spacing: -.045em; }
+.starter p {
+  max-inline-size: 40ch;
+  margin-inline: auto;
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  line-height: 1.65;
+  text-wrap: balance;
+  color: var(--sage);
+}
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: .75rem;
+  flex-wrap: wrap;
+  margin-block-start: 1.75rem;
+}
+.actions :is(a, button) {
+  padding: .85rem 1.65rem;
+  border: 1px solid var(--forest);
+  border-radius: 3rem;
+  font: 600 .95rem/1.4 system-ui, sans-serif;
+  text-decoration: none;
+}
+.actions a { background: var(--forest); color: var(--ivory); }
+.actions button { background: transparent; color: var(--forest); }
+.actions a:hover { background: var(--sage); }
+.actions button:hover { background: #e3c67c33; }
+.actions :focus-visible { outline-color: var(--sage); }
+@media (max-width: 420px) {
+  .actions { display: grid; }
 }
