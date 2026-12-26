@@ -18,6 +18,9 @@ export async function checkNavigation(page) {
     "mailto:rehimayesuf49@gmail.com", "https://github.com/coe14",
     "https://www.linkedin.com/in/rehima-yesuf", "https://t.me/Dvp_272022"
   ]);
+  assert.deepEqual(await page.locator("#about address a").evaluateAll(
+    links => links.map(a => a.getAttribute("href"))), contacts);
+  assert.equal(await page.locator('#about a[target="_blank"][rel="noopener noreferrer"]').count(), 3);
   await page.click("#privacy summary");
   assert(await page.isVisible("#privacy p"));
   await page.click("#privacy summary");
@@ -30,9 +33,18 @@ export async function checkEntry(page) {
     const dir = code === "ar" ? "rtl" : "ltr";
     await page.waitForSelector("html[lang=" + code + "][dir=" + dir + "]");
     assert.equal(await page.locator(".starter .actions > *").count(), 2);
+    const about = page.locator("#about");
+    assert.equal(await about.locator(".review-card .eyebrow").innerText().then(t => t.toLowerCase()),
+      { en: "muhasabah", am: "ሙሐሰባ", ar: "المحاسبة" }[code]);
+    assert.match(await about.innerText(), { en: /barakah/, am: /በረካ/, ar: /البركة/ }[code]);
+    assert.match(await about.locator(".maintainer").innerText(),
+      { en: /Rehima Yesuf/, am: /ረሒማ የሱፍ/, ar: /رحيمة يوسف/ }[code]);
     for (const width of [1366, 768, 375, 320]) {
       await page.setViewportSize({ width, height: 820 });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      assert.equal(await about.evaluate(el => getComputedStyle(el).direction), dir);
+      assert(await about.locator(".review-prompt").isVisible());
+      assert(await about.evaluate(el => el.scrollWidth <= el.clientWidth));
       assert.equal(await page.locator("header nav").evaluate(el => getComputedStyle(el).direction), dir);
     }
     await checkNavigation(page);
