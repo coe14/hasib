@@ -1,3 +1,4 @@
+import "./library.css";
 import type { Locale } from "@hasib/shared";
 import { mediaDestination } from "../lib/media.js";
 import { copy } from "../lib/copy.js";
