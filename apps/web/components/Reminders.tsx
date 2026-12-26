@@ -29,7 +29,7 @@ export function Reminders({ locale, owner }: { locale: Locale; owner: string }) 
     setValue(next);
   }
 
-  return <section className="reminders" aria-label={copy(locale, "reminder")}>
+  return <section className="reminders" id="reminders" tabIndex={-1} aria-label={copy(locale, "reminder")}>
     {value ? <ReminderNotice locale={locale} value={value} due={state === "due"} save={save} /> :
       <details>
         <summary>{copy(locale, "reminder")}</summary>

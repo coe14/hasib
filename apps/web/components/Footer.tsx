@@ -1,33 +1,21 @@
-import { locales, type Locale } from "@hasib/shared";
+import { Contact } from "./Contact.js";
+import type { Locale } from "@hasib/shared";
 import { copy } from "../lib/copy.js";
-import { About } from "./About.js";
 import { Privacy } from "./Privacy.js";
-import { MediaLink } from "./MediaLink.js";
 import "./footer.css";
 
-export function Footer({ locale, change, children }: {
-  locale: Locale; change: (locale: Locale) => void; children?: React.ReactNode;
-}) {
-  return <footer className="wrap editorial">
-    <nav className="row">
-      <div className="row">
-        <a href="#about">{copy(locale, "about")}</a>
-        <a href="#privacy">{copy(locale, "privacy")}</a>
+export function Footer({ locale, children }: { locale: Locale; children?: React.ReactNode }) {
+  return <footer className="editorial">
+    <div className="wrap">
+      <Contact locale={locale} />
+      <div className="row footer-tools">
+        <Privacy locale={locale} />
         {children}
       </div>
-      <div role="group" aria-label={copy(locale, "language")} dir="ltr">
-        {locales.map(code => <button key={code} lang={code} aria-pressed={locale === code}
-          onClick={() => change(code)}>{code.toUpperCase()}</button>)}
+      <div className="row colophon">
+        <span dir="ltr">© 2026 HASIB</span>
+        <span>{copy(locale, "tagline")}</span>
       </div>
-    </nav>
-    <div className="notes">
-      <About locale={locale} />
-      <Privacy locale={locale} />
-      <MediaLink locale={locale} />
-    </div>
-    <div className="row">
-      <span dir="ltr">© {new Date().getFullYear()} HASIB</span>
-      <span>{copy(locale, "tagline")}</span>
     </div>
   </footer>;
 }

@@ -1,7 +1,7 @@
 import { checkGiving } from "./giving.mjs";
 import { checkReminders } from "./reminders.mjs";
 import { checkRegistration } from "./register.mjs";
-import { checkEntry } from "./entry.mjs";
+import { checkEntry, checkNavigation } from "./entry.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { preview } from "vite";
@@ -44,6 +44,7 @@ try {
     await page.waitForSelector("html[lang=" + lang + "][dir=" + dir + "]");
     await page.waitForSelector("textarea:enabled");
     assert.equal(await page.locator(".reminders").count(), 1);
+    await checkNavigation(page);
     await checkReminders(page);
     await checkGiving(page, lang);
     assert.equal(await timer.innerText(), start);
