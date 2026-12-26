@@ -3,7 +3,9 @@ import type { en } from "./en.js";
 export const am: typeof en = {
   "primaryNav": "ዋና መዳረሻዎች",
   "navAbout": "ስለ ሐሲብ",
-  "navReminders": "ማሳሰቢያዎች",
+  "navDashboard": "ዳሽቦርድ",
+  "navReminders": "ማሳሰቢያ",
+  "dashboardSections": "የዳሽቦርድ ክፍሎች",
   "developer": "በረሒማ የሱፍ የተዘጋጀ",
   "coaching": "የግል ስልጠና እና ትብብር",
   "invitation": "የግል ስልጠና ይፈልጋሉ፣ አብረን እንድንሠራ ወይም ሰላም ማለት ይፈልጋሉ? ያግኙኝ።",

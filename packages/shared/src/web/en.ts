@@ -1,7 +1,9 @@
 export const en = {
   "primaryNav": "Primary navigation",
   "navAbout": "About",
-  "navReminders": "Reminders",
+  "navDashboard": "Dashboard",
+  "navReminders": "Reminder",
+  "dashboardSections": "Dashboard sections",
   "developer": "Developed by Rehima Yesuf",
   "coaching": "Coaching & collaboration",
   "invitation": "Interested in coaching, working together, or just saying hello? Get in touch.",

@@ -3,7 +3,9 @@ import type { en } from "./en.js";
 export const ar: typeof en = {
   "primaryNav": "التنقل الرئيسي",
   "navAbout": "عن حسيب",
-  "navReminders": "التذكيرات",
+  "navDashboard": "لوحة التحكم",
+  "navReminders": "التذكير",
+  "dashboardSections": "أقسام لوحة التحكم",
   "developer": "تطوير رحيمة يوسف",
   "coaching": "التدريب والتعاون",
   "invitation": "هل ترغب في جلسات تدريب أو في العمل معًا؟ يسعدني تواصلك ولو لمجرد إلقاء التحية.",
