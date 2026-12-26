@@ -12,6 +12,7 @@ The foundation is Muhasabah, an honest and compassionate review of your own acti
 
 - `apps/api` contains the Express app, routes and mocked API tests.
 - `apps/web` contains the [React website and preview instructions](apps/web/README.md).
+- `apps/solar-media` is a [standalone media website](apps/solar-media/README.md) on a separate origin.
 - `packages/shared` exports Zod schemas and TypeScript contracts from source.
 - `prisma` contains the PostgreSQL schema, standalone migration SQL and seed.
 
@@ -26,7 +27,7 @@ pnpm typecheck
 pnpm --filter @hasib/api test
 ```
 
-Set JWT_SECRET to a private random value of at least 32 bytes before starting the API. Access tokens last 15 minutes. POST /api/auth/refresh rotates the opaque refresh token. The web entry uses sessionStorage key hasib.accessToken when supplied and shows sample data otherwise.
+Set JWT_SECRET to a private random value of at least 32 bytes before starting the API. Access tokens last 15 minutes. POST /api/auth/refresh rotates the opaque refresh token. The website offers sign-in and a separate sample dashboard. The session refresh token stays in tab storage.
 
 POST /api/rewards/ledger accepts a taskId and an optional retry key. It completes an owned pending task and grants the configured task-completion achievement once per task. Client points and achievement IDs are rejected. Provision that achievement before enabling rewards. The development seed sets it to 25 points.
 
