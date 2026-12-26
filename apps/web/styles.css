@@ -215,14 +215,19 @@ button, select { transition: background-color 200ms ease-out, color 200ms ease-o
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--gap);
   align-items: start;
+  border-block-start: 1px solid var(--line);
+  padding-block-start: clamp(1.5rem, 4vw, 3rem);
 }
+.entry-tools .card { box-shadow: none; border-radius: 1.25rem; }
 .entry-tools #progress h2 { margin-block-end: .5rem; }
 #reminders, #progress, #about { scroll-margin-block-start: 1.5rem; }
 #about {
   margin-block: clamp(2rem, 5vw, 4rem);
-  padding-block-start: 2rem;
+  padding-block-start: clamp(2rem, 5vw, 4rem);
   border-block-start: 1px solid var(--line);
 }
+.about-story h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); text-wrap: balance; }
+.about-story h3 { margin-block: 0; }
 .about-story {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -236,8 +241,8 @@ button, select { transition: background-color 200ms ease-out, color 200ms ease-o
 .review-card {
   padding: clamp(1rem, 2.5vw, 2rem);
   background: #efe9db;
-  border-inline-start: 3px solid #b38d3c;
-  border-radius: .35rem;
+  border-inline-start: 3px solid var(--gold);
+  border-radius: 1.25rem;
 }
 .review-card h3, #about p.review-prompt { font-size: 1.2rem; color: var(--forest); }
 .review-card :is(h3, .review-prompt):lang(en) { font-family: Georgia, serif; }
