@@ -77,7 +77,7 @@ function App() {
   const completionLabel = `${progress.completedTasks} / ${progress.totalTasks}`;
 
   return <>
-    <Header locale={locale} setLocale={setLocale}>
+    <Header mode={preview ? "preview" : session && data ? "signed" : undefined} locale={locale} setLocale={setLocale}>
       {session && <Button onClick={logout}>{t("logout")}</Button>}
       {preview && <Button onClick={() => setPreview(false)}>{t("login")}</Button>}
     </Header>
@@ -118,7 +118,7 @@ function App() {
       </>}
       <About locale={locale} />
     </main>
-    <Footer locale={locale}>
+    <Footer locale={locale} leavePreview={preview ? () => setPreview(false) : undefined}>
       {!session && <Register locale={locale} disabled={busy} signedIn={client => {
         setPreview(false);
         setNotice(undefined);
