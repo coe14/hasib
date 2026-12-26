@@ -1,7 +1,3 @@
-.masthead .dashboard-nav {
-  gap: 0 clamp(.85rem, 1.35vw, 1.5rem);
-}
-.dashboard-nav a { font-size: .9rem; }
 .account-controls .session-state {
   display: inline-flex;
   align-items: center;
@@ -16,17 +12,43 @@
   border-radius: 50%;
   background: var(--gold);
 }
-.masthead:has(.dashboard-nav) .account-controls { gap: .65rem; }
-@media (max-width: 1270px) {
-  .masthead .dashboard-nav { width: 100%; order: 1; border-block-start: 1px solid #ffffff30; }
-  .masthead:has(.dashboard-nav) .wrap { border-radius: 1.75rem; padding-block-end: .25rem; }
+
+.masthead .account-controls { gap: .65rem; }
+.dashboard-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem clamp(.5rem, 1.5vw, 1.25rem);
+  border-block: 1px solid var(--line);
+  padding-block: .45rem;
+  margin-block-end: var(--gap);
 }
-@media (max-width: 640px) {
-  .masthead .dashboard-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center; gap: 0 .4rem; }
-  .masthead:has(.dashboard-nav) .account-controls { width: 100%; }
-  .dashboard-nav a { font-size: .84rem; overflow-wrap: anywhere; }
+.dashboard-nav a {
+  padding: .7rem .55rem;
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--forest);
+  text-decoration: none;
+  border-radius: .8rem;
 }
-@media (max-width: 390px) {
-  .masthead .dashboard-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .masthead .session-state { flex: 1 0 100%; }
+.dashboard-nav .media-link { margin-inline-start: auto; background: #e3c67c40; padding-inline: 1rem; }
+.dashboard-nav a:is(:hover, :focus-visible) { background: #e3c67c70; }
+@media (max-width: 700px) {
+  .dashboard-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    text-align: center;
+    gap: .25rem;
+  }
+  .dashboard-nav a, .dashboard-nav .media-link { padding-inline: .2rem; margin: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 530px) {
+  .dashboard-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .masthead .wrap:has(.session-state) { display: grid; grid-template-columns: 1fr auto; }
+  .account-controls:has(.session-state) { display: contents; }
+  .session-state { justify-self: end; }
+  .masthead .primary { grid-column: 1 / -1; justify-content: space-evenly; gap: .4rem; }
+  .masthead .primary a { font-size: .85rem; }
+  .masthead .language { justify-self: start; }
+  .account-controls button { justify-self: end; }
 }

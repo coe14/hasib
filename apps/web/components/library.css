@@ -13,4 +13,4 @@
 .media-card strong { color: var(--gold); font: 500 1.65rem var(--display); }
 .media-card span { max-inline-size: 44ch; }
 .media-card u { text-underline-offset: .3em; }
-.media-card:hover u, .primary .media-link { color: var(--gold); }
+.media-card:hover u { color: var(--gold); }
