@@ -7,10 +7,6 @@ The two illustrated notes use localized intention and focus prompts. At widths
 below 960px they move below the actions. Arabic mirrors their positions.
 Reminders stay opt-in and the footer keeps registration and privacy available.
 
-The header and library card share the same SolarMedia destination check.
-Both disappear when the production URL is missing or invalid. Both open a
-separate origin in a new tab without passing the account URL or opener.
-
 ## Local preview
 
 Use Node 22.14 or later and the repository's pnpm version. From the root, install with
@@ -26,14 +22,6 @@ If port 5174 is occupied, set `HASIB_PREVIEW_PORT` to another local port before 
 
 For development with an existing API at 127.0.0.1 on port 3000, run
 `pnpm --filter @hasib/web dev`. Production requires a same-origin /api reverse proxy.
-
-## SolarMedia
-
-Start the independent library in another terminal with
-`pnpm --filter solar-media dev --host 127.0.0.1 --port 5187 --strictPort`.
-For a hosted build set the public build variable `VITE_SOLAR_MEDIA_URL` to the separate
-HTTPS library origin. The media link stays hidden on hosted sites until a separate origin is configured. No access token, account identifier or private URL parameter belongs
-in this value. SolarMedia manages its own preferences and media library.
 
 ## Control of personal records
 

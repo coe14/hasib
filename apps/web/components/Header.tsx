@@ -1,7 +1,6 @@
 import { locales, type Locale } from "@hasib/shared";
 import { copy } from "../lib/copy.js";
 import { LineIcon } from "./LineIcon.js";
-import { MediaLink } from "./MediaLink.js";
 
 export function Header({ locale, setLocale, children }: {
   locale: Locale; setLocale: (value: Locale) => void; children?: React.ReactNode;
@@ -17,7 +16,6 @@ export function Header({ locale, setLocale, children }: {
           <a href="#about">{copy(locale, "navAbout")}</a>
           <a href="#reminders">{copy(locale, "navReminders")}</a>
           <a href="#progress">{copy(locale, "progress")}</a>
-          <MediaLink locale={locale} />
         </nav>
         <div className="row account-controls">
           <label className="language">

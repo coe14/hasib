@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
 export async function checkNavigation(page) {
-  assert.equal(await page.locator("header nav a").count(), 4);
+  assert.equal(await page.locator("header nav a").count(), 3);
   for (const section of ["about", "reminders", "progress"]) {
     const target = page.locator("main #" + section);
     assert.equal(await target.count(), 1);
@@ -9,14 +9,7 @@ export async function checkNavigation(page) {
     assert.equal(new URL(page.url()).hash, "#" + section);
     assert(await target.evaluate(el => el.getBoundingClientRect().top < innerHeight && el.getBoundingClientRect().bottom > 0));
   }
-  const media = page.locator("header .media-link");
-  assert.equal(await media.getAttribute("rel"), "noopener noreferrer");
-  assert.equal(await media.getAttribute("target"), "_blank");
-  assert.equal(await page.locator("footer #about, footer .media-link, footer select").count(), 0);
-  const card = page.locator("main .media-card");
-  for (const attr of ["href", "target", "rel", "aria-label"])
-    assert.equal(await card.getAttribute(attr), await media.getAttribute(attr));
-  assert.notEqual(await card.evaluate(link => link.origin), new URL(page.url()).origin);
+  assert.equal(await page.locator("footer #about, footer select").count(), 0);
   const contacts = await page.locator("footer address a").evaluateAll(links => links.map(a => a.getAttribute("href")));
   assert.deepEqual(contacts, [
     "mailto:rehimayesuf49@gmail.com", "https://github.com/coe14",
