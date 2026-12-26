@@ -69,3 +69,14 @@
   .intention-note { justify-self: end; }
   .focus-note { justify-self: start; }
 }
+
+.welcome-copy h1:is(:lang(ar), :lang(am)) {
+  max-inline-size: 15ch;
+  font-family: "Noto Naskh Arabic", "Noto Serif Ethiopic", serif;
+  line-height: 1.35;
+  letter-spacing: normal;
+}
+@media (min-width: 960px) {
+  .intention-note:dir(rtl) { transform: translateY(-18%) rotate(5deg); }
+  .focus-note:dir(rtl) { transform: translateY(30%) rotate(-5deg); }
+}
