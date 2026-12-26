@@ -31,12 +31,44 @@ export async function checkNavigation(page) {
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 }
 
+async function checkEntrance(page) {
+  const elements = page.locator(".masthead, .welcome-copy, .thought");
+  for (const reducedMotion of ["no-preference", "reduce"]) {
+    await page.emulateMedia({ reducedMotion });
+    await page.reload();
+    await page.waitForSelector("#welcome");
+    const styles = await elements.evaluateAll(nodes => nodes.map(node => {
+      const css = getComputedStyle(node);
+      return [css.animationName, css.animationDuration, css.animationTimingFunction,
+        css.animationIterationCount, css.opacity, css.translate];
+    }));
+    assert.equal(styles.length, 4);
+    if (reducedMotion === "reduce") {
+      for (const [name, , , , opacity, translate] of styles) {
+        assert.deepEqual([name, opacity, translate], ["none", "1", "none"]);
+      }
+    } else {
+      assert.deepEqual(styles.map(row => row.slice(0, 4)),
+        ["0.18s", "0.22s", "0.24s", "0.24s"].map(time => ["enter-page", time, "ease-out", "1"]));
+    }
+  }
+}
+
 export async function checkEntry(page) {
+  await checkEntrance(page);
   for (const code of ["am", "ar", "en"]) {
     await page.selectOption("#locale", code);
     const dir = code === "ar" ? "rtl" : "ltr";
     await page.waitForSelector("html[lang=" + code + "][dir=" + dir + "]");
     assert.equal(await page.locator(".starter .actions > *").count(), 2);
+    assert.equal(await page.locator('header svg[aria-hidden="true"][focusable="false"], .starter svg[aria-hidden="true"][focusable="false"]').count(), 7);
+    assert.equal(await page.locator(".actions a svg").evaluate(el => getComputedStyle(el).transform),
+      dir === "rtl" ? "matrix(-1, 0, 0, 1, 0, 0)" : "none");
+    for (const selector of [".actions a", ".actions button", "#locale"]) {
+      const control = page.locator(selector);
+      const label = await control.getAttribute("aria-label") || await control.innerText();
+      assert(label.trim());
+    }
     const about = page.locator("#about");
     assert.equal(await about.locator(".review-card .eyebrow").innerText().then(t => t.toLowerCase()),
       { en: "muhasabah", am: "ሙሐሰባ", ar: "المحاسبة" }[code]);
