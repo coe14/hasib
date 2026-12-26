@@ -1,8 +1,19 @@
 import assert from "node:assert/strict";
 
 export async function checkNavigation(page) {
-  assert.equal(await page.locator("header nav a").count(), 3);
-  for (const section of ["about", "reminders", "progress"]) {
+  const board = await page.locator("#overview").count();
+  const sections = board ? ["overview", "planner", "goals", "reflections", "sadaqah"] : ["about", "reminders", "progress"];
+  assert.equal(await page.locator("header nav a").count(), sections.length + board);
+  if (board) {
+    assert(await page.isVisible(".session-state"));
+    const link = page.locator("header .media-link");
+    const card = page.locator("main .media-card");
+    assert.equal(await link.getAttribute("target"), "_blank");
+    assert.equal(await link.getAttribute("rel"), "noopener noreferrer");
+    assert.notEqual(await link.evaluate(a => a.origin), new URL(page.url()).origin);
+    for (const key of ["target", "rel", "href"]) assert.equal(await link.getAttribute(key), await card.getAttribute(key));
+  }
+  for (const section of sections) {
     const target = page.locator("main #" + section);
     assert.equal(await target.count(), 1);
     await page.click('header a[href="#' + section + '"]');
@@ -100,6 +111,19 @@ export async function checkEntry(page) {
   await page.waitForSelector(".completion-labels");
   await checkNavigation(page);
   assert.equal(await page.locator(".add-item,textarea").count(), 0);
+  await page.locator(".privacy-note a").click();
+  assert(await page.isVisible("#privacy p"));
+  for (const code of ["en", "am", "ar"]) {
+    await page.selectOption("#locale", code);
+    await page.waitForSelector("html[lang=" + code + "]");
+    assert.equal(await page.locator(".task-row").count(), 2);
+    assert.equal(await page.locator(".task-row button, .quick-undo, .giving").count(), 0);
+    for (const width of [320, 375, 768, 1280, 1366]) {
+      await page.setViewportSize({ width, height: 820 });
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), code + width);
+    }
+  }
+  await page.selectOption("#locale", "en");
   await page.click("header button");
   await page.waitForSelector("[name=email]");
 }
