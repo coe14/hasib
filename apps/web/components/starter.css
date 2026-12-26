@@ -77,8 +77,8 @@
 @media (min-width: 960px) {
   .starter { grid-template-columns: 1fr minmax(0, 2.8fr) 1fr; align-items: center; }
   .welcome-copy { grid-area: 1 / 2; }
-  .intention-note { grid-area: 1 / 1; transform: translateY(-18%) rotate(-5deg); }
-  .focus-note { grid-area: 1 / 3; transform: translateY(30%) rotate(5deg); }
+  .intention-note { grid-area: 1 / 1; translate: 0 -18%; rotate: -5deg; }
+  .focus-note { grid-area: 1 / 3; translate: 0 30%; rotate: 5deg; }
 }
 @media (max-width: 959px) {
   .intention-note { justify-self: end; }
@@ -91,6 +91,6 @@
   letter-spacing: normal;
 }
 @media (min-width: 960px) {
-  .intention-note:dir(rtl) { transform: translateY(-18%) rotate(5deg); }
-  .focus-note:dir(rtl) { transform: translateY(30%) rotate(-5deg); }
+  .intention-note:dir(rtl) { rotate: 5deg; }
+  .focus-note:dir(rtl) { rotate: -5deg; }
 }
