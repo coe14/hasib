@@ -15,12 +15,16 @@ export function Contact({ locale }: { locale: Locale }) {
       <p>{copy(locale, "invitation")}</p>
       <p className="credit">{copy(locale, "developer")}</p>
     </div>
-    <address>
-      <a href={"mailto:" + email}>{copy(locale, "gmail")} · <bdi dir="ltr">{email}</bdi></a>
-      <div className="row">
-        {profiles.map(([key, href]) => <a key={key} href={href} target="_blank"
-          rel="noopener noreferrer">{copy(locale, key)}</a>)}
-      </div>
-    </address>
+    <ContactLinks locale={locale} />
   </section>;
+}
+
+export function ContactLinks({ locale, compact = false }: { locale: Locale; compact?: boolean }) {
+  return <address>
+    <a href={"mailto:" + email}>{copy(locale, "gmail")}{!compact && <> · <bdi dir="ltr">{email}</bdi></>}</a>
+    <div className="row">
+      {profiles.map(([key, href]) => <a key={key} href={href} target="_blank"
+        rel="noopener noreferrer">{copy(locale, key)}</a>)}
+    </div>
+  </address>;
 }
