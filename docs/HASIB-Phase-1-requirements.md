@@ -14,9 +14,8 @@ English, Amharic, and Arabic are first-class locales. Arabic automatically sets 
 
 Technical foundation
 
-A pnpm monorepo contains an Express + TypeScript + Prisma REST API, a React + Vite + TypeScript frontend, a reserved Expo mobile folder, and a shared package for API types and localization keys. PostgreSQL is the intended database. Auth uses short-lived JWT bearer access tokens plus hashed refresh-token rotation. Authorization includes USER/ADMIN RBAC and ownership checks. Security includes bcrypt, Helmet, rate limiting, Zod validation, audit logs, database foreign keys, CHECK constraints, unique idempotency keys, migrations, and seed data.
+A pnpm monorepo contains an Express + TypeScript + Prisma REST API, a React + Vite + TypeScript frontend, and a shared package for API types and localization keys. PostgreSQL is the intended database. Auth uses short-lived JWT bearer access tokens plus hashed refresh-token rotation. Authorization includes USER/ADMIN RBAC and ownership checks. Security includes bcrypt, Helmet, rate limiting, Zod validation, audit logs, database foreign keys, CHECK constraints, unique idempotency keys, migrations, and seed data.
 
 Phase 1 acceptance
 
 The repository must install, typecheck, test, and build. The MVP must render a branded dashboard with sample data, locale switching, RTL, goal/task progress, habits, focus time, rewards, and sadaqah activity. API tests cover auth, RBAC, idempotent rewards, and donation state transitions using Supertest/Vitest.
-

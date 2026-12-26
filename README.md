@@ -11,8 +11,7 @@ The foundation is Muhasabah, an honest and compassionate review of your own acti
 ## Workspace
 
 - `apps/api` contains the Express app, routes and mocked API tests.
-- `apps/web` contains the React dashboard.
-- `apps/mobile` contains the React Native shell for Expo.
+- `apps/web` contains the [React website and preview instructions](apps/web/README.md).
 - `packages/shared` exports Zod schemas and TypeScript contracts from source.
 - `prisma` contains the PostgreSQL schema, standalone migration SQL and seed.
 
