@@ -7,6 +7,28 @@ The two illustrated notes use localized intention and focus prompts. At widths
 below 960px they move below the actions. Arabic mirrors their positions.
 Reminders stay opt-in and the footer keeps registration and privacy available.
 
+## Using the dashboard
+
+Overview shows the server’s weighted completion percentage and the number of
+completed tasks. These can differ when tasks have different weights or an
+excused status. In Goals, create a goal and add a task beneath it. Changing a
+task updates its row immediately. The server confirms progress and eligibility
+for Undo. If a request fails, refresh the task state before trying again.
+
+In Planner, choose a date, title and two times within that day. Adjacent periods
+are allowed. Split overnight plans into separate days. You can restore the most
+recent removal until you switch days or reload. The schedule is private to this
+browser tab and account, including in sample mode. Closing the tab clears it.
+Switching dates affects the schedule only. Reflections use a single synced draft.
+
+## SolarMedia
+
+Run `pnpm --filter solar-media dev --host 127.0.0.1 --port 5187 --strictPort`
+separately. Local dashboards open this library in a new tab. For a hosted
+build set `VITE_SOLAR_MEDIA_URL` to a separate HTTPS origin without credentials,
+query parameters or fragments. The dashboard hides the link if the destination
+is absent or unsafe. No HASIB sign-in or API connection is needed by the player.
+
 ## Local preview
 
 Use Node 22.14 or later and the repository's pnpm version. From the root, install with
