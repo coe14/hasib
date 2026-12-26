@@ -1,0 +1,10 @@
+.task-filter { display: flex; gap: .35rem; flex-wrap: wrap; margin-block-start: 1.25rem; }
+.task-filter button { background: var(--ivory); padding-inline: 1rem; }
+.task-filter [aria-pressed=true] { background: var(--forest); color: var(--ivory); }
+.task-row[aria-busy=true] { outline: 1px solid var(--gold); }
+.task-row small, .routines small { color: var(--sage); }
+.task-row .done { text-decoration: line-through; text-decoration-color: var(--sage); }
+.task-row button:disabled { opacity: .7; cursor: wait; }
+#goals [role=alert] { margin-block-start: 1rem; color: #823a24; }
+#goals .goal > .row strong { min-inline-size: 0; }
+#goals .goal > .add { margin-block-start: .4rem; }
