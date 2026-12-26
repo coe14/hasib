@@ -10,10 +10,15 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/fraunces": "^6.0.0",
+    "@fontsource-variable/noto-naskh-arabic": "^6.0.0",
+    "@fontsource-variable/noto-sans-ethiopic": "^6.0.0",
+    "@fontsource-variable/noto-serif-ethiopic": "^6.0.0",
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.0",
     "@hasib/shared": "workspace:*",
+    "@tanstack/react-query": "^5.0.0",
     "react": "19.1.0",
-    "react-dom": "19.1.0",
-    "@tanstack/react-query": "^5.0.0"
+    "react-dom": "19.1.0"
   },
   "devDependencies": {
     "@types/react": "~19.1.10",

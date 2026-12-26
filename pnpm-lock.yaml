@@ -126,6 +126,21 @@ importers:
 
   apps/web:
     dependencies:
+      '@fontsource-variable/fraunces':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource-variable/noto-naskh-arabic':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource-variable/noto-sans-ethiopic':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource-variable/noto-serif-ethiopic':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource-variable/plus-jakarta-sans':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@hasib/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -939,6 +954,21 @@ packages:
   '@expo/xcpretty@4.4.7':
     resolution: {integrity: sha512-EbxYllZ7/ozONVZd425cm4XnolfW+AmSFT5aP7Jdno6oc3WrYQcHz2CO20z/2rwWwYgztmV2PXvYH+BQ8YFjqg==}
     hasBin: true
+
+  '@fontsource-variable/fraunces@6.0.0':
+    resolution: {integrity: sha512-rjSW1m6lFOsvMnp1QvqaC6vjdaAMPCfmTO5SYgRiHQzI4pDytOBH5SrxdoU7nO+Pm/MUlVyLZv4geeRPJtZdqw==}
+
+  '@fontsource-variable/noto-naskh-arabic@6.0.0':
+    resolution: {integrity: sha512-uhIctGWZ1pzNrdjHYRZvHsTAjIiAS8md75L9ymXE1q5n1dwyIG9PSCT+vqIDb1Tn2UJ6Pp9aFwF9hMs5REwkWg==}
+
+  '@fontsource-variable/noto-sans-ethiopic@6.0.0':
+    resolution: {integrity: sha512-KfDlgUYc8sm+POqC+IBidXGTA79Sr+KPTa++ik22vNOc94cjvRI2EGzz0dGr+NofliC2qWL4CCyjb0yDNm2Quw==}
+
+  '@fontsource-variable/noto-serif-ethiopic@6.0.0':
+    resolution: {integrity: sha512-kXQwZoccz87roJx0y5iM2zzsES+rByt4BZ36niraNJSl7k2W7kI/HVdapsHcWYCMXM/Jdog4aNnUrV/4wsMH9A==}
+
+  '@fontsource-variable/plus-jakarta-sans@6.0.0':
+    resolution: {integrity: sha512-DTvsg1u5zdHWhaUXXbdY2dtzK4hszGD9bJZj6HIZj+zhrNTU0Vsvfcnqly+v8jiYTHZTu7V0aKBA9FPhMQr8Nw==}
 
   '@isaacs/fs-minipass@4.0.1':
     resolution: {integrity: sha512-wgm9Ehl2jpeqP3zw/7mo3kRHFp5MEDhqAdwy1fTGkHAwnkGOVsgpvQhL8B5n1qlb01jV3n/bI0ZfZp5lWA1k4w==}
@@ -4647,6 +4677,16 @@ snapshots:
       '@babel/code-frame': 7.29.20
       chalk: 4.1.2
       js-yaml: 4.3.3
+
+  '@fontsource-variable/fraunces@6.0.0': {}
+
+  '@fontsource-variable/noto-naskh-arabic@6.0.0': {}
+
+  '@fontsource-variable/noto-sans-ethiopic@6.0.0': {}
+
+  '@fontsource-variable/noto-serif-ethiopic@6.0.0': {}
+
+  '@fontsource-variable/plus-jakarta-sans@6.0.0': {}
 
   '@isaacs/fs-minipass@4.0.1':
     dependencies:

@@ -32,7 +32,7 @@ export async function checkNavigation(page) {
 }
 
 async function checkEntrance(page) {
-  const elements = page.locator(".masthead, .welcome-copy, .thought");
+  const elements = page.locator(".masthead, .welcome-copy > *, .thought");
   for (const reducedMotion of ["no-preference", "reduce"]) {
     await page.emulateMedia({ reducedMotion });
     await page.reload();
@@ -40,16 +40,18 @@ async function checkEntrance(page) {
     const styles = await elements.evaluateAll(nodes => nodes.map(node => {
       const css = getComputedStyle(node);
       return [css.animationName, css.animationDuration, css.animationTimingFunction,
-        css.animationIterationCount, css.opacity, css.translate];
+        css.animationIterationCount, css.opacity, css.transform, css.animationDelay];
     }));
-    assert.equal(styles.length, 4);
+    assert.equal(styles.length, 7);
     if (reducedMotion === "reduce") {
-      for (const [name, , , , opacity, translate] of styles) {
-        assert.deepEqual([name, opacity, translate], ["none", "1", "none"]);
+      for (const [name, , , , opacity, transform] of styles) {
+        assert.deepEqual([name, opacity, transform], ["none", "1", "none"]);
       }
     } else {
-      assert.deepEqual(styles.map(row => row.slice(0, 4)),
-        ["0.18s", "0.22s", "0.24s", "0.24s"].map(time => ["enter-page", time, "ease-out", "1"]));
+      for (const row of styles) {
+        assert.deepEqual(row.slice(0, 4), ["enter-page", "0.22s", "cubic-bezier(0.22, 1, 0.36, 1)", "1"]);
+      }
+      assert.deepEqual(styles.map(row => row[6]), ["0s", "0.04s", "0.04s", "0.04s", "0.09s", "0.14s", "0.19s"]);
     }
   }
 }
