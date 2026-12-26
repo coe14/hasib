@@ -1,3 +1,4 @@
+import { Planner } from "./components/planner/Planner.js";
 import { Header } from "./components/Header.js";
 import { About } from "./components/About.js";
 import { Log } from "./components/giving/Log.js";
@@ -175,6 +176,7 @@ function App() {
           </Card>
         </div>
 
+        <Planner key={"planner-" + (data.userId ?? "sample")} owner={data.userId ?? "sample"} locale={locale} />
         <div className="grid details">
           <Card>
             <Eyebrow>{t("rewards")}</Eyebrow>
