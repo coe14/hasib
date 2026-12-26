@@ -1,11 +1,12 @@
 import type { Locale } from "@hasib/shared";
 import { copy } from "../lib/copy.js";
+import { LineIcon } from "./LineIcon.js";
 import "./starter.css";
 
 export function Starter({ locale, preview }: { locale: Locale; preview: () => void }) {
   return <section className="starter" aria-labelledby="welcome">
     <div className="welcome-copy">
-      <svg viewBox="0 0 360 310" aria-hidden="true">
+      <svg viewBox="0 0 360 310" aria-hidden="true" focusable="false">
         <defs>
           <clipPath id="arch"><path d="M20 300V165a160 160 0 0 1 320 0v135Z"/></clipPath>
           <linearGradient id="sky" x2="0" y2="1"><stop stopColor="#fbebc3"/><stop offset="1" stopColor="#fffaf0"/></linearGradient>
@@ -29,23 +30,20 @@ export function Starter({ locale, preview }: { locale: Locale; preview: () => vo
           input?.focus();
           input?.scrollIntoView({ block: "center" });
         }}>
-          {copy(locale, "login")}
+          {copy(locale, "login")} <LineIcon name="enter" size={18} />
         </a>
-        <button className="preview" type="button" onClick={preview}>{copy(locale, "sample")}</button>
+        <button className="preview" type="button" onClick={preview}>
+          <LineIcon name="preview" size={18} /> {copy(locale, "sample")}
+        </button>
       </div>
     </div>
     <aside className="thought intention-note">
-      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" aria-hidden="true">
-        <path d="M2 22h28M8 26h16M7 22a9 9 0 0 1 18 0M16 3v6M4 8l4 5M28 8l-4 5"/>
-      </svg>
+      <LineIcon name="sunrise" size={32} />
       <strong>{copy(locale, "intention")}</strong>
       <p>{copy(locale, "intentionText")}</p>
     </aside>
     <aside className="thought focus-note">
-      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" aria-hidden="true">
-        <circle cx="16" cy="16" r="13"/><circle cx="16" cy="16" r="8"/>
-        <circle cx="16" cy="16" r="2" fill="currentColor"/>
-      </svg>
+      <LineIcon name="focus" size={32} />
       <strong>{copy(locale, "focus")}</strong>
       <p>{copy(locale, "focusHint")}</p>
     </aside>
