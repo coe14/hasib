@@ -80,6 +80,22 @@ importers:
         specifier: ^4.0.0
         version: 4.1.12(@types/node@22.20.8)(vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1))
 
+  apps/solar-media:
+    dependencies:
+      '@hasib/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      hls.js:
+        specifier: ^1.6.0
+        version: 1.7.5
+    devDependencies:
+      playwright-core:
+        specifier: ^1.56.0
+        version: 1.66.1
+      vite:
+        specifier: ^7.3.0
+        version: 7.3.8(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1)
+
   apps/web:
     dependencies:
       '@fontsource-variable/fraunces':
@@ -898,6 +914,9 @@ packages:
   helmet@8.3.1:
     resolution: {integrity: sha512-lanF8Fty4Q28Mg8A6FVPhBTgtEb+grzFhwLyc2VzWqHUN7/i1BAeObw7ChDB4aN+hSQJmF+w+53wYpuEV851lg==}
     engines: {node: '>=18.0.0'}
+
+  hls.js@1.7.5:
+    resolution: {integrity: sha512-QeE7+eC4fQ5LoeUbfg86tf6M5Nr9LMPMtRCRN42SsKM7AAKGjNULFFlWfKlNZDtBbFBmwQ8VM/pKIcx7TvNE5g==}
 
   http-errors@2.0.1:
     resolution: {integrity: sha512-4FbRdAX+bSdmo4AUFuS0WNiPz8NgFt+r8ThgNWmlrjQjt1Q7ZR9+zTlce2859x4KSXrwIsaeTqDoKQmtP8pLmQ==}
@@ -2113,6 +2132,8 @@ snapshots:
       function-bind: 1.1.2
 
   helmet@8.3.1: {}
+
+  hls.js@1.7.5: {}
 
   http-errors@2.0.1:
     dependencies:
