@@ -1,5 +1,6 @@
 .editorial {
-  background: #eee6d8;
+  background: #efe9db;
+  border-block-start: 1px solid #d6cab3;
   color: #39291e;
   padding-block: clamp(1.6rem, 4vw, 3rem) 1.5rem;
   overflow-wrap: anywhere;
@@ -14,10 +15,10 @@
 }
 .editorial :is(a, summary, .register):hover { color: var(--forest); }
 .editorial :focus-visible { outline-color: var(--sage); }
-.footer-tools { align-items: start; font-size: .9rem; }
+.footer-tools { align-items: start; font-size: .95rem; padding-block-start: 1rem; border-block-start: 1px solid #cdbda6; }
 .footer-tools summary { padding-block: .65rem; }
 .footer-tools details { max-width: 68ch; }
-.footer-tools details p { margin-block-end: .7rem; }
+.footer-tools details p { margin-block: .5rem; line-height: 1.7; padding-inline-start: 1rem; border-inline-start: 2px solid #b39066; }
 .colophon {
   margin-block-start: 1rem;
   padding-block-start: 1.2rem;
