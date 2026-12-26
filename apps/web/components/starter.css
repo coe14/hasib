@@ -63,7 +63,16 @@
   box-shadow: 0 12px 24px #10251f08;
   overflow-wrap: anywhere;
 }
-.thought svg { display: block; color: #966f26; margin-block-end: .8rem; }
+.thought svg, .actions svg {
+  box-sizing: content-box;
+  flex: none;
+  border-radius: 50%;
+  background: #e3c67c38;
+}
+.thought svg { display: block; padding: .6rem; color: #875f1a; margin-block-end: .8rem; }
+.focus-note svg, .actions button svg { color: var(--forest); background: #49665916; }
+.actions svg { padding: .25rem; }
+.actions a svg { color: var(--gold); }
 .thought p { margin-block-start: .35rem; color: var(--sage); font-size: .92rem; }
 @media (min-width: 960px) {
   .starter { grid-template-columns: 1fr minmax(0, 2.8fr) 1fr; align-items: center; }

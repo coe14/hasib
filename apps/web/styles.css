@@ -44,6 +44,7 @@ body, h1, h2, p { margin: 0; }
 .brand, .language { display: flex; align-items: center; gap: 12px; }
 .brand { letter-spacing: .16em; font: 600 1.25rem var(--display); }
 .brand svg, .language svg { color: var(--gold); }
+.brand svg { box-sizing: content-box; padding: 4px; background: #e3c67c19; border-radius: 50%; }
 .language { position: relative; }
 .language svg { position: absolute; inset-inline-start: 14px; pointer-events: none; }
 .language::after {

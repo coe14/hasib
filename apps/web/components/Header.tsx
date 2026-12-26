@@ -10,7 +10,7 @@ export function Header({ locale, setLocale, children }: {
     <header className="masthead">
       <div className="wrap row">
         <div className="brand">
-          <LineIcon name="arch" size={36} />
+          <LineIcon name="arch" size={38} />
           HASIB
         </div>
         <nav className="primary" aria-label={copy(locale, "primaryNav")}>
