@@ -2,11 +2,19 @@ import assert from "node:assert/strict";
 
 export async function checkNavigation(page) {
   const board = await page.locator("#overview").count();
-  const sections = board ? ["overview", "planner", "goals", "reflections", "sadaqah"] : ["about", "reminders", "progress"];
-  assert.equal(await page.locator("header nav a").count(), sections.length + board);
+  const sections = ["dashboard", "reminders", "about"];
+  const locale = await page.getAttribute("html", "lang");
+  const expected = {
+    en: ["Dashboard", "Reminder", "About"],
+    am: ["ዳሽቦርድ", "ማሳሰቢያ", "ስለ ሐሲብ"],
+    ar: ["لوحة التحكم", "التذكير", "عن حسيب"]
+  };
+  assert.deepEqual(await page.locator("header nav a").allTextContents(), expected[locale]);
   if (board) {
     assert(await page.isVisible(".session-state"));
-    const link = page.locator("header .media-link");
+    sections.push("overview", "planner", "goals", "reflections", "sadaqah");
+    assert.equal(await page.locator("#dashboard .dashboard-nav a").count(), 6);
+    const link = page.locator("#dashboard .dashboard-nav .media-link");
     const card = page.locator("main .media-card");
     assert.equal(await link.getAttribute("target"), "_blank");
     assert.equal(await link.getAttribute("rel"), "noopener noreferrer");
@@ -16,7 +24,8 @@ export async function checkNavigation(page) {
   for (const section of sections) {
     const target = page.locator("main #" + section);
     assert.equal(await target.count(), 1);
-    await page.click('header a[href="#' + section + '"]');
+    const nav = sections.indexOf(section) < 3 ? "header nav" : ".dashboard-nav";
+    await page.click(nav + ' a[href="#' + section + '"]');
     assert.equal(new URL(page.url()).hash, "#" + section);
     assert(await target.evaluate(el => el.getBoundingClientRect().top < innerHeight && el.getBoundingClientRect().bottom > 0));
   }
@@ -113,14 +122,21 @@ export async function checkEntry(page) {
   assert.equal(await page.locator(".add-item,textarea").count(), 0);
   await page.locator(".privacy-note a").click();
   assert(await page.isVisible("#privacy p"));
+  await page.click("#privacy summary");
   for (const code of ["en", "am", "ar"]) {
     await page.selectOption("#locale", code);
     await page.waitForSelector("html[lang=" + code + "]");
+    await checkNavigation(page);
     assert.equal(await page.locator(".task-row").count(), 2);
     assert.equal(await page.locator(".task-row button, .quick-undo, .giving").count(), 0);
     for (const width of [320, 375, 768, 1280, 1366]) {
       await page.setViewportSize({ width, height: 820 });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), code + width);
+      for (const selector of ["header nav", ".dashboard-nav"]) {
+        const [first, second] = await page.locator(selector + " a").evaluateAll(links =>
+          links.slice(0, 2).map(link => link.getBoundingClientRect().x));
+        assert(code === "ar" ? first > second : first < second, selector + code + width);
+      }
     }
   }
   await page.selectOption("#locale", "en");
