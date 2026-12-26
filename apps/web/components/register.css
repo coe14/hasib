@@ -21,3 +21,14 @@
 }
 .registration button[type=submit] { background: var(--forest); color: var(--ivory); }
 .registration [role=alert] { color: #823a24; }
+
+.editorial button.register {
+  min-block-size: 44px;
+  padding-inline: 1.25rem;
+  border: 1px solid var(--sage);
+  border-radius: 2rem;
+  color: var(--forest);
+  text-decoration: none;
+}
+.editorial button.register:hover { background: var(--ivory); }
+.registration :focus-visible { outline-color: var(--sage); }

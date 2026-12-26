@@ -39,7 +39,7 @@ export function Register({ locale, signedIn, disabled }: {
   }
 
   return <>
-    <Button className="link register" disabled={disabled} onClick={() => { setOpen(true); dialog.current?.showModal(); }}>
+    <Button className="link register" aria-haspopup="dialog" disabled={disabled} onClick={() => { setOpen(true); dialog.current?.showModal(); }}>
       {t("register")}
     </Button>
     <dialog className="registration" ref={dialog} aria-labelledby="registration-title"
