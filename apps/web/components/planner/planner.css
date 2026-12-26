@@ -1,0 +1,28 @@
+.planner { margin-block: var(--gap); }
+.planner input {
+  color: var(--forest);
+  background: var(--ivory);
+  border: 1px solid var(--sage);
+  border-radius: .75rem;
+  font: inherit;
+  padding: .65rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.day-picker.row { gap: .5rem; justify-content: start; }
+.day-picker button:not(.link) { font-size: 1.4rem; padding: 0; width: 44px; height: 44px; }
+.block-form { display: flex; align-items: end; flex-wrap: wrap; margin-block: 1.2rem; gap: .9rem; }
+.block-form label { display: grid; gap: .4rem; font-size: .93rem; min-width: 0; flex: 1 1 9rem; }
+.block-form label:first-child { flex-basis: 20rem; }
+.planner [role=alert] { color: #823a24; }
+.planner button { overflow-wrap: anywhere; max-width: 100%; }
+.timeline { list-style: none; padding: 0; margin-block-end: 0; }
+.timeline li { padding-block: .65rem; border-block-start: 1px solid var(--line); }
+.timeline strong { flex: 1 1 14rem; }
+.timeline time { color: var(--sage); font-variant-numeric: tabular-nums; }
+@media (max-width: 540px) {
+  .timeline li.row { justify-content: start; }
+  .timeline strong { flex-basis: 100%; }
+  .block-form label { flex-basis: 100%; }
+  .day-picker input { flex: 1 1 8rem; }
+}
