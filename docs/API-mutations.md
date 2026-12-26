@@ -46,5 +46,4 @@ passwords from the environment. Never enable seeding in deployment.
 From `apps/api`, set `HASIB_PG_TEST=1` for the test process and run
 `node --env-file=../../.env node_modules/vitest/vitest.mjs run tests/postgres.test.ts`.
 The suite migrates a disposable schema, exercises the guards and seeds it
-twice, then drops that schema. Run `pnpm test:https` separately for the
-local TLS mobile flow.
+twice, then drops that schema.
