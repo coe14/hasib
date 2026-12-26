@@ -1,0 +1,10 @@
+.dashboard [tabindex="-1"] { scroll-margin-block-start: 1.25rem; }
+.dashboard :focus-visible { outline-color: var(--sage); }
+.dashboard .focus :focus-visible, .dashboard .media-card:focus-visible { outline-color: var(--gold); }
+.stewardship { align-items: start; }
+.journal-column { display: grid; gap: var(--gap); min-width: 0; }
+#reflections h2 { text-wrap: balance; }
+#reflections .reflection { margin-block-start: 1.25rem; }
+#reflections textarea { margin-block: .55rem; background: var(--ivory); line-height: 1.7; }
+#sadaqah { margin-block: var(--gap); }
+.dashboard button { max-inline-size: 100%; overflow-wrap: anywhere; }
