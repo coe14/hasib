@@ -1,3 +1,4 @@
+import { checkPlanner } from "./planner.mjs";
 import { checkGiving } from "./giving.mjs";
 import { checkReminders } from "./reminders.mjs";
 import { checkRegistration } from "./register.mjs";
@@ -45,6 +46,7 @@ try {
     await page.waitForSelector("textarea:enabled");
     assert.equal(await page.locator(".reminders").count(), 1);
     await checkNavigation(page);
+    await checkPlanner(page);
     await checkReminders(page);
     await checkGiving(page, lang);
     assert.equal(await timer.innerText(), start);
