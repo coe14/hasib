@@ -5,15 +5,21 @@
   --sage: #496659;
   --line: #dce2da;
   --gap: clamp(16px, 2vw, 26px);
-  --display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --sans: "Segoe UI", system-ui, "Noto Sans Ethiopic", "Noto Sans Arabic", sans-serif;
+  --display: "Fraunces Variable", serif;
+  --sans: "Plus Jakarta Sans Variable", sans-serif;
   font: 100%/1.55 var(--sans);
   color: var(--forest);
   background: var(--ivory);
 }
 
-:root:lang(am) { --display: "Noto Serif Ethiopic", Nyala, Georgia, serif; }
-:root:lang(ar) { --display: "Noto Naskh Arabic", "Traditional Arabic", Georgia, serif; }
+:root:lang(am) {
+  --display: "Noto Serif Ethiopic Variable", "Fraunces Variable", serif;
+  --sans: "Noto Sans Ethiopic Variable", "Plus Jakarta Sans Variable", sans-serif;
+}
+:root:lang(ar) {
+  --display: "Noto Naskh Arabic Variable", "Fraunces Variable", serif;
+  --sans: "Noto Naskh Arabic Variable", "Plus Jakarta Sans Variable", sans-serif;
+}
 
 * { box-sizing: border-box; }
 body, h1, h2, p { margin: 0; }

@@ -1,3 +1,8 @@
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/noto-serif-ethiopic";
+import "@fontsource-variable/noto-sans-ethiopic";
+import "@fontsource-variable/noto-naskh-arabic";
 import "./styles.css";
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";

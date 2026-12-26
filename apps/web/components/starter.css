@@ -9,6 +9,7 @@
 .welcome-copy { grid-column: 1 / -1; }
 .welcome-copy > svg { margin-block-end: 1rem; width: clamp(6rem, 10vw, 8rem); }
 .starter h1 {
+  font-weight: 550;
   max-inline-size: 13ch;
   margin-inline: auto;
   font-size: clamp(2.6rem, 6vw, 5.5rem);
