@@ -41,10 +41,8 @@ body, h1, h2, p { margin: 0; }
   border-radius: 4rem;
   box-shadow: 0 6px 20px #10251f0d;
 }
-.brand, .language { display: flex; align-items: center; gap: 12px; }
-.brand { letter-spacing: .16em; font: 600 1.25rem var(--display); }
-.brand svg, .language svg { color: var(--gold); }
-.brand svg { box-sizing: content-box; padding: 4px; background: #e3c67c19; border-radius: 50%; }
+.language { display: flex; align-items: center; gap: 12px; }
+.language svg { color: var(--gold); }
 .language { position: relative; }
 .language svg { position: absolute; inset-inline-start: 14px; pointer-events: none; }
 .language::after {
@@ -87,7 +85,6 @@ h2 { font-size: clamp(1.5rem, 2.2vw, 2rem); }
 .intro .eyebrow::before { content: ""; width: 32px; height: 2px; background: #b38d3c; }
 :lang(ar), :lang(am) { letter-spacing: normal; }
 :is(h1, h2, h3):is(:lang(ar), :lang(am)) { line-height: 1.45; }
-.brand { direction: ltr; }
 
 .grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--gap); }
 .card {
@@ -164,8 +161,6 @@ button:hover { background: var(--ivory); }
   .grid { grid-template-columns: minmax(0, 1fr); }
   .masthead .wrap { min-height: 64px; }
   .intro { padding-bottom: 24px; }
-  .brand { gap: 7px; font-size: 16px; }
-  .brand svg { width: 28px; }
 }
 
 .sign-in { scroll-margin-block: 2rem; }

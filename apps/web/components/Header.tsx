@@ -1,3 +1,4 @@
+import { Brand } from "./Brand.js";
 import "./shell.css";
 import { locales, type Locale } from "@hasib/shared";
 import { copy } from "../lib/copy.js";
@@ -9,10 +10,7 @@ export function Header({ locale, setLocale, mode, children }: {
   return (
     <header id="home" tabIndex={-1} className="masthead">
       <div className="wrap row">
-        <div className="brand">
-          <LineIcon name="arch" size={38} />
-          HASIB
-        </div>
+        <Brand locale={locale} placement="header" />
         <nav className="primary" aria-label={copy(locale, "primaryNav")}>
           <a href="#dashboard">{copy(locale, "navDashboard")}</a>
           <a href="#reminders">{copy(locale, "navReminders")}</a>
