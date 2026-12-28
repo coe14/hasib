@@ -31,8 +31,8 @@
   text-decoration: none;
   border-radius: .8rem;
 }
-.dashboard-nav .media-link { margin-inline-start: auto; background: #e3c67c40; padding-inline: 1rem; }
-.dashboard-nav a:is(:hover, :focus-visible) { background: #e3c67c70; }
+.dashboard-nav .media-link { margin-inline-start: auto; background: var(--surface); padding-inline: 1rem; }
+.dashboard-nav a:is(:hover, :focus-visible) { background: var(--accent); }
 @media (max-width: 700px) {
   .dashboard-nav {
     display: grid;
