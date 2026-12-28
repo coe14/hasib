@@ -118,15 +118,13 @@ function App() {
         <Starter locale={locale} signIn={() => setSigningIn(true)} preview={() => { setPreview(true); window.scrollTo(0, 0); }} />
         <HomeCards locale={locale} preview={() => setPreview(true)} />
         <div className="entry-tools">
-          <div>
-            <Reminders owner="sample" locale={locale} />
-            <Card id="progress" tabIndex={-1}>
-              <Eyebrow>{t("preview")}</Eyebrow>
-              <h2>{t("progress")}</h2>
-              <p><bdi dir="ltr">{completionLabel}</bdi> {t("openTasks").toLowerCase()}</p>
-              <Progress value={demoDashboard.progress.percentage} />
-            </Card>
-          </div>
+          <Reminders owner="sample" locale={locale} />
+          <Card id="progress" tabIndex={-1}>
+            <Eyebrow>{t("preview")}</Eyebrow>
+            <h2>{t("progress")}</h2>
+            <p><bdi dir="ltr">{completionLabel}</bdi> {t("openTasks").toLowerCase()}</p>
+            <Progress value={demoDashboard.progress.percentage} />
+          </Card>
         </div>
         </>
       ) : dashboard.isError && !data ? (

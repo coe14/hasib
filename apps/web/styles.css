@@ -248,10 +248,11 @@ button, select { transition: background-color 200ms ease-out, color 200ms ease-o
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--gap);
-  align-items: start;
+  align-items: stretch;
   border-block-start: 1px solid var(--line);
   padding-block-start: clamp(1.5rem, 4vw, 3rem);
 }
+.entry-tools .reminders { margin: 0; display: grid; align-content: center; }
 .entry-tools .card { box-shadow: none; border-radius: 1.25rem; }
 .entry-tools #progress h2 { margin-block-end: .5rem; }
 #reminders, #progress, #about { scroll-margin-block-start: 1.5rem; }
