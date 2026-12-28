@@ -136,7 +136,38 @@ async function checkPalette(page) {
   }
 }
 
+async function checkHeroBackground(page) {
+  const hero = page.locator(".starter");
+  const path = "/brand/tree-path.jpg";
+  const image = await hero.evaluate(async node => {
+    const css = getComputedStyle(node);
+    const photo = new Image();
+    photo.src = css.backgroundImage.match(/url\("([^"]+)"\)/)[1];
+    await photo.decode();
+    return [photo.src, css.backgroundSize, css.backgroundPosition, css.backgroundAttachment];
+  });
+  assert.equal(image[0], new URL(path, page.url()).href);
+  for (const [index, expected] of ["cover", "50% 50%", "scroll"].entries()) {
+    assert(image[index + 1].split(", ").every(layer => layer === expected));
+  }
+
+  const pattern = "**" + path;
+  const block = route => route.abort();
+  await page.route(pattern, block);
+  try {
+    const failed = page.waitForEvent("requestfailed", request => request.url() === image[0]);
+    await page.reload();
+    await failed;
+    await page.waitForSelector("#welcome");
+    assert.equal(await hero.evaluate(node => getComputedStyle(node).backgroundColor), "rgb(255, 255, 255)");
+    assert(await page.locator(".starter .login").isVisible());
+  } finally {
+    await page.unroute(pattern, block);
+  }
+}
+
 export async function checkEntry(page) {
+  await checkHeroBackground(page);
   await checkEntrance(page);
   for (const code of ["am", "ar", "en"]) {
     await page.selectOption("#locale", code);
