@@ -107,15 +107,16 @@ export async function checkEntry(page) {
     await page.selectOption("#locale", code);
     const dir = code === "ar" ? "rtl" : "ltr";
     await page.waitForSelector("html[lang=" + code + "][dir=" + dir + "]");
+    await page.mouse.move(0, 0); // Measure the resting color after focus returns from the dialog.
     assert.equal(await page.locator(".starter .actions > *").count(), 2);
-    assert.equal(await page.locator(".actions a").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(16, 37, 31)");
+    assert.equal(await page.locator(".actions .login").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(16, 37, 31)");
     assert.equal(await page.locator("#welcome").evaluate(el => getComputedStyle(el, "::after").backgroundColor), "rgb(227, 198, 124)");
     assert.deepEqual(await page.locator(".thought svg").evaluateAll(nodes =>
       nodes.map(node => getComputedStyle(node).strokeWidth)), ["1.75px", "1.75px"]);
     assert.equal(await page.locator('header svg[aria-hidden="true"][focusable="false"], .starter svg[aria-hidden="true"][focusable="false"]').count(), 5);
-    assert.equal(await page.locator(".actions a svg").evaluate(el => getComputedStyle(el).transform),
+    assert.equal(await page.locator(".actions .login svg").evaluate(el => getComputedStyle(el).transform),
       dir === "rtl" ? "matrix(-1, 0, 0, 1, 0, 0)" : "none");
-    for (const selector of [".actions a", ".actions button", "#locale"]) {
+    for (const selector of [".actions .login", ".actions .preview", "#locale"]) {
       const control = page.locator(selector);
       const label = await control.getAttribute("aria-label") || await control.innerText();
       assert(label.trim());
@@ -145,6 +146,13 @@ export async function checkEntry(page) {
     for (const width of [1366, 961, 960, 959, 768, 375, 320]) {
       await page.setViewportSize({ width, height: 820 });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      const [reminder, progress] = await page.locator(".entry-tools > *").evaluateAll(nodes =>
+        nodes.map(node => node.getBoundingClientRect().toJSON()));
+      if (width >= 960) {
+        assert.equal(reminder.top, progress.top);
+        assert.equal(reminder.height, progress.height);
+        assert(dir === "rtl" ? reminder.left > progress.left : reminder.left < progress.left);
+      } else if (width <= 375) assert(progress.top > reminder.bottom);
       const [hero, first, last] = await page.locator(".welcome-copy, .thought").evaluateAll(
         items => items.map(item => item.getBoundingClientRect().toJSON()));
       assert(Math.abs(hero.x + hero.width / 2 - width / 2) < 2);
@@ -157,8 +165,14 @@ export async function checkEntry(page) {
       assert.equal(await page.locator("header nav").evaluate(el => getComputedStyle(el).direction), dir);
     }
     await checkNavigation(page);
-    await page.click(".starter .actions a");
+    assert.equal(await page.locator("[name=email], [name=password]").count(), 0);
+    await page.click(".starter .actions .login");
+    const dialog = page.locator("dialog.sign-in[open]");
+    assert.equal(await dialog.evaluate(el => getComputedStyle(el).direction), dir);
     assert(await page.locator("[name=email]").evaluate(el => el === document.activeElement));
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "detached" });
+    assert(await page.locator(".login").evaluate(el => el === document.activeElement));
   }
   assert.equal(await page.innerText(".credit"), "Developed by Rehima Yesuf");
   assert.equal(await page.innerText(".colophon span:first-child"), "© 2026 HASIB");
@@ -188,5 +202,8 @@ export async function checkEntry(page) {
   }
   await page.selectOption("#locale", "en");
   await page.click("header button");
-  await page.waitForSelector("[name=email]");
+  await page.click(".sign-in .link");
+  await page.waitForSelector(".completion-labels");
+  await page.click('header nav a[href="#home"]');
+  await page.waitForSelector(".login");
 }

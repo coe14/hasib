@@ -26,9 +26,10 @@ try {
   await page.goto(server.resolvedUrls.local[0]);
   await checkEntry(page);
   await checkRegistration(page);
+  await page.click(".login");
   await page.fill("[name=email]", "device@example.invalid");
   await page.fill("[name=password]", password);
-  await page.click("button[type=submit]");
+  await page.click(".sign-in button[type=submit]");
   await page.waitForSelector(".completion-labels");
   await page.reload();
   const goal = page.locator(".goal").filter({ hasText: "Reading" });
@@ -125,7 +126,8 @@ try {
   await page.click("header button");
   assert.equal((await logout).status(), 204);
   await page.reload();
-  await page.waitForSelector("[name=email]");
+  await page.waitForSelector(".login");
+  assert.equal(await page.locator("[name=email]").count(), 0);
   assert.equal(await page.locator(".completion-labels").count(), 0);
   assert.equal(await page.locator(".giving").count(), 0);
   assert.deepEqual(errors, []);
