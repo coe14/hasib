@@ -12,7 +12,7 @@ export const en = {
   "linkedin": "LinkedIn",
   "telegram": "Telegram",
   "hero": "Begin with intention.",
-  "lead": "Plan a little, focus on one task and leave room to reflect at the end of the day.",
+  "lead": "Choose one task. Make time to reflect.",
   "sample": "Sample preview",
   "home": "Home",
   "about": "About HASIB",
