@@ -27,6 +27,9 @@ export async function checkNavigation(page) {
     const nav = sections.indexOf(section) < 3 ? "header nav" : ".dashboard-nav";
     await page.click(nav + ' a[href="#' + section + '"]');
     assert.equal(new URL(page.url()).hash, "#" + section);
+    const active = section === "about" || section === "reminders" ? section : "dashboard";
+    await page.locator('header nav [aria-current="location"][href="#' + active + '"]').waitFor();
+    assert.equal(await page.locator("header nav [aria-current]").count(), 1);
     assert(await target.evaluate(el => el.getBoundingClientRect().top < innerHeight && el.getBoundingClientRect().bottom > 0));
   }
   assert.equal(await page.locator("footer #about, footer select").count(), 0);
@@ -105,6 +108,10 @@ export async function checkEntry(page) {
     const dir = code === "ar" ? "rtl" : "ltr";
     await page.waitForSelector("html[lang=" + code + "][dir=" + dir + "]");
     assert.equal(await page.locator(".starter .actions > *").count(), 2);
+    assert.equal(await page.locator(".actions a").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(16, 37, 31)");
+    assert.equal(await page.locator("#welcome").evaluate(el => getComputedStyle(el, "::after").backgroundColor), "rgb(227, 198, 124)");
+    assert.deepEqual(await page.locator(".thought svg").evaluateAll(nodes =>
+      nodes.map(node => getComputedStyle(node).strokeWidth)), ["1.75px", "1.75px"]);
     assert.equal(await page.locator('header svg[aria-hidden="true"][focusable="false"], .starter svg[aria-hidden="true"][focusable="false"]').count(), 5);
     assert.equal(await page.locator(".actions a svg").evaluate(el => getComputedStyle(el).transform),
       dir === "rtl" ? "matrix(-1, 0, 0, 1, 0, 0)" : "none");
