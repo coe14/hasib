@@ -1,6 +1,11 @@
 import type { board as english } from "./board.en.js";
 
 export const board = {
+  "overviewHint": "نظرة سريعة على خطط اليوم.",
+  "plannerHint": "خصّص وقتًا لما يهمّك.",
+  "goalsHint": "اختر خطوة صغيرة تالية.",
+  "reflectionsHint": "دوّن ما لاحظته اليوم.",
+  "sadaqahHint": "احتفظ بإيصالات صدقاتك المقدّمة خارج الموقع.",
   "overview": "نظرة عامة",
   "planner": "المخطط",
   "reflections": "تأملات",

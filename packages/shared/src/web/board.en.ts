@@ -1,4 +1,9 @@
 export const board = {
+  "overviewHint": "See today’s plans at a glance.",
+  "plannerHint": "Set aside time for what matters.",
+  "goalsHint": "Choose a small next step.",
+  "reflectionsHint": "Write down what you noticed.",
+  "sadaqahHint": "Keep receipts for gifts made elsewhere.",
   "overview": "Overview",
   "planner": "Planner",
   "reflections": "Reflections",

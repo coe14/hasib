@@ -1,6 +1,11 @@
 import type { board as english } from "./board.en.js";
 
 export const board = {
+  "overviewHint": "የዛሬን ዕቅድ በአንድ እይታ ይመልከቱ።",
+  "plannerHint": "ለሚያስፈልግዎ ነገር ጊዜ ይመድቡ።",
+  "goalsHint": "ቀጣዩን ትንሽ እርምጃ ይምረጡ።",
+  "reflectionsHint": "ያስተዋሉትን ይጻፉ።",
+  "sadaqahHint": "በሌላ ቦታ ለሰጡት ሰደቃ ደረሰኞችን ያስቀምጡ።",
   "overview": "አጠቃላይ እይታ",
   "planner": "ዕቅድ",
   "reflections": "ነፀብራቆች",
