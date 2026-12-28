@@ -1,10 +1,5 @@
-import { z } from "zod";
-
-const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
-export const blockSchema = z.object({
-  id: z.string().uuid(), title: z.string().trim().min(1).max(120), start: time, end: time
-}).strict().refine(block => block.start < block.end);
-export type Block = z.infer<typeof blockSchema>;
+import { blockSchema, type Block } from "@hasib/shared/contracts";
+export { blockSchema, type Block };
 
 export function upsert(blocks: Block[], candidate: Block) {
   const parsed = blockSchema.safeParse(candidate);

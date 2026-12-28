@@ -11,6 +11,7 @@
   },
   "exports": {
     ".": { "hasib-production": "./dist/index.js", "default": "./src/index.ts" },
+    "./contracts": "./src/contracts.ts",
     "./locale": "./src/locale.ts",
     "./media": "./src/media.ts",
     "./web/*": "./src/web/*.ts"
