@@ -38,7 +38,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .brand-link { transition: translate 250ms ease-out, rotate 250ms ease-out, scale 220ms ease-out; }
+  .brand-link { transition: translate 250ms ease-out, rotate 250ms ease-out, scale 250ms ease-out; }
   .brand-link:is(:hover, :focus-visible) { translate: 0 -2px; rotate: -1.5deg; }
   .brand-link:where(:dir(rtl)):is(:hover, :focus-visible) { rotate: 1.5deg; }
   .brand-link:active { translate: 0 0; rotate: 0deg; scale: .96; }
