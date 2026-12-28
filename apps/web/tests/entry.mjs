@@ -50,7 +50,12 @@ export async function checkNavigation(page) {
 async function checkBrand(page, reduced) {
   const links = page.locator(".brand-link");
   assert.deepEqual(await links.evaluateAll(items => items.map(item => item.getAttribute("href"))),
-    ["#home", "#about", "#home"]);
+    ["#home", "#home"]);
+  for (const region of ["header", "footer"]) {
+    assert.equal(await page.locator(region + " .brand-link").count(), 1);
+  }
+  assert.equal(await page.locator(".welcome-copy > h1:first-child").count(), 1);
+  assert.equal(await page.locator('.starter img[src="/brand/hasib-logo-ar.png"]').count(), 0);
   for (const link of await links.all()) {
     assert(await link.getAttribute("aria-label"));
     const image = link.locator("img");
@@ -86,7 +91,7 @@ async function checkEntrance(page) {
       return [css.animationName, css.animationDuration, css.animationTimingFunction,
         css.animationIterationCount, css.opacity, css.transform, css.animationDelay];
     }));
-    assert.equal(styles.length, 7);
+    assert.equal(styles.length, 6);
     await checkBrand(page, reducedMotion === "reduce");
     if (reducedMotion === "reduce") {
       for (const [name, , , , opacity, transform] of styles) {
@@ -96,7 +101,7 @@ async function checkEntrance(page) {
       for (const row of styles) {
         assert.deepEqual(row.slice(0, 4), ["enter-page", "0.22s", "cubic-bezier(0.22, 1, 0.36, 1)", "1"]);
       }
-      assert.deepEqual(styles.map(row => row[6]), ["0s", "0.04s", "0.04s", "0.04s", "0.09s", "0.14s", "0.19s"]);
+      assert.deepEqual(styles.map(row => row[6]), ["0s", "0.04s", "0.04s", "0.09s", "0.14s", "0.19s"]);
     }
   }
 }
