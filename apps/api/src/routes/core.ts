@@ -1,3 +1,4 @@
+import { plans } from "./plans.js";
 import { drafts } from "./drafts.js";
 import { fail } from "../middleware/errors.js";
 import { createHash } from "node:crypto";
@@ -30,6 +31,7 @@ export function coreRouter(db: Db) {
   const router = Router();
   router.get("/health", (_req, res) => res.json({ ok: true, service: "hasib-api" }));
   router.use(requireAuth(db));
+  router.use("/plans", plans(db));
   router.use("/reflection", drafts(db));
   router.get("/dashboard", async (req, res, next) => { try {
     const userId = req.user!.id; const [goals, habits, focus, rewards, sadaqah, grants] = await Promise.all([
