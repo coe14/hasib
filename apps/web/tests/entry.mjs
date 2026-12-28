@@ -51,12 +51,12 @@ async function checkBrand(page, reduced) {
   for (const link of await links.all()) {
     assert(await link.getAttribute("aria-label"));
     const image = link.locator("img");
-    if (await image.count()) {
-      assert.equal(await image.getAttribute("src"), "/brand/hasib-logo-ar.png");
-      assert.equal(await image.evaluate(node => getComputedStyle(node).objectFit), "contain");
-    } else {
-      assert.equal(await link.innerText(), "HASIB");
-    }
+    assert.equal(await image.count(), 1);
+    assert((await image.getAttribute("alt"))?.trim());
+    await image.evaluate(el => el.decode());
+    assert.equal(await image.getAttribute("src"), "/brand/hasib-logo-ar.png");
+    assert.equal(await image.evaluate(node => getComputedStyle(node).objectFit), "contain");
+    assert.equal(await link.locator("bdi").count(), 0);
     await link.hover();
     await link.evaluate(node => Promise.all(node.getAnimations().map(animation => animation.finished)));
     const lift = await link.evaluate(node => getComputedStyle(node).translate);
