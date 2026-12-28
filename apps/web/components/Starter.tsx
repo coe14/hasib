@@ -13,13 +13,14 @@ export function Starter({ locale, preview }: { locale: Locale; preview: () => vo
       <div className="actions">
         <a href="#signin" onClick={event => {
           event.preventDefault();
+          window.location.hash = "signin";
           const input = document.querySelector<HTMLInputElement>('[name=email]');
           input?.focus();
           input?.scrollIntoView({ block: "center" });
         }}>
           {copy(locale, "login")} <LineIcon name="enter" size={20} />
         </a>
-        <button className="preview" type="button" onClick={preview}>
+        <button className="preview" type="button" onClick={() => { window.location.hash = "home"; preview(); }}>
           <LineIcon name="preview" size={20} /> {copy(locale, "sample")}
         </button>
       </div>

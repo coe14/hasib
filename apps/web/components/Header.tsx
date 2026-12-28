@@ -1,20 +1,32 @@
+import { useSyncExternalStore } from "react";
 import { Brand } from "./Brand.js";
 import "./shell.css";
 import { locales, type Locale } from "@hasib/shared";
 import { copy } from "../lib/copy.js";
 import { LineIcon } from "./LineIcon.js";
 
+function subscribeToLocation(update: () => void) {
+  window.addEventListener("hashchange", update);
+  return () => window.removeEventListener("hashchange", update);
+}
+
+function primarySection() {
+  const { hash } = window.location;
+  return hash === "#about" || hash === "#reminders" ? hash : "#dashboard";
+}
+
 export function Header({ locale, setLocale, mode, children }: {
   mode?: "signed" | "preview"; locale: Locale; setLocale: (value: Locale) => void; children?: React.ReactNode;
 }) {
+  const active = useSyncExternalStore(subscribeToLocation, primarySection);
   return (
     <header id="home" tabIndex={-1} className="masthead">
       <div className="wrap row">
         <Brand locale={locale} placement="header" />
         <nav className="primary" aria-label={copy(locale, "primaryNav")}>
-          <a href="#dashboard">{copy(locale, "navDashboard")}</a>
-          <a href="#reminders">{copy(locale, "navReminders")}</a>
-          <a href="#about">{copy(locale, "navAbout")}</a>
+          <a href="#dashboard" aria-current={active === "#dashboard" ? "location" : undefined}>{copy(locale, "navDashboard")}</a>
+          <a href="#reminders" aria-current={active === "#reminders" ? "location" : undefined}>{copy(locale, "navReminders")}</a>
+          <a href="#about" aria-current={active === "#about" ? "location" : undefined}>{copy(locale, "navAbout")}</a>
         </nav>
         <div className="row account-controls">
           {mode && <span className="session-state">{copy(locale, mode)}</span>}
