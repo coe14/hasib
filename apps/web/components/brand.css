@@ -1,8 +1,7 @@
 .brand-link {
-  --mark: 3rem;
+  --mark: 3.75rem;
   display: inline-flex;
   align-items: center;
-  gap: .6rem;
   vertical-align: middle;
   min-block-size: 44px;
   color: inherit;
@@ -23,17 +22,18 @@
   width: var(--mark);
   height: var(--mark);
   object-fit: contain;
-  padding: 5px;
+  padding: 2px;
   border: 1px solid var(--gold);
-  border-radius: .85rem;
-  background: var(--forest);
+  border-radius: 24%;
+  background: var(--ivory);
+  box-shadow: 0 3px 12px #10251f0d;
 }
-.brand-landing { --mark: clamp(6rem, 9vw, 8rem); margin-block-end: 1.5rem; }
-.brand-footer { --mark: 4.5rem; margin-block-end: 1.25rem; }
+.brand-landing { --mark: clamp(8rem, 12vw, 10rem); margin-block-end: 1.5rem; }
+.brand-footer { --mark: 6rem; margin-block-end: 1.25rem; }
 .brand-link:focus-visible { outline: 3px solid var(--sage); outline-offset: 4px; }
 .brand-header:focus-visible { outline-color: var(--gold); }
 @media (max-width: 480px) {
-  .brand-header { --mark: 2.75rem; gap: .35rem; }
+  .brand-header { --mark: 3.25rem; }
   .brand-header bdi { font-size: .95rem; }
 }
 
