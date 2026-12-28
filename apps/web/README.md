@@ -4,9 +4,9 @@
 
 Sign in focuses the email field. Sample preview opens the sample dashboard.
 The intention and focus cards sit below the actions and mirror their order
-in Arabic. To enable the original emblem, place a valid PNG at
-`apps/web/public/brand/hasib-logo-ar.png` and restart Vite or rebuild.
-If the file is absent, empty or unreadable, the site uses the HASIB wordmark.
+in Arabic. The header, hero and footer share the original PNG at
+`apps/web/public/brand/hasib-logo-ar.png`. The text wordmark appears only
+if the browser cannot load the image.
 Reminders stay opt-in and the footer keeps registration and privacy available.
 
 ## Using the dashboard
