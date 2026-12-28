@@ -11,10 +11,10 @@
 .brand-link:not(.brand-header)[data-fallback] {
   justify-content: center;
   padding: .8rem 1.2rem;
-  border: 1px solid var(--gold);
+  border: 1px solid var(--accent);
   border-radius: 1rem;
-  background: var(--forest);
-  color: var(--ivory);
+  background: var(--ink);
+  color: var(--canvas);
   text-decoration: none;
 }
 .brand-link img {
@@ -23,14 +23,14 @@
   height: var(--mark);
   object-fit: contain;
   padding: 2px;
-  border: 1px solid var(--gold);
+  border: 1px solid var(--accent);
   border-radius: 24%;
-  background: var(--ivory);
+  background: var(--canvas);
   box-shadow: 0 3px 12px #10251f0d;
 }
 .brand-footer { --mark: 6rem; margin-block-end: 1.25rem; }
-.brand-link:focus-visible { outline: 3px solid var(--sage); outline-offset: 4px; }
-.brand-header:focus-visible { outline-color: var(--gold); }
+.brand-link:focus-visible { outline: 3px solid var(--muted); outline-offset: 4px; }
+.brand-header:focus-visible { outline-color: var(--accent); }
 @media (max-width: 480px) {
   .brand-header { --mark: 3.25rem; }
   .brand-header bdi { font-size: .95rem; }

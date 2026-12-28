@@ -6,7 +6,7 @@
 .overview .focus { display: grid; align-content: space-between; gap: 1rem; }
 .overview .timer { font-size: clamp(1.75rem, 3vw, 2.5rem); border: none; padding: 0; }
 .overview .intention > a, .overview .quick-undo { align-self: start; margin-block-start: 1rem; }
-.overview a { color: var(--forest); text-underline-offset: .25em; }
+.overview a { color: var(--ink); text-underline-offset: .25em; }
 .privacy-note {
   grid-column: 1 / -1;
   display: flex;
@@ -14,9 +14,9 @@
   align-items: center;
   justify-content: space-between;
   gap: .5rem;
-  border-inline-start: 3px solid var(--gold);
+  border-inline-start: 3px solid var(--accent);
   padding-inline: 1rem;
-  color: var(--sage);
+  color: var(--muted);
   font-size: .9rem;
 }
 @media (max-width: 760px) {

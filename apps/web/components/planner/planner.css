@@ -1,8 +1,8 @@
 .planner { margin-block: var(--gap); }
 .planner input {
-  color: var(--forest);
-  background: var(--ivory);
-  border: 1px solid var(--sage);
+  color: var(--ink);
+  background: var(--canvas);
+  border: 1px solid var(--muted);
   border-radius: .75rem;
   font: inherit;
   padding: .65rem;
@@ -19,7 +19,7 @@
 .timeline { list-style: none; padding: 0; margin-block-end: 0; }
 .timeline li { padding-block: .65rem; border-block-start: 1px solid var(--line); }
 .timeline strong { flex: 1 1 14rem; }
-.timeline time { color: var(--sage); font-variant-numeric: tabular-nums; }
+.timeline time { color: var(--muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 540px) {
   .timeline li.row { justify-content: start; }
   .timeline strong { flex-basis: 100%; }

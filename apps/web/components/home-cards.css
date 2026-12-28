@@ -14,14 +14,14 @@
   padding: 1.25rem;
   border: 1px solid var(--line);
   border-radius: 1.3rem;
-  color: var(--forest);
-  background: var(--ivory);
+  color: var(--ink);
+  background: var(--canvas);
   text-align: start;
   overflow-wrap: anywhere;
 }
-.home-cards strong { border-block-end: 2px solid var(--gold); padding-block-end: .25rem; }
+.home-cards strong { border-block-end: 2px solid var(--accent); padding-block-end: .25rem; }
 .home-cards span { font-size: .9rem; line-height: 1.6; font-weight: 400; }
-.home-cards button:is(:hover, :focus-visible) { border-color: var(--gold); background: #fffdf7; }
+.home-cards button:is(:hover, :focus-visible) { border-color: var(--accent); background: #fffdf7; }
 .home-cards button:active { background: #e3c67c40; }
 @media (prefers-reduced-motion: no-preference) {
   .home-cards button { transition: transform 220ms ease-out, border-color 220ms ease-out; }

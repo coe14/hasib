@@ -2,7 +2,7 @@
   display: inline-flex;
   align-items: center;
   gap: .45rem;
-  color: var(--ivory);
+  color: var(--canvas);
   font-size: .8rem;
 }
 .session-state::before {
@@ -10,7 +10,7 @@
   width: .48rem;
   height: .48rem;
   border-radius: 50%;
-  background: var(--gold);
+  background: var(--accent);
 }
 
 .masthead .account-controls { gap: .65rem; }
@@ -27,7 +27,7 @@
   padding: .7rem .55rem;
   font-size: .9rem;
   font-weight: 600;
-  color: var(--forest);
+  color: var(--ink);
   text-decoration: none;
   border-radius: .8rem;
 }
