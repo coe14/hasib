@@ -44,9 +44,9 @@
   max-inline-size: 100%;
   margin: 2rem auto 0;
   padding: .35rem;
-  border: 1px solid #10251f26;
+  border: 1px solid var(--line);
   border-radius: var(--pill-radius);
-  background: #fffefa;
+  background: var(--canvas);
 }
 .actions :is(a, button) {
   display: inline-flex;
@@ -62,9 +62,9 @@
 }
 .actions .login:dir(rtl) svg { transform: scaleX(-1); }
 .actions .login { background: var(--ink); color: var(--canvas); }
-.actions .preview { border-color: #10251f66; background: var(--canvas); color: var(--ink); }
+.actions .preview { border-color: var(--line); background: var(--surface); color: var(--ink); }
 .actions .login:hover { background: var(--muted); }
-.actions .preview:hover { background: #e3c67c33; }
+.actions .preview:hover { background: var(--canvas); border-color: var(--accent); }
 .actions :focus-visible { outline-color: var(--muted); }
 @media (max-width: 530px) {
   .actions {
@@ -81,7 +81,7 @@
   width: min(100%, 19rem);
   padding: clamp(.8rem, 1.6vw, 1.35rem);
   text-align: start;
-  background: transparent;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 1.5rem;
   align-self: stretch;
@@ -91,12 +91,12 @@
   box-sizing: content-box;
   flex: none;
   border-radius: 50%;
-  background: #e3c67c38;
+  color: var(--ink);
+  background: var(--canvas);
 }
-.thought svg { display: block; padding: .6rem; color: #875f1a; margin-block-end: .8rem; }
-.focus-note svg, .actions .preview svg { color: var(--ink); background: #49665916; }
+.thought svg { display: block; padding: .6rem; margin-block-end: .8rem; }
 .actions svg { padding: .25rem; }
-.actions .login svg { color: var(--accent); }
+.actions .login svg { color: var(--accent); background: transparent; }
 .thought p { margin-block-start: .35rem; color: var(--muted); font-size: .92rem; }
 .intention-note { justify-self: end; }
 .focus-note { justify-self: start; }

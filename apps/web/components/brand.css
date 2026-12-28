@@ -26,7 +26,7 @@
   border: 1px solid var(--accent);
   border-radius: 24%;
   background: var(--canvas);
-  box-shadow: 0 3px 12px #10251f0d;
+  box-shadow: 0 3px 12px var(--shadow);
 }
 .brand-footer { --mark: 6rem; margin-block-end: 1.25rem; }
 .brand-link:focus-visible { outline: 3px solid var(--muted); outline-offset: 4px; }
