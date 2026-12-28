@@ -1,6 +1,7 @@
 import type { en } from "./en.js";
 
 export const ar: typeof en = {
+  "brandAlt": "شعار حَسِيب",
   "primaryNav": "التنقل الرئيسي",
   "navAbout": "عن حسيب",
   "navDashboard": "لوحة التحكم",

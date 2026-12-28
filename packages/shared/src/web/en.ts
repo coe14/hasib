@@ -1,4 +1,5 @@
 export const en = {
+  "brandAlt": "HASIB logo",
   "primaryNav": "Primary navigation",
   "navAbout": "About",
   "navDashboard": "Dashboard",

@@ -1,6 +1,7 @@
 import type { en } from "./en.js";
 
 export const am: typeof en = {
+  "brandAlt": "የሐሲብ አርማ",
   "primaryNav": "ዋና መዳረሻዎች",
   "navAbout": "ስለ ሐሲብ",
   "navDashboard": "ዳሽቦርድ",
