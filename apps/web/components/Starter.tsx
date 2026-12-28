@@ -20,7 +20,7 @@ export function Starter({ locale, preview }: { locale: Locale; preview: () => vo
         }}>
           {copy(locale, "login")} <LineIcon name="enter" size={20} />
         </a>
-        <button className="preview" type="button" onClick={() => { window.location.hash = "home"; preview(); }}>
+        <button className="preview" type="button" onClick={() => { window.location.hash = "dashboard"; preview(); }}>
           <LineIcon name="preview" size={20} /> {copy(locale, "sample")}
         </button>
       </div>

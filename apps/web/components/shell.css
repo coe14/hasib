@@ -48,7 +48,7 @@
   .account-controls:has(.session-state) { display: contents; }
   .session-state { justify-self: end; }
   .masthead .primary { grid-column: 1 / -1; justify-content: space-evenly; gap: .4rem; }
-  .masthead .primary a { font-size: .85rem; }
+  .masthead .primary a { font-size: clamp(.75rem, 3.6vw, .85rem); padding-inline: .25rem; }
   .masthead .language { justify-self: start; }
   .account-controls button { justify-self: end; }
 }
