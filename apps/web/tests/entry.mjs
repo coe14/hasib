@@ -63,7 +63,27 @@ async function checkBrand(page, reduced) {
     assert((await image.getAttribute("alt"))?.trim());
     await image.evaluate(el => el.decode());
     assert.equal(await image.getAttribute("src"), "/brand/hasib-logo-ar.png");
-    assert.equal(await image.evaluate(node => getComputedStyle(node).objectFit), "contain");
+    const frame = await link.evaluate(node => {
+      const style = getComputedStyle(node);
+      return [style.overflow, style.borderRadius, style.borderTopWidth, style.transitionDuration.split(",")[0]];
+    });
+    assert.deepEqual(frame, ["hidden", "50%", "1px", reduced ? "0s" : "0.25s"]);
+    assert.equal(await image.evaluate(node => getComputedStyle(node).objectFit), "cover");
+    // Measure visible pixels against the inner circle, ignoring transparent PNG margins.
+    const fill = await image.evaluate(img => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 256;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, 256, 256);
+      const pixels = ctx.getImageData(0, 0, 256, 256).data;
+      let radius = 0;
+      for (let i = 0; i < 256 * 256; i++) {
+        if (pixels[i * 4 + 3] < 16) continue;
+        radius = Math.max(radius, Math.hypot(i % 256 - 127.5, Math.floor(i / 256) - 127.5));
+      }
+      return radius / 128 * img.getBoundingClientRect().width / img.parentElement.clientWidth;
+    });
+    assert(fill > 0.84 && fill < 0.96, "Artwork should fill the ring with room for the calligraphy");
     assert.equal(await link.locator("bdi").count(), 0);
     await link.hover();
     await link.evaluate(node => Promise.all(node.getAnimations().map(animation => animation.finished)));
@@ -131,7 +151,7 @@ async function checkPalette(page) {
   for (const selector of ["#welcome", ".primary [aria-current]"]) {
     assert.equal(await page.locator(selector).evaluate(el => getComputedStyle(el, "::after").backgroundColor), sand);
   }
-  for (const logo of await page.locator(".brand-link img").all()) {
+  for (const logo of await page.locator(".brand-link").all()) {
     assert.equal(await logo.evaluate(el => getComputedStyle(el).borderTopColor), sand);
   }
 }
