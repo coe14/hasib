@@ -22,7 +22,7 @@ Use Node.js 22.14+ and the pnpm version in `package.json`. From the repository r
 
 ```sh
 pnpm install
-pnpm exec prisma generate
+
 pnpm typecheck
 pnpm --filter @hasib/api test
 ```
