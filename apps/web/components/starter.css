@@ -60,11 +60,11 @@
   font: 600 .95rem/1.4 var(--sans);
   text-decoration: none;
 }
-.actions a:dir(rtl) svg { transform: scaleX(-1); }
-.actions a { background: var(--forest); color: var(--ivory); }
-.actions button { border-color: #10251f66; background: var(--ivory); color: var(--forest); }
-.actions a:hover { background: var(--sage); }
-.actions button:hover { background: #e3c67c33; }
+.actions .login:dir(rtl) svg { transform: scaleX(-1); }
+.actions .login { background: var(--forest); color: var(--ivory); }
+.actions .preview { border-color: #10251f66; background: var(--ivory); color: var(--forest); }
+.actions .login:hover { background: var(--sage); }
+.actions .preview:hover { background: #e3c67c33; }
 .actions :focus-visible { outline-color: var(--sage); }
 @media (max-width: 530px) {
   .actions {
@@ -94,9 +94,9 @@
   background: #e3c67c38;
 }
 .thought svg { display: block; padding: .6rem; color: #875f1a; margin-block-end: .8rem; }
-.focus-note svg, .actions button svg { color: var(--forest); background: #49665916; }
+.focus-note svg, .actions .preview svg { color: var(--forest); background: #49665916; }
 .actions svg { padding: .25rem; }
-.actions a svg { color: var(--gold); }
+.actions .login svg { color: var(--gold); }
 .thought p { margin-block-start: .35rem; color: var(--sage); font-size: .92rem; }
 .intention-note { justify-self: end; }
 .focus-note { justify-self: start; }

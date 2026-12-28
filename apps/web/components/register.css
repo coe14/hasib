@@ -1,4 +1,4 @@
-.registration {
+:is(.registration, .sign-in) {
   width: min(28rem,92vw);
   max-height: 90dvh;
   padding: clamp(1rem,4vw,2rem);
@@ -7,7 +7,7 @@
   background: #fffefa;
   color: var(--forest);
 }
-.registration::backdrop { background: #10251f88; }
+:is(.registration, .sign-in)::backdrop { background: #10251f88; }
 .registration fieldset { border: 0; min-width: 0; padding: 0; margin: 1rem 0 0; display: grid; gap: .75rem; }
 .registration input {
   display: block;

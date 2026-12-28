@@ -164,7 +164,7 @@ button:hover { background: var(--ivory); }
   .intro { padding-bottom: 24px; }
 }
 
-.sign-in { scroll-margin-block: 2rem; }
+.sign-in :focus-visible { outline-color: var(--sage); }
 .sign-in h2 { font-size: 2.25rem; }
 .sign-in form, .sign-in label { display: grid; gap: .5rem; }
 .sign-in form { margin-top: 1.5rem; gap: 1rem; }

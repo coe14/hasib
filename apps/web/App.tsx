@@ -1,3 +1,4 @@
+import { copy } from "./lib/copy.js";
 import { Dashboard } from "./components/Dashboard.js";
 import { sample } from "./lib/sample.js";
 import { Header } from "./components/Header.js";
@@ -14,6 +15,10 @@ import { InvalidCredentials, Expired, WebSession } from "./lib/session.js";
 import { demoDashboard } from "./lib/api.js";
 import { Button, Card, RequestError, Eyebrow, Progress } from "./components/ui.js";
 
+function openDialog(node: HTMLDialogElement | null) {
+  node?.showModal();
+}
+
 function App() {
   const [locale, setLocale] = useState<Locale>(() => {
     try { return locales.find(item => item === localStorage.getItem("hasib.locale")) ?? "en"; }
@@ -22,6 +27,7 @@ function App() {
   const [session, setSession] = useState(WebSession.restore);
   const [notice, setNotice] = useState<keyof typeof messages.en>();
   const [busy, setBusy] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
   const [preview, setPreview] = useState(false);
   const client = useQueryClient();
   const dashboard = useQuery({
@@ -59,8 +65,12 @@ function App() {
     if (!result.success) return setNotice("invalid");
     setBusy(true);
     setNotice(undefined);
-    try { setSession(await WebSession.login(result.data.email, result.data.password)); }
-    catch (error) { setNotice(error instanceof InvalidCredentials ? "credentials" : "failed"); }
+    try {
+      const client = await WebSession.login(result.data.email, result.data.password);
+      setSigningIn(false);
+      setPreview(false);
+      setSession(client);
+    } catch (error) { setNotice(error instanceof InvalidCredentials ? "credentials" : "failed"); }
     finally { setBusy(false); }
   }
 
@@ -81,25 +91,33 @@ function App() {
     <Header leavePreview={preview ? () => setPreview(false) : undefined}
       mode={preview ? "preview" : session && data ? "signed" : undefined} locale={locale} setLocale={setLocale}>
       {session && <Button onClick={logout}>{t("logout")}</Button>}
-      {preview && <Button onClick={() => setPreview(false)}>{t("login")}</Button>}
+      {preview && <Button aria-haspopup="dialog" onClick={() => setSigningIn(true)}>{t("login")}</Button>}
     </Header>
 
+    {signingIn && !session && (
+      <dialog className="sign-in" aria-labelledby="signin-title" ref={openDialog}
+        onCancel={event => { if (busy) event.preventDefault(); }}
+        onClose={() => { setSigningIn(false); setNotice(undefined); }}>
+        <h2 id="signin-title">{t("login")}</h2>
+        <p>{t("guest")}</p>
+        <form onSubmit={login} method="post">
+          <label>{t("email")}<input type="email" name="email" dir="ltr" autoComplete="username" required /></label>
+          <label>{t("password")}<input type="password" name="password" autoComplete="current-password" required minLength={8} maxLength={128} /></label>
+          {notice && <p role="alert">{t(notice)}</p>}
+          <Button type="submit" disabled={busy}>{t(busy ? "sync" : "login")}</Button>
+          <Button className="link" disabled={busy} onClick={event => event.currentTarget.closest("dialog")?.close()}>
+            {copy(locale, "cancel")}
+          </Button>
+        </form>
+      </dialog>
+    )}
     <main className="wrap">
+      {!signingIn && notice && <p role="alert">{t(notice)}</p>}
       {!session && !preview ? (
         <>
-        <Starter locale={locale} preview={() => { setPreview(true); window.scrollTo(0, 0); }} />
+        <Starter locale={locale} signIn={() => setSigningIn(true)} preview={() => { setPreview(true); window.scrollTo(0, 0); }} />
         <HomeCards locale={locale} preview={() => setPreview(true)} />
         <div className="entry-tools">
-          <Card id="signin" className="sign-in">
-            <h2>{t("login")}</h2>
-            <p>{t("guest")}</p>
-            <form onSubmit={login} method="post">
-              <label>{t("email")}<input type="email" name="email" dir="ltr" autoComplete="username" required /></label>
-              <label>{t("password")}<input type="password" name="password" autoComplete="current-password" required minLength={8} maxLength={128} /></label>
-              {notice && <p role="alert">{t(notice)}</p>}
-              <Button type="submit" disabled={busy}>{t(busy ? "sync" : "login")}</Button>
-            </form>
-          </Card>
           <div>
             <Reminders owner="sample" locale={locale} />
             <Card id="progress" tabIndex={-1}>
