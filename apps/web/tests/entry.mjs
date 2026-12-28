@@ -44,6 +44,34 @@ export async function checkNavigation(page) {
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 }
 
+async function checkBrand(page, reduced) {
+  const links = page.locator(".brand-link");
+  assert.deepEqual(await links.evaluateAll(items => items.map(item => item.getAttribute("href"))),
+    ["#home", "#about", "#home"]);
+  for (const link of await links.all()) {
+    assert(await link.getAttribute("aria-label"));
+    const image = link.locator("img");
+    if (await image.count()) {
+      assert.equal(await image.getAttribute("src"), "/brand/hasib-logo-ar.png");
+      assert.equal(await image.evaluate(node => getComputedStyle(node).objectFit), "contain");
+    } else {
+      assert.equal(await link.innerText(), "HASIB");
+    }
+    await link.hover();
+    await link.evaluate(node => Promise.all(node.getAnimations().map(animation => animation.finished)));
+    const lift = await link.evaluate(node => getComputedStyle(node).translate);
+    assert.equal(lift, reduced ? "none" : "0px -2px");
+    await page.mouse.down();
+    try {
+      await link.evaluate(node => Promise.all(node.getAnimations().map(animation => animation.finished)));
+      assert.equal(await link.evaluate(node => getComputedStyle(node).scale), reduced ? "none" : "0.96");
+    } finally {
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+    }
+  }
+}
+
 async function checkEntrance(page) {
   const elements = page.locator(".masthead, .welcome-copy > *, .thought");
   for (const reducedMotion of ["no-preference", "reduce"]) {
@@ -56,6 +84,7 @@ async function checkEntrance(page) {
         css.animationIterationCount, css.opacity, css.transform, css.animationDelay];
     }));
     assert.equal(styles.length, 7);
+    await checkBrand(page, reducedMotion === "reduce");
     if (reducedMotion === "reduce") {
       for (const [name, , , , opacity, transform] of styles) {
         assert.deepEqual([name, opacity, transform], ["none", "1", "none"]);
@@ -76,7 +105,7 @@ export async function checkEntry(page) {
     const dir = code === "ar" ? "rtl" : "ltr";
     await page.waitForSelector("html[lang=" + code + "][dir=" + dir + "]");
     assert.equal(await page.locator(".starter .actions > *").count(), 2);
-    assert.equal(await page.locator('header svg[aria-hidden="true"][focusable="false"], .starter svg[aria-hidden="true"][focusable="false"]').count(), 7);
+    assert.equal(await page.locator('header svg[aria-hidden="true"][focusable="false"], .starter svg[aria-hidden="true"][focusable="false"]').count(), 5);
     assert.equal(await page.locator(".actions a svg").evaluate(el => getComputedStyle(el).transform),
       dir === "rtl" ? "matrix(-1, 0, 0, 1, 0, 0)" : "none");
     for (const selector of [".actions a", ".actions button", "#locale"]) {
@@ -98,19 +127,16 @@ export async function checkEntry(page) {
       const [hero, first, last] = await page.locator(".welcome-copy, .thought").evaluateAll(
         items => items.map(item => item.getBoundingClientRect().toJSON()));
       assert(Math.abs(hero.x + hero.width / 2 - width / 2) < 2);
-      if (width >= 960) {
-        const [left, right] = dir === "rtl" ? [last, first] : [first, last];
-        assert(left.right <= hero.left && right.left >= hero.right);
-      } else {
-        assert(first.top >= hero.bottom && last.top >= hero.bottom);
-      }
+      assert(first.top >= hero.bottom && last.top >= hero.bottom);
+      assert.equal(first.top, last.top);
+      assert(dir === "rtl" ? first.left > last.left : first.left < last.left);
       assert.equal(await about.evaluate(el => getComputedStyle(el).direction), dir);
       assert(await about.locator(".review-prompt").isVisible());
       assert(await about.evaluate(el => el.scrollWidth <= el.clientWidth));
       assert.equal(await page.locator("header nav").evaluate(el => getComputedStyle(el).direction), dir);
     }
     await checkNavigation(page);
-    await page.click(".starter a");
+    await page.click(".starter .actions a");
     assert(await page.locator("[name=email]").evaluate(el => el === document.activeElement));
   }
   assert.equal(await page.innerText(".credit"), "Developed by Rehima Yesuf");
