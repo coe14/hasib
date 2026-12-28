@@ -38,6 +38,31 @@ describe.skipIf(process.env.HASIB_PG_TEST !== "1")("PostgreSQL guardrails", () =
     }
   }, 30000);
 
+  it("keeps plans private by day and rejects stale, overlapping or forged writes", async () => {
+    const path = "plans/2026-12-29";
+    const read = (id: string, target = path) => request(app).get("/api/" + target)
+      .set("Authorization", "Bearer " + signAccessToken({ id }));
+    const block = { id: crypto.randomUUID(), start: "09:00", end: "10:00", title: "Walk" };
+    const input = { revision: 0, blocks: [block] };
+    await request(app).get("/api/" + path).expect(401);
+    await read("owner", "plans/2026-02-29").expect(400);
+    await post("owner", path, { ...input, userId: "second" }).expect(400);
+    await post("owner", path, { ...input, blocks: [block, { ...block, id: crypto.randomUUID() }] }).expect(400);
+    await post("owner", path, input).expect(200);
+    await post("owner", path, input).expect(200);
+    expect((await read("owner")).body).toEqual({ ...input, revision: 1 });
+    expect((await read("second")).body.blocks).toEqual([]);
+    expect((await read("owner", "plans/2026-12-30")).body.blocks).toEqual([]);
+    const writes = await Promise.all(["First", "Second"].map(title =>
+      post("owner", path, { revision: 1, blocks: [{ ...block, title }] })));
+    expect(writes.map(r => r.status).sort()).toEqual([200, 409]);
+    const conflict = writes.find(r => r.status === 409)!;
+    expect(conflict.body).toEqual({ code: "CONFLICT", message: "Conflict", requestId: conflict.headers["x-request-id"] });
+    await post("owner", path, { revision: 2, blocks: [] }).expect(200);
+    await post("owner", path, input).expect(409);
+    expect((await read("owner")).body).toEqual({ revision: 3, blocks: [] });
+  });
+
   it("isolates reflection drafts and refuses stale overwrites", async () => {
     const draft = { content: "first", revision: 0 };
     await post("owner", "reflection", draft).expect(200);
