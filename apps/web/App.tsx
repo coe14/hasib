@@ -6,6 +6,7 @@ import { Reminders } from "./components/Reminders.js";
 import { Register } from "./components/Register.js";
 import { Footer } from "./components/Footer.js";
 import { Starter } from "./components/Starter.js";
+import { HomeCards } from "./components/HomeCards.js";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { loginSchema, getDirection, locales, messages, translate, type Locale } from "@hasib/shared";
@@ -87,6 +88,7 @@ function App() {
       {!session && !preview ? (
         <>
         <Starter locale={locale} preview={() => { setPreview(true); window.scrollTo(0, 0); }} />
+        <HomeCards locale={locale} preview={() => setPreview(true)} />
         <div className="entry-tools">
           <Card id="signin" className="sign-in">
             <h2>{t("login")}</h2>

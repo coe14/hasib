@@ -5,7 +5,7 @@ import { LineIcon } from "./LineIcon.js";
 import "./starter.css";
 
 export function Starter({ locale, preview }: { locale: Locale; preview: () => void }) {
-  return <section id="dashboard" tabIndex={-1} className="starter" aria-labelledby="welcome">
+  return <section className="starter" aria-labelledby="welcome">
     <div className="welcome-copy">
       <Brand locale={locale} placement="landing" />
       <h1 id="welcome">{copy(locale, "hero")}</h1>
