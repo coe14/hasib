@@ -106,6 +106,36 @@ async function checkEntrance(page) {
   }
 }
 
+async function checkPalette(page) {
+  const white = "rgb(255, 255, 255)";
+  const navy = "rgb(20, 33, 61)";
+  const ice = "rgb(240, 244, 248)";
+  const sand = "rgb(212, 178, 111)";
+  for (const [selector, background, ink] of [
+    ["html", white, navy],
+    [".masthead .wrap", navy, white],
+    [".primary [aria-current]", navy, white],
+    [".starter", white, navy],
+    [".actions .login", navy, white],
+    [".actions .preview", ice, navy],
+    [".thought", ice, navy],
+    [".home-cards button", ice, navy]
+  ]) {
+    const colors = await page.locator(selector).evaluateAll(nodes => nodes.map(node => {
+      const style = getComputedStyle(node);
+      return [style.backgroundColor, style.color];
+    }));
+    assert(colors.length, selector);
+    for (const pair of colors) assert.deepEqual(pair, [background, ink], selector);
+  }
+  for (const selector of ["#welcome", ".primary [aria-current]"]) {
+    assert.equal(await page.locator(selector).evaluate(el => getComputedStyle(el, "::after").backgroundColor), sand);
+  }
+  for (const logo of await page.locator(".brand-link img").all()) {
+    assert.equal(await logo.evaluate(el => getComputedStyle(el).borderTopColor), sand);
+  }
+}
+
 export async function checkEntry(page) {
   await checkEntrance(page);
   for (const code of ["am", "ar", "en"]) {
@@ -114,8 +144,7 @@ export async function checkEntry(page) {
     await page.waitForSelector("html[lang=" + code + "][dir=" + dir + "]");
     await page.mouse.move(0, 0); // Measure the resting color after focus returns from the dialog.
     assert.equal(await page.locator(".starter .actions > *").count(), 2);
-    assert.equal(await page.locator(".actions .login").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(16, 37, 31)");
-    assert.equal(await page.locator("#welcome").evaluate(el => getComputedStyle(el, "::after").backgroundColor), "rgb(227, 198, 124)");
+    await checkPalette(page);
     assert.deepEqual(await page.locator(".thought svg").evaluateAll(nodes =>
       nodes.map(node => getComputedStyle(node).strokeWidth)), ["1.75px", "1.75px"]);
     assert.equal(await page.locator('header svg[aria-hidden="true"][focusable="false"], .starter svg[aria-hidden="true"][focusable="false"]').count(), 5);
