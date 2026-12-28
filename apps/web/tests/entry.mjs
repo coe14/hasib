@@ -5,9 +5,9 @@ export async function checkNavigation(page) {
   const sections = ["dashboard", "reminders", "about"];
   const locale = await page.getAttribute("html", "lang");
   const expected = {
-    en: ["Dashboard", "Reminder", "About"],
-    am: ["ዳሽቦርድ", "ማሳሰቢያ", "ስለ ሐሲብ"],
-    ar: ["لوحة التحكم", "التذكير", "عن حسيب"]
+    en: ["Home", "Dashboard", "Reminder", "About"],
+    am: ["መነሻ", "ዳሽቦርድ", "ማሳሰቢያ", "ስለ ሐሲብ"],
+    ar: ["الرئيسية", "لوحة التحكم", "التذكير", "عن حسيب"]
   };
   assert.deepEqual(await page.locator("header nav a").allTextContents(), expected[locale]);
   if (board) {
@@ -127,6 +127,20 @@ export async function checkEntry(page) {
     assert.match(await about.locator(".maintainer").innerText(),
       { en: /Rehima Yesuf/, am: /ረሒማ የሱፍ/, ar: /رحيمة يوسف/ }[code]);
     assert.equal(await page.locator(".starter .thought").count(), 2);
+    const cards = page.locator(".home-cards button");
+    assert.equal(await cards.count(), 5);
+    for (const [index, id] of ["overview", "planner", "goals", "reflections", "sadaqah"].entries()) {
+      const card = cards.nth(index);
+      await card.hover();
+      assert.equal(await card.evaluate(el => getComputedStyle(el).transform), "none");
+      assert.equal(await card.locator("svg").getAttribute("stroke-width"), "1.75");
+      await card.click();
+      await page.waitForSelector("#" + id);
+      assert.equal(new URL(page.url()).hash, "#" + id);
+      await page.click('header nav a[href="#home"]');
+      await page.waitForSelector('header nav a[href="#home"][aria-current="location"]');
+      await page.waitForSelector("#welcome");
+    }
     assert.equal(await page.locator(".register").getAttribute("aria-haspopup"), "dialog");
     for (const width of [1366, 961, 960, 959, 768, 375, 320]) {
       await page.setViewportSize({ width, height: 820 });
