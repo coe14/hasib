@@ -3,8 +3,10 @@
 ## Editorial entry
 
 Sign in focuses the email field. Sample preview opens the sample dashboard.
-The two illustrated notes use localized intention and focus prompts. At widths
-below 960px they move below the actions. Arabic mirrors their positions.
+The intention and focus cards sit below the actions and mirror their order
+in Arabic. To enable the original emblem, place a valid PNG at
+`apps/web/public/brand/hasib-logo-ar.png` and restart Vite or rebuild.
+If the file is absent, empty or unreadable, the site uses the HASIB wordmark.
 Reminders stay opt-in and the footer keeps registration and privacy available.
 
 ## Using the dashboard
