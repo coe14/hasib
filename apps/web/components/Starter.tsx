@@ -1,4 +1,3 @@
-import { Brand } from "./Brand.js";
 import type { Locale } from "@hasib/shared";
 import { copy } from "../lib/copy.js";
 import { LineIcon } from "./LineIcon.js";
@@ -7,7 +6,6 @@ import "./starter.css";
 export function Starter({ locale, preview, signIn }: { locale: Locale; preview: () => void; signIn: () => void }) {
   return <section className="starter" aria-labelledby="welcome">
     <div className="welcome-copy">
-      <Brand locale={locale} placement="landing" />
       <h1 id="welcome">{copy(locale, "hero")}</h1>
       <p>{copy(locale, "lead")}</p>
       <div className="actions">

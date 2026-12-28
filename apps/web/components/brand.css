@@ -28,7 +28,6 @@
   background: var(--ivory);
   box-shadow: 0 3px 12px #10251f0d;
 }
-.brand-landing { --mark: clamp(8rem, 12vw, 10rem); margin-block-end: 1.5rem; }
 .brand-footer { --mark: 6rem; margin-block-end: 1.25rem; }
 .brand-link:focus-visible { outline: 3px solid var(--sage); outline-offset: 4px; }
 .brand-header:focus-visible { outline-color: var(--gold); }
