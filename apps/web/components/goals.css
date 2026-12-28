@@ -5,6 +5,6 @@
 .task-row small, .routines small { color: var(--muted); }
 .task-row .done { text-decoration: line-through; text-decoration-color: var(--muted); }
 .task-row button:disabled { opacity: .7; cursor: wait; }
-#goals [role=alert] { margin-block-start: 1rem; color: #823a24; }
+#goals [role=alert] { margin-block-start: 1rem; color: var(--error); }
 #goals .goal > .row strong { min-inline-size: 0; }
 #goals .goal > .add { margin-block-start: .4rem; }

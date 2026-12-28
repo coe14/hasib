@@ -12,7 +12,7 @@
 .giving select, .giving input {
   appearance: auto;
   padding: .75rem;
-  background: #fffefa;
+  background: var(--canvas);
   border: 1px solid var(--muted);
   border-radius: .7rem;
   color: var(--ink);
@@ -30,4 +30,4 @@
 .receipts ol { padding-inline-start: 1.4rem; }
 .receipts a { color: var(--ink); }
 .receipt-form { display: grid; gap: .75rem; }
-.giving [role=alert] { color: #823a24; }
+.giving [role=alert] { color: var(--error); }

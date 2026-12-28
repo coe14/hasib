@@ -1,5 +1,5 @@
 .reminders {
-  background: #edf2e9;
+  background: var(--surface);
   border-radius: 1.25rem;
   margin-block-end: var(--gap);
   padding: .65rem clamp(1rem, 2vw, 1.4rem);

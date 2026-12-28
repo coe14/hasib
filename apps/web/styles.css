@@ -86,19 +86,19 @@ h2 { font-size: clamp(1.5rem, 2.2vw, 2rem); }
   letter-spacing: .12em;
   margin-bottom: 10px;
 }
-.intro > p:last-child, .hint, .empty, .goal p { color: #52675e; }
+.intro > p:last-child, .hint, .empty, .goal p { color: var(--muted); }
 .intro .eyebrow { display: flex; align-items: center; gap: 12px; }
-.intro .eyebrow::before { content: ""; width: 32px; height: 2px; background: #b38d3c; }
+.intro .eyebrow::before { content: ""; width: 32px; height: 2px; background: var(--accent); }
 :lang(ar), :lang(am) { letter-spacing: normal; }
 :is(h1, h2, h3):is(:lang(ar), :lang(am)) { line-height: 1.45; }
 
 .grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--gap); }
 .card {
   padding: clamp(21px, 2.5vw, 34px);
-  border: 1px solid #10251f17;
+  border: 1px solid var(--line);
   border-radius: 24px;
-  background: #fffefa;
-  box-shadow: 0 4px 14px #10251f05;
+  background: var(--surface);
+  box-shadow: 0 4px 14px var(--shadow);
   overflow-wrap: anywhere;
 }
 .intention {
@@ -116,7 +116,7 @@ h2 { font-size: clamp(1.5rem, 2.2vw, 2rem); }
   height: 270px;
   inset-inline-end: -70px;
   top: -110px;
-  background: repeating-radial-gradient(circle, transparent 0 14px, #d4bd8640 14px 15px);
+  background: repeating-radial-gradient(circle, transparent 0 14px, #D4B26F40 14px 15px);
   border-radius: 50%;
 }
 .intention h2 { max-width: 18ch; font-size: clamp(1.8rem, 3vw, 2.6rem); }
@@ -125,7 +125,7 @@ h2 { font-size: clamp(1.5rem, 2.2vw, 2rem); }
 .number { font-size: 2.5rem; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .completion { flex: 1 1 240px; min-width: 0; padding-bottom: 7px; }
 .completion-labels { gap: 8px 22px; color: var(--muted); font-size: .875rem; }
-.completion-labels span:last-child { background: #edf2e9; padding: 4px 11px; border-radius: 24px; }
+.completion-labels span:last-child { background: var(--canvas); padding: 4px 11px; border-radius: 24px; }
 progress {
   display: block;
   appearance: none;
@@ -135,22 +135,24 @@ progress {
   border: 0;
   border-radius: 8px;
   overflow: hidden;
-  background: #e5ebe4;
+  background: var(--line);
   accent-color: var(--muted);
 }
-progress::-webkit-progress-bar { background: #e5ebe4; }
+progress::-webkit-progress-bar { background: var(--line); }
 progress::-webkit-progress-value { background: var(--muted); border-radius: 8px; }
 progress::-moz-progress-bar { background: var(--muted); border-radius: 8px; }
 .focus { background: var(--ink); color: var(--canvas); }
 .focus .eyebrow, .timer { color: var(--accent); }
 .timer, .badge { border-radius: 22px; padding: 5px 12px; font-weight: 600; font-size: .8125rem; }
-.timer { border: 1px solid #e3c67c70; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.timer { border: 1px solid var(--accent); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 .focus .number { margin-inline-end: 4px; }
 .hint, .empty, .goal p { margin-top: 14px; font-size: .875rem; }
-.focus .hint { color: #d7e1d9; border-top: 1px solid #ffffff36; padding-block: 16px; }
+.focus .hint { color: var(--surface); border-top: 1px solid #ffffff36; padding-block: 16px; }
 button { border: 0; border-radius: 30px; background: var(--accent); color: var(--ink); padding: 11px 19px; }
 button:hover { background: var(--canvas); }
-.link { padding-inline: 0; background: transparent; text-decoration: underline 2px #c9a44f; text-underline-offset: 5px; }
+button[type=submit] { background: var(--ink); color: var(--canvas); }
+button[type=submit]:hover { background: var(--muted); }
+.link { padding-inline: 0; background: transparent; text-decoration: underline 2px var(--accent); text-underline-offset: 5px; }
 .goal, .habit { margin-top: 18px; }
 .goal .row span { color: var(--muted); font-weight: 600; }
 .goal p { margin-top: 4px; }
@@ -158,9 +160,9 @@ button:hover { background: var(--canvas); }
 .habit span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--muted); margin-inline-end: 10px; }
 .habit .done::before { background: var(--muted); }
 
+.badge { background: var(--canvas); color: var(--ink); border: 1px solid var(--line); }
+.badge.gold { border-color: var(--accent); }
 .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.gold { background: #f6ecd0; color: #715414; }
-.sage { background: #e4efe5; color: #315344; }
 
 
 @media (max-width: 760px) {
@@ -177,9 +179,8 @@ button:hover { background: var(--canvas); }
   width: 100%; min-width: 0; font: inherit; color: var(--ink);
   padding: .8rem; background: var(--canvas); border: 1px solid var(--muted); border-radius: .75rem;
 }
-.sign-in button[type=submit] { color: var(--canvas); background: var(--ink); }
 .sign-in button:disabled { opacity: .65; cursor: wait; }
-.sign-in [role=alert] { color: #923d21; }
+.sign-in [role=alert] { color: var(--error); }
 
 button, select { transition: background-color 200ms ease-out, color 200ms ease-out; }
 @media (prefers-reduced-motion: no-preference) {
@@ -213,7 +214,7 @@ button, select { transition: background-color 200ms ease-out, color 200ms ease-o
   font: inherit; color: var(--ink); background: var(--canvas); border: 1px solid var(--muted); border-radius: .75rem;
 }
 .add-item .row { justify-content: flex-start; }
-.add-item [role=alert] { color: #823a24; }
+.add-item [role=alert] { color: var(--error); }
 
 .reflection small { color: var(--muted); }
 
@@ -276,17 +277,17 @@ button, select { transition: background-color 200ms ease-out, color 200ms ease-o
 }
 #about { text-align: start; overflow-wrap: anywhere; }
 #about p:not(.eyebrow) { margin-block-start: .75rem; color: var(--muted); line-height: 1.7; max-inline-size: 64ch; }
-#about .eyebrow { color: #795329; }
+#about .eyebrow { color: var(--ink); }
 #about .eyebrow:is(:lang(ar), :lang(am)) { letter-spacing: normal; font-size: .95rem; }
 .review-card {
   padding: clamp(1rem, 2.5vw, 2rem);
-  background: #efe9db;
+  background: var(--surface);
   border-inline-start: 3px solid var(--accent);
   border-radius: 1.25rem;
 }
 .review-card h3, #about p.review-prompt { font-size: 1.2rem; color: var(--ink); }
 .review-card .review-prompt { font-family: var(--display); }
-.review-prompt { border-block-start: 1px solid #d6cab3; padding-block-start: .85rem; }
+.review-prompt { border-block-start: 1px solid var(--line); padding-block-start: .85rem; }
 .maintainer {
   display: flex;
   flex-wrap: wrap;
