@@ -25,7 +25,7 @@ export function Goals({ data, locale, session, actions, reload, expire }: {
       {session && <AddItem {...props} session={session} />}
     </div>
     {data.tasks?.length ? <TaskFilter locale={locale} filter={filter} select={select} /> : null}
-    {actions.failed && <RequestError locale={locale} retry={actions.reconcile} />}
+    {actions.failed && <RequestError error={actions.failure} locale={locale} retry={actions.reconcile} />}
     {!data.goals.length && <p className="empty">{copy(locale, "noGoals")}</p>}
     {data.goals.map(goal => {
       const all = data.tasks?.filter(task => task.goalId === goal.id) ?? [];

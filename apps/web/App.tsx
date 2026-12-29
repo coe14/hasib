@@ -128,9 +128,9 @@ function App() {
         </div>
         </>
       ) : dashboard.isError && !data ? (
-        <Card><RequestError locale={locale} retry={() => void dashboard.refetch()} /></Card>
+        <Card><RequestError error={dashboard.error} locale={locale} retry={() => void dashboard.refetch()} /></Card>
       ) : !data ? <p role="status">{t("sync")}</p> : <>
-        {dashboard.isError && <RequestError locale={locale} retry={() => void dashboard.refetch()} />}
+        {dashboard.isError && <RequestError error={dashboard.error} locale={locale} retry={() => void dashboard.refetch()} />}
         <Dashboard key={data.userId ?? "preview"} data={data} session={session} locale={locale}
           reload={() => dashboard.refetch({ throwOnError: true })} expire={expire} />
         <p role="status">{dashboard.isFetching ? t("sync") : preview ? t("preview") : ""}</p>

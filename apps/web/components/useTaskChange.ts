@@ -5,7 +5,8 @@ import { canComplete, type Task } from "../lib/taskState.js";
 export function useTaskChange(session: WebSession | null, reload: () => Promise<unknown>, expire: () => void) {
   const locked = useRef(false);
   const [pending, setPending] = useState<string>();
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<Error>();
+  const failed = !!failure;
   const [last, setLast] = useState<string>();
 
   async function change(task: Task) {
@@ -18,7 +19,7 @@ export function useTaskChange(session: WebSession | null, reload: () => Promise<
       setLast(task.canUndo ? undefined : task.id);
     } catch (error) {
       if (error instanceof Expired) expire();
-      else setFailed(true);
+      else setFailure(error instanceof Error ? error : new Error());
     } finally {
       setPending(undefined);
       locked.current = false;
@@ -27,11 +28,11 @@ export function useTaskChange(session: WebSession | null, reload: () => Promise<
 
   // Resolve an uncertain write from server state before allowing a new action.
   async function reconcile() {
-    try { await reload(); setFailed(false); }
+    try { await reload(); setFailure(undefined); }
     catch (error) { if (error instanceof Expired) expire(); }
   }
 
-  return { change, pending, failed, last, reconcile };
+  return { change, pending, failed, failure, last, reconcile };
 }
 
 export type TaskChange = ReturnType<typeof useTaskChange>;
