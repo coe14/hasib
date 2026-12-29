@@ -26,12 +26,17 @@ export async function checkPlanner(page) {
   assert.notEqual(await day.inputValue(), initial);
   assert.equal(await rows.count(), 0);
   await planner.locator(".day-picker button").first().click();
+  await rows.first().waitFor();
+  assert.equal(await page.evaluate(() => Object.keys(sessionStorage).some(k => k.startsWith("hasib.plan."))), false);
+  const read = page.waitForResponse(r => r.url().endsWith("/api/plans/" + initial) && r.request().method() === "GET");
   await page.reload();
+  assert.equal((await (await read).json()).blocks[0].title, "Quiet walk");
   await rows.first().waitFor();
   assert.match(await rows.innerText(), /Quiet walk/);
   await rows.locator("button").last().click();
-  assert.equal(await rows.count(), 0);
-  await planner.locator(":scope > button").click();
+  await rows.first().waitFor({ state: "detached" });
+  await planner.locator("fieldset > button").click();
+  await rows.first().waitFor();
   assert.equal(await rows.count(), 1);
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 }
