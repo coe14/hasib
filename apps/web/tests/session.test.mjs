@@ -129,3 +129,14 @@ test("the log uses the owner endpoint, forwards pagination and sends only volunt
   assert.equal(calls[3].url, "/api/donations/record%2F1/transition");
   assert.deepEqual(JSON.parse(calls[4].body), proof);
 });
+
+test("same-origin errors retain the correlation ID without relaying diagnostics", async () => {
+  const requestId = crypto.randomUUID();
+  replies.push(Response.json(pair(1)), Response.json({
+    requestId, code: "INTERNAL_SERVER_ERROR", message: "private diagnostic"
+  }, { status: 500 }), new Response("<html>proxy fallback</html>"));
+  const session = await login();
+  await assert.rejects(session.dashboard(), { requestId, code: "INTERNAL_SERVER_ERROR", message: "Internal Server Error" });
+  await assert.rejects(session.dashboard(), /Request unavailable/);
+  assert.deepEqual(calls.map(c => c.url), ["/api/auth/login", "/api/dashboard", "/api/dashboard"]);
+});
