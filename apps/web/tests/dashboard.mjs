@@ -24,6 +24,12 @@ try {
   page.on("response", response => { if (response.status() === 429) errors.push("Rate limit reached"); });
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(server.resolvedUrls.local[0]);
+  const origin = new URL(page.url()).origin;
+  const denied = await page.request.get(origin + "/api/dashboard");
+  assert.equal(denied.status(), 401);
+  const requestId = denied.headers()["x-request-id"];
+  assert.match(requestId, /^[a-f0-9-]{36}$/);
+  assert.deepEqual(await denied.json(), { code: "UNAUTHORIZED", message: "Unauthorized", requestId });
   await checkEntry(page);
   await checkRegistration(page);
   await page.click(".login");
@@ -31,7 +37,10 @@ try {
   await page.fill("[name=password]", password);
   await page.click(".sign-in button[type=submit]");
   await page.waitForSelector(".completion-labels");
+  const refresh = page.waitForResponse(r => r.url() === origin + "/api/auth/refresh");
   await page.reload();
+  assert.equal((await refresh).status(), 200);
+  await page.waitForSelector(".completion-labels");
   const goal = page.locator(".goal").filter({ hasText: "Reading" });
   const timer = page.locator(".focus button").first();
   const saved = page.locator(".reflection small");
