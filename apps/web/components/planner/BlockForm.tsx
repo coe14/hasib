@@ -4,13 +4,13 @@ import { copy } from "../../lib/copy.js";
 import { Button } from "../ui.js";
 
 export function BlockForm({ item, locale, save, cancel }: {
-  item?: Block; locale: Locale; save: (block: Block) => boolean; cancel: () => void;
+  item?: Block; locale: Locale; save: (block: Block) => Promise<boolean>; cancel: () => void;
 }) {
-  return <form className="block-form" onSubmit={event => {
+  return <form className="block-form" onSubmit={async event => {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
-    if (save({
+    if (await save({
       id: item?.id ?? crypto.randomUUID(), title: String(data.get("title")),
       start: String(data.get("start")), end: String(data.get("end"))
     })) {

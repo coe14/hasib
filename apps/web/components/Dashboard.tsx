@@ -30,7 +30,7 @@ export function Dashboard({ locale, data, session, reload, expire }: {
     </div>
     <DashboardNav locale={locale} />
     <Overview locale={locale} data={data} actions={actions} />
-    <Planner owner={owner} locale={locale} />
+    <Planner session={session} expire={expire} owner={owner} locale={locale} />
     <Reminders owner={owner} locale={locale} />
     <div className="grid stewardship">
       <Goals locale={locale} data={data} session={session} actions={actions} reload={reload} expire={expire} />

@@ -1,4 +1,5 @@
 .planner { margin-block: var(--gap); }
+.planner fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .planner input {
   color: var(--ink);
   background: var(--canvas);
