@@ -4,7 +4,7 @@
 
 Sign in focuses the email field. Sample preview opens the sample dashboard.
 The intention and focus cards sit below the actions and mirror their order
-in Arabic. The header, hero and footer share the original PNG at
+in Arabic. The header and footer share the original PNG at
 `apps/web/public/brand/hasib-logo-ar.png`. The text wordmark appears only
 if the browser cannot load the image.
 Reminders stay opt-in and the footer keeps registration and privacy available.
@@ -19,8 +19,9 @@ for Undo. If a request fails, refresh the task state before trying again.
 
 In Planner, choose a date, title and two times within that day. Adjacent periods
 are allowed. Split overnight plans into separate days. You can restore the most
-recent removal until you switch days or reload. The schedule is private to this
-browser tab and account, including in sample mode. Closing the tab clears it.
+recent removal until you switch days or reload. Signed-in schedules are stored in PostgreSQL per account and calendar date.
+Sample plans stay in the current tab. Pre-upgrade tab-only blocks are not uploaded.
+If another tab edits the same day, refresh and reapply your change.
 Switching dates affects the schedule only. Reflections use a single synced draft.
 
 ## SolarMedia
@@ -45,7 +46,22 @@ Create account in the footer. Stopping this launcher normally discards its test 
 If port 5174 is occupied, set `HASIB_PREVIEW_PORT` to another local port before starting the launcher. Use a deployed API and managed database for records that need to survive server restarts.
 
 For development with an existing API at 127.0.0.1 on port 3000, run
-`pnpm --filter @hasib/web dev`. Production requires a same-origin /api reverse proxy.
+`pnpm --filter @hasib/web dev`. In production, run `pnpm exec prisma migrate deploy` on the target database and
+deploy the regenerated API before the web bundle. Route /api/ to Express before
+the SPA fallback. Preserve the path, query, Authorization and Idempotency-Key
+headers and pass through the status, JSON error body and X-Request-Id.
+Disable shared caching for API requests. A minimal nginx location is
+
+```nginx
+location ^~ /api/ {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_cache off;
+    proxy_intercept_errors off;
+}
+```
+
+Check /api/health returns JSON and /api/dashboard without authorization returns
+401 with code, message and requestId. Neither should serve index.html.
 
 ## Control of personal records
 
