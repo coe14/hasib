@@ -1,7 +1,32 @@
+import { errorSchema, dailyPlanSchema, type DailyPlan } from "@hasib/shared/contracts";
 import type { DonationDto, DonationHistory, DashboardDto, ReflectionDraft, SessionDto } from "@hasib/shared";
 
 const key = "hasib.refreshToken";
-export class Conflict extends Error {}
+const reasons: Record<number, string> = {
+  400: "Bad Request", 401: "Unauthorized", 403: "Forbidden", 404: "Not Found",
+  409: "Conflict", 413: "Payload Too Large", 415: "Unsupported Media Type",
+  429: "Too Many Requests", 500: "Internal Server Error", 503: "Service Unavailable"
+};
+
+export class ApiError extends Error {
+  readonly code: string;
+  readonly requestId?: string;
+
+  constructor(status: number, requestId?: string) {
+    super(reasons[status] ?? "Request unavailable");
+    this.code = this.message.toUpperCase().replaceAll(" ", "_");
+    this.requestId = requestId;
+  }
+}
+
+async function failure(response: Response) {
+  // A proxy may return HTML or diagnostic details. Only trust a validated reference.
+  const result = errorSchema.safeParse(await response.json().catch(() => null));
+  const ErrorType = response.status === 409 ? Conflict : ApiError;
+  return new ErrorType(response.status, result.data?.requestId);
+}
+
+export class Conflict extends ApiError {}
 export class Expired extends Error {}
 export class InvalidCredentials extends Error {}
 
@@ -14,8 +39,8 @@ function post(action: string, body: object) {
 }
 
 async function tokens(response: Response): Promise<SessionDto> {
-  if (!response.ok) throw new Error("Authentication unavailable");
-  const pair = await response.json();
+  if (!response.ok) throw await failure(response);
+  const pair = await response.json().catch(() => null);
   if (typeof pair?.accessToken !== "string" || !pair.accessToken ||
       typeof pair.refreshToken !== "string" || !/^[a-f0-9]{64}$/.test(pair.refreshToken))
     throw new Error("Invalid session response");
@@ -48,7 +73,6 @@ export class WebSession {
 
   static async register(input: { name: string; email: string; password: string }) {
     const response = await post("register", input);
-    if (response.status === 409) throw new Conflict();
     const session = new WebSession();
     session.save(await tokens(response));
     return session;
@@ -103,6 +127,10 @@ export class WebSession {
 
   dashboard() { return this.request<DashboardDto>("/dashboard"); }
 
+  async plan(day: string, change?: DailyPlan) {
+    return dailyPlanSchema.parse(await this.request("/plans/" + encodeURIComponent(day), change));
+  }
+
   reflection(draft?: ReflectionDraft) {
     return this.request<ReflectionDraft>("/reflection", draft);
   }
@@ -155,8 +183,8 @@ export class WebSession {
       void this.logout();
       throw new Expired();
     }
-    if (response.status === 409) throw new Conflict();
-    if (!response.ok) throw new Error("Request unavailable");
-    return response.json();
+    if (!response.ok) throw await failure(response);
+    if (!response.headers.get("content-type")?.includes("application/json")) throw new ApiError(502);
+    return response.json().catch(() => { throw new ApiError(502); });
   }
 }
