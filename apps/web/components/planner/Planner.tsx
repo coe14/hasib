@@ -23,7 +23,7 @@ function Schedule({ locale, owner, session, expire, day, change }: Props & {
     setEditing(item);
     plan.clearError();
   }
-  return <Card id="planner" className="planner" tabIndex={-1}>
+  return <Card id="planner" className="planner" tabIndex={-1} aria-label={copy(locale, "planner")}>
     <fieldset disabled={plan.saving} aria-busy={plan.saving || plan.loading}>
       <div className="row">
         <div><Eyebrow>{copy(locale, "planner")}</Eyebrow><h2>{copy(locale, "timeBlocks")}</h2></div>
@@ -34,8 +34,8 @@ function Schedule({ locale, owner, session, expire, day, change }: Props & {
         edit();
         plan.reload();
       }} /> : plan.loading ? <p role="status">{copy(locale, "sync")}</p> : <>
-        <BlockForm key={editing?.id ?? "new"} item={editing} locale={locale} save={plan.save} cancel={() => edit()} />
-        {plan.error && <p role="alert">{copy(locale, plan.error)}</p>}
+        <BlockForm error={plan.error} clearError={plan.clearError} key={editing?.id ?? "new"} item={editing} locale={locale} save={plan.save} cancel={() => edit()} />
+        {plan.error && <p id="block-error" role="alert">{copy(locale, plan.error)}</p>}
         {plan.warning && <p role="alert">{copy(locale, "failedPlan")}</p>}
         <Timeline blocks={plan.blocks} locale={locale} edit={edit} remove={item => {
           if (editing?.id === item.id) edit();
