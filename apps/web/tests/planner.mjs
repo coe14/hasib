@@ -18,6 +18,7 @@ export async function checkPlanner(page) {
   await form.locator("[name=end]").fill("08:20");
   await submit.click();
   await planner.locator("[role=alert]").waitFor();
+  assert.equal(await form.locator('input[aria-invalid="true"][aria-describedby="block-error"]').count(), 2);
   assert.equal(await rows.count(), 1);
   await rows.locator("button").first().click();
   await title.fill("Quiet walk");

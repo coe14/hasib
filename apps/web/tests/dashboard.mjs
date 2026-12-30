@@ -66,6 +66,8 @@ try {
     await page.fill(".add-item input", "  ");
     await page.click(".add-item button[type=submit]");
     await page.waitForSelector(".add-item [role=alert]");
+    assert.equal(await page.getAttribute(".add-item input", "aria-invalid"), "true");
+    assert.equal(await page.getAttribute(".add-item input", "aria-describedby"), await page.getAttribute(".add-item [role=alert]", "id"));
     await page.fill(".add-item input", title);
     await page.click(".add-item button[type=submit]");
     await row.locator(".add").click();
@@ -116,6 +118,7 @@ try {
     await page.locator(".focus button").last().click();
     assert.equal(await page.innerText(".timer"), "25:00");
     await page.waitForSelector("textarea:enabled");
+    assert.equal(await page.getAttribute("textarea", "aria-describedby"), await saved.getAttribute("id"));
     await page.fill("textarea", title);
     await page.reload();
     await page.waitForFunction(text => document.querySelector("textarea")?.value === text, title);
