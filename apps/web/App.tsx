@@ -1,3 +1,4 @@
+import { PointerFollower } from "./components/PointerFollower.js";
 import { copy } from "./lib/copy.js";
 import { Dashboard } from "./components/Dashboard.js";
 import { sample } from "./lib/sample.js";
@@ -111,6 +112,7 @@ function App() {
   const completionLabel = `${progress.completedTasks} / ${progress.totalTasks}`;
 
   return <>
+    <PointerFollower />
     <Header leavePreview={preview ? () => setPreview(false) : undefined}
       mode={preview ? "preview" : session && data ? "signed" : undefined} locale={locale} setLocale={setLocale}>
       {session && <Button onClick={logout}>{t("logout")}</Button>}
