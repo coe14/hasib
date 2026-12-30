@@ -26,6 +26,6 @@ export async function checkRegistration(page) {
   await page.reload();
   await page.waitForSelector(".completion-labels");
   await page.click("header button");
-  await page.waitForSelector(".sign-in");
+  await page.waitForSelector(".login");
   await page.selectOption("#locale", "en");
 }

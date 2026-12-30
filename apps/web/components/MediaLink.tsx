@@ -1,3 +1,4 @@
+import "./library.css";
 import type { Locale } from "@hasib/shared";
 import { mediaDestination } from "../lib/media.js";
 import { copy } from "../lib/copy.js";
@@ -9,7 +10,8 @@ export function MediaLink({ locale, card = false }: { locale: Locale; card?: boo
     aria-label={copy(locale, "openMedia")}>
     {card ? <>
       <strong>{copy(locale, "navSolar")}</strong>
-      <span>{copy(locale, "openMedia")}</span>
+      <span>{copy(locale, "mediaNote")}</span>
+      <u>{copy(locale, "openMedia")}</u>
     </> : copy(locale, "navSolar")}
   </a>;
 }

@@ -1,3 +1,4 @@
+import { ApiError } from "../lib/session.js";
 import { translate, type Locale } from "@hasib/shared";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -25,9 +26,10 @@ export function Empty({ locale }: { locale: Locale }) {
   return <p className="empty">{translate(locale, "empty")}</p>;
 }
 
-export function RequestError({ locale, retry }: { locale: Locale; retry: () => void }) {
+export function RequestError({ locale, retry, error }: { error?: unknown; locale: Locale; retry: () => void }) {
   return <div role="alert">
     <p>{translate(locale, "failed")}</p>
+    {error instanceof ApiError && error.requestId && <p><bdi dir="ltr">{error.code} · {error.requestId}</bdi></p>}
     <Button onClick={retry}>{translate(locale, "refresh")}</Button>
   </div>;
 }

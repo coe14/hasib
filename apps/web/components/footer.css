@@ -1,28 +1,28 @@
 .editorial {
-  background: #efe9db;
-  border-block-start: 1px solid #d6cab3;
-  color: #39291e;
+  background: var(--surface);
+  border-block-start: 1px solid var(--line);
+  color: var(--ink);
   padding-block: clamp(1.6rem, 4vw, 3rem) 1.5rem;
   overflow-wrap: anywhere;
 }
 .editorial a, .editorial summary, .editorial .register {
-  color: #65452e;
+  color: var(--ink);
   font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: #b39066;
+  text-decoration-color: var(--accent);
   text-underline-offset: .3em;
   cursor: pointer;
 }
-.editorial :is(a, summary, .register):hover { color: var(--forest); }
-.editorial :focus-visible { outline-color: var(--sage); }
-.footer-tools { align-items: start; font-size: .95rem; padding-block-start: 1rem; border-block-start: 1px solid #cdbda6; }
+.editorial :is(a, summary, .register):hover { color: var(--muted); }
+.editorial :focus-visible { outline-color: var(--muted); }
+.footer-tools { align-items: start; font-size: .95rem; padding-block-start: 1rem; border-block-start: 1px solid var(--line); }
 .footer-tools summary { padding-block: .65rem; }
 .footer-tools details { max-width: 68ch; }
-.footer-tools details p { margin-block: .5rem; line-height: 1.7; padding-inline-start: 1rem; border-inline-start: 2px solid #b39066; }
+.footer-tools details p { margin-block: .5rem; line-height: 1.7; padding-inline-start: 1rem; border-inline-start: 2px solid var(--accent); }
 .colophon {
   margin-block-start: 1rem;
   padding-block-start: 1.2rem;
-  border-block-start: 1px solid #cdbda6;
+  border-block-start: 1px solid var(--line);
   font-size: .875rem;
 }
 .contact {
@@ -32,9 +32,9 @@
   gap: 1.25rem 3rem;
   margin-block-end: 1.25rem;
 }
-.contact h2 { color: var(--forest); font-size: clamp(1.5rem, 3vw, 2rem); }
+.contact h2 { color: var(--ink); font-size: clamp(1.5rem, 3vw, 2rem); }
 .contact p { max-width: 54ch; margin-block-start: .65rem; }
-.credit { color: #65452e; font-size: .9rem; }
+.credit { color: var(--ink); font-size: .9rem; }
 .contact address { font-style: normal; }
 .contact address a { display: inline-block; padding-block: .6rem; }
 .contact address .row { justify-content: start; }

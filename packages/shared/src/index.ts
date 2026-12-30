@@ -19,8 +19,7 @@ export const draftSchema = z.object({
   content: z.string().max(20000), revision: z.number().int().min(0).max(2147483646)
 }).strict();
 export type ReflectionDraft = z.infer<typeof draftSchema>;
-export const errorSchema = z.object({ code: z.string(), message: z.string(), requestId: z.string().uuid() });
-export type ApiFailure = z.infer<typeof errorSchema>;
+export * from "./contracts.js";
 export const refreshSchema = z.object({ refreshToken: z.string().regex(/^[0-9a-f]{64}$/) });
 export const rewardCreateSchema = z.object({
   taskId: z.string().min(1).max(128)

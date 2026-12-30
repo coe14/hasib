@@ -2,17 +2,13 @@
 import { execFileSync, spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer as http } from "node:http";
-import { createServer as https } from "node:https";
-import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { resolve } from "node:path";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import express from "express";
 import { createApp } from "../src/app.js";
 
-const check = process.argv.includes("--check-https");
 const preview = process.argv.includes("--preview-web");
 const web = process.argv.includes("--check-web");
 const host = "127.0.0.1";
@@ -26,7 +22,7 @@ async function main(locale?: string) {
   if (!["localhost", host, "[::1]"].includes(url.hostname) || url.pathname !== "/hasib" ||
       url.searchParams.has("host") || process.env.NODE_ENV === "production")
     throw new Error("Expected local development database hasib");
-  const password = check || web ? randomBytes(24).toString("hex") : process.env.HASIB_DEVICE_PASSWORD;
+  const password = web ? randomBytes(24).toString("hex") : process.env.HASIB_DEVICE_PASSWORD;
   if (!password || password.length < 14 || bcrypt.truncates(password))
     throw new Error("Set a disposable HASIB_DEVICE_PASSWORD in the ignored root .env (14+ characters, max 72 bytes).");
 
@@ -37,7 +33,6 @@ async function main(locale?: string) {
   process.env.WEB_ORIGIN = "http://localhost:5173";
   const app = createApp(db);
   let created = false;
-  let temp: string | undefined;
   let server: ReturnType<typeof http> | undefined;
   try {
     await db.$executeRawUnsafe('CREATE SCHEMA "' + schema + '"');
@@ -73,32 +68,6 @@ async function main(locale?: string) {
       });
       const [status] = await once(child, "exit");
       if (status !== 0) process.exitCode = 1;
-    } else if (check) {
-      temp = mkdtempSync(join(tmpdir(), "hasib-tls-"));
-      const cert = join(temp, "cert.pem");
-      const key = join(temp, "key.pem");
-      const config = join(temp, "openssl.cnf");
-      writeFileSync(config, "[req]\nprompt=no\ndistinguished_name=dn\n[dn]\nCN=localhost\n");
-      execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1",
-        "-config", config, "-addext", "subjectAltName=IP:127.0.0.1", "-keyout", key, "-out", cert],
-        { env: { ...process.env, OPENSSL_CONF: config, MSYS2_ARG_CONV_EXCL: "*" }, stdio: "pipe", timeout: 30000 });
-      server = https({ cert: readFileSync(cert), key: readFileSync(key) }, app);
-      server.listen(0, host);
-      await once(server, "listening");
-      const address = server.address();
-      if (!address || typeof address === "string") throw new Error("Missing port");
-      // Keep API and database credentials out of the mobile test process.
-      const mobileEnv = { ...process.env };
-      for (const key of Object.keys(mobileEnv)) {
-        if (/PASSWORD|SECRET|TOKEN|DATABASE_URL|NODE_TLS_REJECT_UNAUTHORIZED/i.test(key)) delete mobileEnv[key];
-      }
-      const child = spawn(process.execPath, ["node_modules/vitest/vitest.mjs", "run", "tests/https.test.ts"], {
-        cwd: resolve("../mobile"), stdio: "inherit", windowsHide: true,
-        env: { ...mobileEnv, NODE_EXTRA_CA_CERTS: cert, HASIB_HTTPS_CHECK: "1",
-          HASIB_DEVICE_PASSWORD: password, EXPO_PUBLIC_API_URL: "https://" + host + ":" + address.port + "/api" }
-      });
-      const [status] = await once(child, "exit");
-      if (status !== 0) process.exitCode = 1;
     } else {
       server = http(preview ? express().use(express.static(resolve("../web/dist"))).use(app) : app);
       server.listen(port, host);
@@ -111,7 +80,6 @@ async function main(locale?: string) {
     }
   } finally {
     if (server?.listening) await new Promise<void>(done => server!.close(() => done()));
-    if (temp) rmSync(temp, { recursive: true, force: true });
     try {
       if (created) await db.$executeRawUnsafe('DROP SCHEMA "' + schema + '" CASCADE');
     } finally {
@@ -132,6 +100,6 @@ async function run() {
 run().catch(error => {
   const message = error instanceof Error ? error.message : "";
   console.error(message.startsWith("Set a disposable") ? message :
-    "Device API failed. Check local PostgreSQL, generated Prisma Client, the selected port and OpenSSL for TLS checks.");
+    "Device API failed. Check local PostgreSQL, generated Prisma Client, and the selected port.");
   process.exitCode = 1;
 });

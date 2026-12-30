@@ -1,0 +1,16 @@
+.media-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  border-radius: 1.5rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  color: var(--canvas);
+  background: var(--ink);
+  text-decoration: none;
+}
+.media-card strong { color: var(--accent); font: 500 1.65rem var(--display); }
+.media-card span { max-inline-size: 44ch; }
+.media-card u { text-underline-offset: .3em; }
+.media-card:hover u { color: var(--accent); }

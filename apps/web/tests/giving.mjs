@@ -10,7 +10,9 @@ export async function checkGiving(page, lang) {
   const form = log.locator(".receipt-form");
   await form.locator("input").fill("http://example.invalid/proof");
   await form.locator("button").click();
-  await form.locator("[role=alert]").waitFor();
+  const alert = form.locator("[role=alert]");
+  await alert.waitFor();
+  assert.equal(await form.locator("input").getAttribute("aria-describedby"), await alert.getAttribute("id"));
   const url = "https://example.invalid/proof/" + category;
   await form.locator("input").fill(url);
   await form.locator("button").click();

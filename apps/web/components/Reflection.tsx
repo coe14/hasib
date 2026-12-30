@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useId, useEffect, useRef, useState } from "react";
 import { draftSchema, translate, type Locale, type ReflectionDraft } from "@hasib/shared";
 import { Conflict, Expired, type WebSession } from "../lib/session.js";
 
@@ -7,6 +7,7 @@ type State = "sync" | "saving" | "pending" | "saved" | "draftConflict";
 export function Reflection({ session, userId, locale, expire }: {
   session: WebSession; userId: string; locale: Locale; expire: () => void;
 }) {
+  const statusId = useId();
   const key = "hasib.draft." + userId;
   const t = (name: string) => translate(locale, name);
   const [draft, setDraft] = useState<ReflectionDraft>();
@@ -99,12 +100,12 @@ export function Reflection({ session, userId, locale, expire }: {
 
   return <div className="reflection">
     <label>{t("reflection")}
-      <textarea dir="auto" rows={6} maxLength={20000} disabled={!draft}
+      <textarea aria-describedby={statusId} dir="auto" rows={6} maxLength={20000} disabled={!draft}
         readOnly={state === "draftConflict" || state === "sync"}
         value={draft?.content ?? ""}
         onChange={event => draft && remember({ ...draft, content: event.target.value })} />
     </label>
-    <small role="status">{t(state === "pending" ? "syncPending" : state)}</small>
+    <small id={statusId} role="status">{t(state === "pending" ? "syncPending" : state)}</small>
     {(state === "pending" || state === "draftConflict") &&
       <button onClick={retry}>{t(state === "pending" ? "refresh" : "latest")}</button>}
   </div>;

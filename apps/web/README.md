@@ -3,13 +3,34 @@
 ## Editorial entry
 
 Sign in focuses the email field. Sample preview opens the sample dashboard.
-The two illustrated notes use localized intention and focus prompts. At widths
-below 960px they move below the actions. Arabic mirrors their positions.
+The intention and focus cards sit below the actions and mirror their order
+in Arabic. The header and footer share the original PNG at
+`apps/web/public/brand/hasib-logo-ar.png`. The text wordmark appears only
+if the browser cannot load the image.
 Reminders stay opt-in and the footer keeps registration and privacy available.
 
-The header and library card share the same SolarMedia destination check.
-Both disappear when the production URL is missing or invalid. Both open a
-separate origin in a new tab without passing the account URL or opener.
+## Using the dashboard
+
+Overview shows the server’s weighted completion percentage and the number of
+completed tasks. These can differ when tasks have different weights or an
+excused status. In Goals, create a goal and add a task beneath it. Changing a
+task updates its row immediately. The server confirms progress and eligibility
+for Undo. If a request fails, refresh the task state before trying again.
+
+In Planner, choose a date, title and two times within that day. Adjacent periods
+are allowed. Split overnight plans into separate days. You can restore the most
+recent removal until you switch days or reload. Signed-in schedules are stored in PostgreSQL per account and calendar date.
+Sample plans stay in the current tab. Pre-upgrade tab-only blocks are not uploaded.
+If another tab edits the same day, refresh and reapply your change.
+Switching dates affects the schedule only. Reflections use a single synced draft.
+
+## SolarMedia
+
+Run `pnpm --filter solar-media dev --host 127.0.0.1 --port 5187 --strictPort`
+separately. Local dashboards open this library in a new tab. For a hosted
+build set `VITE_SOLAR_MEDIA_URL` to a separate HTTPS origin without credentials,
+query parameters or fragments. The dashboard hides the link if the destination
+is absent or unsafe. No HASIB sign-in or API connection is needed by the player.
 
 ## Local preview
 
@@ -25,15 +46,22 @@ Create account in the footer. Stopping this launcher normally discards its test 
 If port 5174 is occupied, set `HASIB_PREVIEW_PORT` to another local port before starting the launcher. Use a deployed API and managed database for records that need to survive server restarts.
 
 For development with an existing API at 127.0.0.1 on port 3000, run
-`pnpm --filter @hasib/web dev`. Production requires a same-origin /api reverse proxy.
+`pnpm --filter @hasib/web dev`. In production, run `pnpm exec prisma migrate deploy` on the target database and
+deploy the regenerated API before the web bundle. Route /api/ to Express before
+the SPA fallback. Preserve the path, query, Authorization and Idempotency-Key
+headers and pass through the status, JSON error body and X-Request-Id.
+Disable shared caching for API requests. A minimal nginx location is
 
-## SolarMedia
+```nginx
+location ^~ /api/ {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_cache off;
+    proxy_intercept_errors off;
+}
+```
 
-Start the independent library in another terminal with
-`pnpm --filter solar-media dev --host 127.0.0.1 --port 5187 --strictPort`.
-For a hosted build set the public build variable `VITE_SOLAR_MEDIA_URL` to the separate
-HTTPS library origin. The media link stays hidden on hosted sites until a separate origin is configured. No access token, account identifier or private URL parameter belongs
-in this value. SolarMedia manages its own preferences and media library.
+Check /api/health returns JSON and /api/dashboard without authorization returns
+401 with code, message and requestId. Neither should serve index.html.
 
 ## Control of personal records
 

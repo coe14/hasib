@@ -93,10 +93,8 @@ apps/api: Express REST API, Prisma schema/migrations/seed, auth and domain route
 apps/web: Vite React dashboard MVP. API calls are isolated in a small client layer for later TanStack Query adoption.
 
 •
-apps/mobile: reserved Expo + React Native TypeScript shell, sharing the API contract and locale keys.
 
 •
 packages/shared: locale keys, fallback helpers, API DTOs, enums, and cross-platform constants.
 
 The API is deliberately decoupled from the UI through JSON DTOs. Refresh tokens are hashed at rest. Audit logs are append-only by route convention and database permissions can be tightened in production. Prisma models carry relations and uniqueness; raw migration SQL adds CHECK constraints not expressible in the Prisma schema.
-

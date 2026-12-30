@@ -1,34 +1,33 @@
-.registration {
+:is(.registration, .sign-in) {
   width: min(28rem,92vw);
   max-height: 90dvh;
   padding: clamp(1rem,4vw,2rem);
   border: 1px solid var(--line);
   border-radius: 1.4rem;
-  background: #fffefa;
-  color: var(--forest);
+  background: var(--canvas);
+  color: var(--ink);
 }
-.registration::backdrop { background: #10251f88; }
+:is(.registration, .sign-in)::backdrop { background: #14213D88; }
 .registration fieldset { border: 0; min-width: 0; padding: 0; margin: 1rem 0 0; display: grid; gap: .75rem; }
 .registration input {
   display: block;
   width: 100%;
-  background: var(--ivory);
-  color: var(--forest);
-  border: 1px solid var(--sage);
+  background: var(--canvas);
+  color: var(--ink);
+  border: 1px solid var(--muted);
   padding: .7rem;
   border-radius: .6rem;
   font: inherit;
 }
-.registration button[type=submit] { background: var(--forest); color: var(--ivory); }
-.registration [role=alert] { color: #823a24; }
+.registration [role=alert] { color: var(--error); }
 
 .editorial button.register {
   min-block-size: 44px;
   padding-inline: 1.25rem;
-  border: 1px solid var(--sage);
+  border: 1px solid var(--muted);
   border-radius: 2rem;
-  color: var(--forest);
+  color: var(--ink);
   text-decoration: none;
 }
-.editorial button.register:hover { background: var(--ivory); }
-.registration :focus-visible { outline-color: var(--sage); }
+.editorial button.register:hover { background: var(--canvas); }
+.registration :focus-visible { outline-color: var(--muted); }

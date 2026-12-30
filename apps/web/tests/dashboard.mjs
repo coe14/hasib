@@ -1,3 +1,4 @@
+import { checkPlanner } from "./planner.mjs";
 import { checkGiving } from "./giving.mjs";
 import { checkReminders } from "./reminders.mjs";
 import { checkRegistration } from "./register.mjs";
@@ -23,13 +24,23 @@ try {
   page.on("response", response => { if (response.status() === 429) errors.push("Rate limit reached"); });
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(server.resolvedUrls.local[0]);
+  const origin = new URL(page.url()).origin;
+  const denied = await page.request.get(origin + "/api/dashboard");
+  assert.equal(denied.status(), 401);
+  const requestId = denied.headers()["x-request-id"];
+  assert.match(requestId, /^[a-f0-9-]{36}$/);
+  assert.deepEqual(await denied.json(), { code: "UNAUTHORIZED", message: "Unauthorized", requestId });
   await checkEntry(page);
   await checkRegistration(page);
+  await page.click(".login");
   await page.fill("[name=email]", "device@example.invalid");
   await page.fill("[name=password]", password);
-  await page.click("button[type=submit]");
+  await page.click(".sign-in button[type=submit]");
   await page.waitForSelector(".completion-labels");
+  const refresh = page.waitForResponse(r => r.url() === origin + "/api/auth/refresh");
   await page.reload();
+  assert.equal((await refresh).status(), 200);
+  await page.waitForSelector(".completion-labels");
   const goal = page.locator(".goal").filter({ hasText: "Reading" });
   const timer = page.locator(".focus button").first();
   const saved = page.locator(".reflection small");
@@ -45,6 +56,7 @@ try {
     await page.waitForSelector("textarea:enabled");
     assert.equal(await page.locator(".reminders").count(), 1);
     await checkNavigation(page);
+    await checkPlanner(page);
     await checkReminders(page);
     await checkGiving(page, lang);
     assert.equal(await timer.innerText(), start);
@@ -54,6 +66,8 @@ try {
     await page.fill(".add-item input", "  ");
     await page.click(".add-item button[type=submit]");
     await page.waitForSelector(".add-item [role=alert]");
+    assert.equal(await page.getAttribute(".add-item input", "aria-invalid"), "true");
+    assert.equal(await page.getAttribute(".add-item input", "aria-describedby"), await page.getAttribute(".add-item [role=alert]", "id"));
     await page.fill(".add-item input", title);
     await page.click(".add-item button[type=submit]");
     await row.locator(".add").click();
@@ -61,6 +75,21 @@ try {
     await row.locator("button[type=submit]").click();
     await row.locator(".habit button").waitFor();
     await page.reload();
+    // Fail the first request before it reaches PostgreSQL. A refresh must restore the open row.
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    await page.route("**/api/rewards/ledger", async route => {
+      assert.deepEqual(Object.keys(route.request().postDataJSON()), ["taskId"]);
+      assert(route.request().headers()["idempotency-key"]);
+      await gate;
+      await route.abort();
+    }, { times: 1 });
+    await row.locator(".habit button").click();
+    try {
+      await row.locator('[aria-busy=true] .done').waitFor();
+      assert.equal(await row.locator("progress").evaluate(el => el.value), 0);
+    } finally { release(); }
+    await page.locator("#goals [role=alert] button").click();
     await row.locator(".habit button").click();
     total++;
     await page.waitForFunction(n => document.querySelector(".completion-labels bdi")?.textContent === "1 / " + n, total);
@@ -72,7 +101,9 @@ try {
     }));
     const [a,b] = labels;
     assert(a.right <= b.left || b.right <= a.left || a.bottom <= b.top);
-    await row.locator(".habit button").click();
+    await page.locator(".task-filter button").last().click();
+    assert.equal(await row.locator(".done").count(), 1);
+    await page.locator(".quick-undo").click();
     await page.waitForFunction(n => document.querySelector(".completion-labels bdi")?.textContent === "0 / " + n, total);
     assert.equal(await row.locator("progress").evaluate(el => el.value), 0);
     await timer.click();
@@ -87,6 +118,7 @@ try {
     await page.locator(".focus button").last().click();
     assert.equal(await page.innerText(".timer"), "25:00");
     await page.waitForSelector("textarea:enabled");
+    assert.equal(await page.getAttribute("textarea", "aria-describedby"), await saved.getAttribute("id"));
     await page.fill("textarea", title);
     await page.reload();
     await page.waitForFunction(text => document.querySelector("textarea")?.value === text, title);
@@ -106,7 +138,8 @@ try {
   await page.click("header button");
   assert.equal((await logout).status(), 204);
   await page.reload();
-  await page.waitForSelector("[name=email]");
+  await page.waitForSelector(".login");
+  assert.equal(await page.locator("[name=email]").count(), 0);
   assert.equal(await page.locator(".completion-labels").count(), 0);
   assert.equal(await page.locator(".giving").count(), 0);
   assert.deepEqual(errors, []);

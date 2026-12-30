@@ -50,6 +50,7 @@ model User {
   locale          String          @default("en")
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
+  plans           DailyPlan[]
   draft           ReflectionDraft?
   refreshTokens   RefreshToken[]
   goals           Goal[]
@@ -235,4 +236,14 @@ model ReflectionDraft {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   content String
   revision Int
+}
+
+model DailyPlan {
+  userId   String
+  day      String
+  blocks   Json
+  revision Int
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
 }
