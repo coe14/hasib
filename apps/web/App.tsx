@@ -1,3 +1,4 @@
+import { GrowthPath } from "./components/GrowthPath.js";
 import { PointerFollower } from "./components/PointerFollower.js";
 import { copy } from "./lib/copy.js";
 import { Dashboard } from "./components/Dashboard.js";
@@ -141,6 +142,7 @@ function App() {
       {!session && !preview ? (
         <>
         <Starter locale={locale} signIn={() => setSigningIn(true)} preview={() => setPreview(true)} />
+        <GrowthPath locale={locale} />
         <HomeCards locale={locale} preview={() => setPreview(true)} />
         <div className="entry-tools">
           <Reminders owner="sample" locale={locale} />
