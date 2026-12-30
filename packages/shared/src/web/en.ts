@@ -20,8 +20,6 @@ export const en = {
   "purposeBody": "Manage your time, pursue meaningful goals, and turn your intentions into consistent actions.",
   "growthTitle": "Reflect and grow",
   "growthBody": "Learn from your mistakes, improve your character, and take a better step each day.",
-  "hero": "Begin with intention.",
-  "lead": "Choose one task. Make time to reflect.",
   "quoteAccount": "Account for yourselves before you are accounted for.",
   "quoteTomorrow": "O you who believe, fear Allah and let every soul look to what it has put forth for tomorrow.",
   "quotePurify": "He has succeeded who purifies it, and he has failed who buries it.",

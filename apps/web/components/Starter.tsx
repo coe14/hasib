@@ -1,3 +1,4 @@
+import { QuoteCarousel } from "./QuoteCarousel.js";
 import type { Locale } from "@hasib/shared";
 import { copy } from "../lib/copy.js";
 import { LineIcon } from "./LineIcon.js";
@@ -5,9 +6,7 @@ import "./starter.css";
 
 export function Starter({ locale, preview, signIn }: { locale: Locale; preview: () => void; signIn: () => void }) {
   return <section className="starter" aria-labelledby="welcome">
-    <div className="welcome-copy">
-      <h1 id="welcome">{copy(locale, "hero")}</h1>
-      <p>{copy(locale, "lead")}</p>
+    <QuoteCarousel locale={locale}>
       <div className="actions">
         <button className="login" type="button" aria-haspopup="dialog" onClick={signIn}>
           {copy(locale, "login")} <LineIcon name="enter" size={20} />
@@ -16,7 +15,7 @@ export function Starter({ locale, preview, signIn }: { locale: Locale; preview: 
           <LineIcon name="preview" size={20} /> {copy(locale, "sample")}
         </button>
       </div>
-    </div>
+    </QuoteCarousel>
     <aside className="thought intention-note">
       <LineIcon name="sunrise" size={35} />
       <strong>{copy(locale, "intention")}</strong>

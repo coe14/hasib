@@ -21,7 +21,7 @@
   gap: clamp(2rem, 4vw, 3rem) 1rem;
   padding-block: clamp(2rem, 4vw, 3.5rem) clamp(1.5rem, 3vw, 2.5rem);
 }
-.welcome-copy { grid-column: 1 / -1; }
+.welcome-copy { grid-column: 1 / -1; width: min(100%, 60rem); min-width: 0; }
 .welcome-copy :is(h1, p) {
   color: var(--ink);
   text-shadow: 0 1px 5px #FFFFFFCC;
@@ -30,10 +30,11 @@
   box-shadow: 0 4px 16px #14213D14, inset 0 0 0 1px var(--canvas);
 }
 .starter h1 {
-  font-weight: 550;
-  max-inline-size: 22ch;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  font-weight: 500;
   margin: 0 auto;
-  font-size: clamp(2.6rem, 6vw, 5.5rem);
+  font-size: clamp(1.4rem, 3.4vw, 3.25rem);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -41,13 +42,13 @@
   content: "";
   display: block;
   inline-size: clamp(4rem, 8vw, 7rem);
-  block-size: 3px;
-  margin: 1.25rem auto;
+  block-size: 2px;
+  margin: 1rem auto;
   background: var(--accent);
   box-shadow: 0 1px 2px #14213D52;
   border-radius: var(--pill-radius);
 }
-.starter h1:lang(en) { line-height: 1.08; letter-spacing: -.035em; }
+.starter h1:lang(en) { line-height: 1.18; letter-spacing: -.02em; }
 .welcome-copy p {
   max-inline-size: 54ch;
   margin-inline: auto;
@@ -63,7 +64,7 @@
   flex-wrap: wrap;
   inline-size: fit-content;
   max-inline-size: 100%;
-  margin: 2rem auto 0;
+  margin: 1rem auto 0;
   padding: .35rem;
   border: 1px solid var(--line);
   border-radius: var(--pill-radius);
@@ -125,8 +126,41 @@
   .thought { display: grid; grid-template-columns: auto 1fr; column-gap: 1rem; align-content: center; }
   .thought svg { grid-row: span 2; margin: 0; align-self: center; }
 }
-.welcome-copy h1:is(:lang(ar), :lang(am)) {
-  max-inline-size: 25ch;
-  line-height: 1.35;
-  letter-spacing: normal;
+.welcome-copy h1:lang(am) {
+  font-family: var(--sans);
+  font-size: clamp(1.3rem, 3vw, 2.7rem);
+  line-height: 1.55;
 }
+.welcome-copy h1:lang(ar) { line-height: 1.75; }
+:is(#welcome, .quote-source) span {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+:is(#welcome, .quote-source) span[aria-hidden="true"] { opacity: 0; visibility: hidden; }
+.quote-tools p { display: grid; font-size: .94rem; }
+.quote-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: .5rem;
+}
+.quote-controls button {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  min-height: 44px;
+  padding: 0 .5rem;
+}
+.quote-controls button[aria-controls] { width: 2rem; }
+.quote-controls button[aria-controls]::before {
+  content: "";
+  width: .5rem;
+  height: .5rem;
+  border-radius: var(--pill-radius);
+  border: 1px solid var(--ink);
+  background: var(--canvas);
+}
+.quote-controls button[aria-current]::before { width: 1.35rem; background: var(--ink); }
+.quote-controls button:hover { background: var(--surface); }
+.quote-toggle { text-decoration: underline; text-underline-offset: .2rem; }
