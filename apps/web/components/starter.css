@@ -6,10 +6,11 @@
   /* Keep the center light for copy and tint only the photograph. */
   background-color: var(--canvas);
   background-image:
-    radial-gradient(ellipse at 50% 38%, #FFFFFFFA 12%, #F0F4F8D9 100%),
+    linear-gradient(var(--canvas), transparent 8%, transparent 88%, var(--canvas)),
+    radial-gradient(ellipse at 50% 35%, rgb(255 255 255 / 65%) 28%, rgb(240 244 248 / 48%)),
     linear-gradient(var(--ink), var(--ink)),
     url("/brand/tree-path.jpg");
-  background-blend-mode: normal, color, normal;
+  background-blend-mode: normal, normal, color, normal;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
