@@ -14,7 +14,7 @@
   background-position: center;
   background-repeat: no-repeat;
   background-attachment: scroll;
-  border-radius: clamp(1.25rem, 3vw, 2rem);
+  padding-inline: max(4%, (100% - 1180px) / 2);
   margin-block-start: clamp(.75rem, 1.5vw, 1.25rem);
   color: var(--ink);
   gap: clamp(2rem, 4vw, 3rem) 1rem;
