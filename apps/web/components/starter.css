@@ -137,6 +137,9 @@
   align-self: center;
 }
 :is(#welcome, .quote-source) span[aria-hidden="true"] { opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  :is(#welcome, .quote-source) span { transition: opacity 240ms ease-out, visibility 240ms; }
+}
 .quote-tools p { display: grid; font-size: .94rem; }
 .quote-controls {
   display: flex;
