@@ -25,7 +25,10 @@ export async function checkNavigation(page) {
     const target = page.locator("main #" + section);
     assert.equal(await target.count(), 1);
     const nav = sections.indexOf(section) < 3 ? "header nav" : ".dashboard-nav";
-    await page.click(nav + ' a[href="#' + section + '"]');
+    const jump = page.locator(nav + ' a[href="#' + section + '"]');
+    await jump.focus();
+    await page.keyboard.press("Enter");
+    await target.evaluate(el => el.ownerDocument.activeElement === el).then(focused => assert(focused, section));
     assert.equal(new URL(page.url()).hash, "#" + section);
     const active = section === "about" || section === "reminders" ? section : "dashboard";
     await page.locator('header nav [aria-current="location"][href="#' + active + '"]').waitFor();
@@ -220,8 +223,9 @@ export async function checkEntry(page) {
       await card.hover();
       assert.equal(await card.evaluate(el => getComputedStyle(el).transform), "none");
       assert.equal(await card.locator("svg").getAttribute("stroke-width"), "1.75");
-      await card.click();
-      await page.waitForSelector("#" + id);
+      await card.press("Enter");
+      await page.waitForSelector("#" + id + ":focus");
+      assert.equal(await page.getAttribute("#" + id, "aria-label"), await page.innerText('.dashboard-nav a[href="#' + id + '"]'));
       assert.equal(new URL(page.url()).hash, "#" + id);
       await page.click('header nav a[href="#home"]');
       await page.waitForSelector('header nav a[href="#home"][aria-current="location"]');
@@ -231,6 +235,10 @@ export async function checkEntry(page) {
     for (const width of [1366, 961, 960, 959, 768, 375, 320]) {
       await page.setViewportSize({ width, height: 820 });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      assert(await page.locator(".starter").evaluate(el => {
+        const rect = el.getBoundingClientRect();
+        return Math.abs(rect.left) < 1 && Math.abs(rect.right - document.documentElement.clientWidth) < 1;
+      }));
       const [reminder, progress] = await page.locator(".entry-tools > *").evaluateAll(nodes =>
         nodes.map(node => node.getBoundingClientRect().toJSON()));
       if (width >= 960) {
@@ -262,6 +270,15 @@ export async function checkEntry(page) {
   assert.equal(await page.innerText(".credit"), "Developed by Rehima Yesuf");
   assert.equal(await page.innerText(".colophon span:first-child"), "© 2026 HASIB");
   assert.equal(await page.innerText(".colophon span:last-child"), "Trust Allah. Strive. Reflect. Improve.");
+  await page.locator("header nav a[href='#home']").press("Enter");
+  await page.locator(".starter .preview").press("Enter");
+  await page.waitForSelector("#overview:focus");
+  await page.goBack();
+  await page.waitForSelector("#welcome");
+  await page.goForward();
+  await page.waitForSelector("#overview:focus");
+  await page.locator(".brand-header").press("Enter");
+  await page.waitForSelector("#welcome");
   await page.click(".starter .preview");
   await page.waitForSelector(".completion-labels");
   await checkNavigation(page);
