@@ -1,3 +1,4 @@
+import { checkQuotes } from "./quotes.mjs";
 import { checkPointer } from "./pointer.mjs";
 import assert from "node:assert/strict";
 
@@ -191,6 +192,7 @@ async function checkHeroBackground(page) {
 }
 
 export async function checkEntry(page) {
+  await checkQuotes(page);
   await checkPointer(page);
   await checkHeroBackground(page);
   await checkEntrance(page);
@@ -199,6 +201,10 @@ export async function checkEntry(page) {
     const dir = code === "ar" ? "rtl" : "ltr";
     await page.waitForSelector("html[lang=" + code + "][dir=" + dir + "]");
     await page.mouse.move(0, 0); // Measure the resting color after focus returns from the dialog.
+    const quotes = page.locator("#welcome span");
+    assert.equal(await quotes.count(), 5);
+    const script = { en: /[a-z]/i, am: /\p{Script=Ethiopic}/u, ar: /\p{Script=Arabic}/u }[code];
+    for (const text of await quotes.allTextContents()) assert.match(text, script);
     assert.equal(await page.locator(".starter .actions > *").count(), 2);
     await checkPalette(page);
     assert.deepEqual(await page.locator(".thought svg").evaluateAll(nodes =>
@@ -258,6 +264,10 @@ export async function checkEntry(page) {
         assert(path[i].top > path[i - 1].top);
         if (width <= 900) assert(path[i].top > path[i - 1].bottom);
         else assert(dir === "rtl" ? path[i].right < path[i - 1].left : path[i].left > path[i - 1].right);
+      }
+      for (const button of await page.locator(".quote-controls button").all()) {
+        await button.evaluate(el => el.click());
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       }
       const [reminder, progress] = await page.locator(".entry-tools > *").evaluateAll(nodes =>
         nodes.map(node => node.getBoundingClientRect().toJSON()));
