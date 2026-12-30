@@ -26,6 +26,17 @@
     height: 26px;
     border: 1px solid #14213D55;
     background: #D4B26F14;
+    transition: scale 220ms ease-out, background-color 220ms ease-out, border-color 220ms ease-out;
+  }
+  body:has(:where(a[href], button:enabled, summary, select:enabled, .card, .thought):hover)
+    .pointer-follower::before {
+    scale: 1.35;
+    border-color: var(--accent);
+    background: #D4B26F24;
+  }
+  body:has(:active) .pointer-follower::before {
+    scale: .9;
+    transition-duration: 100ms;
   }
   .pointer-follower::after {
     width: 5px;
