@@ -1,3 +1,4 @@
+import { checkPointer } from "./pointer.mjs";
 import assert from "node:assert/strict";
 
 export async function checkNavigation(page) {
@@ -190,6 +191,7 @@ async function checkHeroBackground(page) {
 }
 
 export async function checkEntry(page) {
+  await checkPointer(page);
   await checkHeroBackground(page);
   await checkEntrance(page);
   for (const code of ["am", "ar", "en"]) {
