@@ -13,6 +13,7 @@ function subscribeToLocation(update: () => void) {
 function primarySection() {
   const { hash } = window.location;
   if (hash === "#about" || hash === "#reminders" || hash === "#home") return hash;
+  if (hash === "#privacy") return "#about";
   return hash === "#signin" || !hash ? undefined : "#dashboard";
 }
 

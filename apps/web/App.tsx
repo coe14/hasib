@@ -19,6 +19,8 @@ function openDialog(node: HTMLDialogElement | null) {
   node?.showModal();
 }
 
+const sampleSections = new Set(["#overview", "#planner", "#goals", "#reflections", "#sadaqah"]);
+
 function App() {
   const [locale, setLocale] = useState<Locale>(() => {
     try { return locales.find(item => item === localStorage.getItem("hasib.locale")) ?? "en"; }
@@ -28,7 +30,7 @@ function App() {
   const [notice, setNotice] = useState<keyof typeof messages.en>();
   const [busy, setBusy] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
-  const [preview, setPreview] = useState(false);
+  const [preview, setPreview] = useState(() => !session && sampleSections.has(location.hash));
   const client = useQueryClient();
   const dashboard = useQuery({
     queryKey: ["dashboard"],
@@ -38,7 +40,27 @@ function App() {
   });
   const data = preview ? sample(locale) : dashboard.data;
 
+  // Fragment history also drives preview entry and exit via the brand and Back/Forward.
+  useEffect(() => {
+    if (session) return;
+    function syncPreview() {
+      if (!location.hash || location.hash === "#home") setPreview(false);
+      else if (sampleSections.has(location.hash)) setPreview(true);
+    }
+    window.addEventListener("hashchange", syncPreview);
+    return () => window.removeEventListener("hashchange", syncPreview);
+  }, [session]);
+
+  const boardReady = !!data;
+  useEffect(() => {
+    if (!boardReady || !(sampleSections.has(location.hash) || location.hash === "#dashboard")) return;
+    const section = document.getElementById(location.hash.slice(1));
+    section?.focus({ preventScroll: true });
+    section?.scrollIntoView();
+  }, [boardReady]);
+
   function resetSession() {
+    window.location.hash = "home";
     setSession(null);
     client.removeQueries({ queryKey: ["dashboard"] });
     client.removeQueries({ queryKey: ["donations"] });
@@ -69,6 +91,7 @@ function App() {
       const client = await WebSession.login(result.data.email, result.data.password);
       setSigningIn(false);
       setPreview(false);
+      window.location.hash = "dashboard";
       setSession(client);
     } catch (error) { setNotice(error instanceof InvalidCredentials ? "credentials" : "failed"); }
     finally { setBusy(false); }
@@ -115,7 +138,7 @@ function App() {
       {!signingIn && notice && <p role="alert">{t(notice)}</p>}
       {!session && !preview ? (
         <>
-        <Starter locale={locale} signIn={() => setSigningIn(true)} preview={() => { setPreview(true); window.scrollTo(0, 0); }} />
+        <Starter locale={locale} signIn={() => setSigningIn(true)} preview={() => setPreview(true)} />
         <HomeCards locale={locale} preview={() => setPreview(true)} />
         <div className="entry-tools">
           <Reminders owner="sample" locale={locale} />
@@ -141,6 +164,7 @@ function App() {
       {!session && <Register locale={locale} disabled={busy} signedIn={client => {
         setPreview(false);
         setNotice(undefined);
+        window.location.hash = "dashboard";
         setSession(client);
       }} />}
     </Footer>

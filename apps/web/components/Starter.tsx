@@ -12,7 +12,7 @@ export function Starter({ locale, preview, signIn }: { locale: Locale; preview: 
         <button className="login" type="button" aria-haspopup="dialog" onClick={signIn}>
           {copy(locale, "login")} <LineIcon name="enter" size={20} />
         </button>
-        <button className="preview" type="button" onClick={() => { window.location.hash = "dashboard"; preview(); }}>
+        <button className="preview" type="button" onClick={() => { window.location.hash = "overview"; preview(); }}>
           <LineIcon name="preview" size={20} /> {copy(locale, "sample")}
         </button>
       </div>
