@@ -16,7 +16,7 @@ export function Goals({ data, locale, session, actions, reload, expire }: {
 }) {
   const [filter, select] = useState<Filter>("allTasks");
   const props = { locale, expire, reload };
-  return <Card id="goals" tabIndex={-1}>
+  return <Card id="goals" aria-label={copy(locale, "goals")} tabIndex={-1}>
     <div className="row">
       <div>
         <Eyebrow>{copy(locale, "active")} · {data.goals.filter(goal => goal.status === "ACTIVE").length}</Eyebrow>

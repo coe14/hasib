@@ -7,7 +7,7 @@ import { Reflection } from "./Reflection.js";
 export function Journal({ locale, session, userId, expire }: {
   locale: Locale; session: WebSession | null; userId?: string; expire: () => void;
 }) {
-  return <Card id="reflections" tabIndex={-1}>
+  return <Card id="reflections" aria-label={copy(locale, "reflections")} tabIndex={-1}>
     <Eyebrow>{copy(locale, "reflections")}</Eyebrow>
     <h2>{copy(locale, "prompt")}</h2>
     {session && userId

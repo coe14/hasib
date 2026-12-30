@@ -12,7 +12,7 @@ export function Overview({ locale, data, actions }: {
   const { completedTasks, totalTasks, percentage } = data.progress;
   const undo = data.tasks?.find(item => item.id === actions.last && item.canUndo)
     ?? data.tasks?.find(item => item.canUndo);
-  return <div className="overview" id="overview" tabIndex={-1}>
+  return <div className="overview" id="overview" role="region" aria-label={copy(locale, "overview")} tabIndex={-1}>
     <Card className="intention">
       <Eyebrow>{copy(locale, "intention")}</Eyebrow>
       <h2>{copy(locale, "intentionText")}</h2>

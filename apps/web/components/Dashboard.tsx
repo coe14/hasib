@@ -39,7 +39,7 @@ export function Dashboard({ locale, data, session, reload, expire }: {
         <Journal locale={locale} userId={data.userId} session={session} expire={expire} />
       </div>
     </div>
-    <div id="sadaqah" tabIndex={-1}>
+    <div id="sadaqah" role="region" aria-label={copy(locale, "sadaqah")} tabIndex={-1}>
       {session && data.userId
         ? <Log owner={owner} session={session} locale={locale} refresh={() => reload().catch(() => undefined)} expire={expire} />
         : <GivingPreview locale={locale} />}
