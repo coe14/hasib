@@ -211,6 +211,18 @@ export async function checkEntry(page) {
       const label = await control.getAttribute("aria-label") || await control.innerText();
       assert(label.trim());
     }
+    const steps = page.locator(".growth-path li a");
+    assert.deepEqual(await steps.locator("bdi").allTextContents(), ["01", "02", "03"]);
+    for (const [index, id] of ["about", "planner", "reflections"].entries()) {
+      const link = steps.nth(index);
+      assert.equal(await link.getAttribute("href"), "#" + id);
+      await link.focus();
+      assert.equal(await link.evaluate(node => getComputedStyle(node).transform), "none");
+      await link.press("Enter");
+      await page.waitForSelector("#" + id + ":focus");
+      await page.locator('header nav a[href="#home"]').press("Enter");
+      await page.waitForSelector("#welcome");
+    }
     const about = page.locator("#about");
     assert.equal(await about.locator(".review-card .eyebrow").innerText().then(t => t.toLowerCase()),
       { en: "muhasabah", am: "ሙሐሰባ", ar: "المحاسبة" }[code]);
@@ -241,6 +253,12 @@ export async function checkEntry(page) {
         const rect = el.getBoundingClientRect();
         return Math.abs(rect.left) < 1 && Math.abs(rect.right - document.documentElement.clientWidth) < 1;
       }));
+      const path = await steps.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
+      for (let i = 1; i < path.length; i++) {
+        assert(path[i].top > path[i - 1].top);
+        if (width <= 900) assert(path[i].top > path[i - 1].bottom);
+        else assert(dir === "rtl" ? path[i].right < path[i - 1].left : path[i].left > path[i - 1].right);
+      }
       const [reminder, progress] = await page.locator(".entry-tools > *").evaluateAll(nodes =>
         nodes.map(node => node.getBoundingClientRect().toJSON()));
       if (width >= 960) {
