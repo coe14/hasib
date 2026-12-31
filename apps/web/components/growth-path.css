@@ -1,6 +1,5 @@
 .growth-path {
-  --step: 3.5rem;
-  --bridge: clamp(3rem, 7vw, 6rem);
+  --bridge: clamp(1.5rem, 3vw, 3rem);
   padding-block: clamp(3rem, 6vw, 5rem);
   text-align: center;
   color: var(--ink);
@@ -18,23 +17,17 @@
   list-style: none;
   text-align: start;
 }
-.growth-path li { position: relative; --tilt: -2deg; }
-.growth-path li:nth-child(2) {
-  --tilt: 2deg;
-  margin-block: var(--step);
-}
-.growth-path li:first-child { margin-block-end: calc(2 * var(--step)); }
-.growth-path li:last-child { margin-block-start: calc(2 * var(--step)); }
-.path-join {
+.growth-path li { position: relative; }
+.growth-path li:not(:last-child)::after {
+  content: "";
   position: absolute;
   inset-inline-start: 100%;
   top: 50%;
   width: var(--bridge);
-  height: var(--step);
-  color: var(--accent);
+  border-block-start: 2px dashed var(--accent);
   pointer-events: none;
 }
-.path-join:dir(rtl), .path-link:dir(rtl) svg { transform: scaleX(-1); }
+.path-link:dir(rtl) svg { transform: scaleX(-1); }
 .growth-path a {
   position: relative;
   z-index: 1;
@@ -62,22 +55,14 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .growth-path a { transition: transform 220ms ease-out, box-shadow 220ms ease-out; }
-  .growth-path a:is(:hover, :focus-visible) { transform: translateY(-4px) rotate(-1deg); }
-}
-@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
-  .growth-path a { transform: rotate(var(--tilt)); }
-  .growth-path a:is(:hover, :focus-visible) { transform: translateY(-5px); }
-}
-@media (prefers-reduced-motion: no-preference) {
+  .growth-path a:is(:hover, :focus-visible) { transform: translateY(-4px); }
   .growth-path a:active { transform: scale(.98); }
 }
 @media (max-width: 900px) {
   .growth-path ol { grid-template-columns: minmax(0, 1fr); max-width: 32rem; margin: 2rem auto 0; padding: 0; gap: 2rem; }
-  .growth-path ol li:is(:first-child, :nth-child(2), :last-child) { margin: 0; }
-  .path-join { display: none; }
   .growth-path li:not(:last-child)::after {
-    content: "";
-    position: absolute;
+    width: 0;
+    border-block-start: none;
     top: 100%;
     inset-inline-start: 50%;
     height: 2rem;
