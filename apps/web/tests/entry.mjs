@@ -49,9 +49,8 @@ export async function checkNavigation(page) {
     "mailto:rehimayesuf49@gmail.com", "https://github.com/coe14",
     "https://www.linkedin.com/in/rehima-yesuf", "https://t.me/Dvp_272022"
   ]);
-  assert.deepEqual(await page.locator(".maintainer address a").evaluateAll(
-    links => links.map(a => a.getAttribute("href"))), contacts);
-  assert.equal(await page.locator('.maintainer a[target="_blank"][rel="noopener noreferrer"]').count(), 3);
+  assert.equal(await page.locator("address").count(), 1);
+  assert.equal(await page.locator('footer address a[target="_blank"][rel="noopener noreferrer"]').count(), 3);
   await page.click("#privacy summary");
   assert(await page.isVisible("#privacy p"));
   await page.click("#privacy summary");
@@ -242,7 +241,7 @@ export async function checkEntry(page) {
     assert.equal(await about.locator(".review-card .eyebrow").innerText().then(t => t.toLowerCase()),
       { en: "muhasabah", am: "ሙሐሰባ", ar: "المحاسبة" }[code]);
     assert.match(await about.innerText(), { en: /barakah/, am: /በረካ/, ar: /البركة/ }[code]);
-    assert.match(await page.locator(".maintainer").innerText(),
+    assert.match(await page.locator("footer .credit").innerText(),
       { en: /Rehima Yesuf/, am: /ረሒማ የሱፍ/, ar: /رحيمة يوسف/ }[code]);
     assert.equal(await page.locator("#welcome, .growth-path").count(), 0);
     for (const width of [320, 768, 1366]) {
@@ -254,6 +253,12 @@ export async function checkEntry(page) {
     await page.click('header nav a[href="#home"]');
     await page.waitForSelector("#welcome");
     assert.equal(await page.locator(".starter .thought").count(), 2);
+    const footer = page.locator("footer.editorial");
+    assert.deepEqual(await footer.locator("nav a").evaluateAll(links => links.map(link => link.hash)),
+      ["#home", "#dashboard", "#reminders", "#about"]);
+    assert.equal(await footer.locator(".footer-brand h2").innerText(), "HASIB");
+    assert.equal(await footer.locator(".register").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(20, 33, 61)");
+    assert.match(await footer.locator(".colophon span:last-child").innerText(), script);
     const homeOnly = async () => {
       await page.waitForSelector("#welcome");
       assert.equal(await page.locator("#about, .review-card, #dashboard, #preview-title, #reminders, #progress, #overview, #planner, #goals, #reflections, #sadaqah").count(), 0);
@@ -287,6 +292,12 @@ export async function checkEntry(page) {
     for (const width of [1366, 961, 960, 959, 901, 900, 768, 375, 320]) {
       await page.setViewportSize({ width, height: 820 });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      assert(await footer.evaluate(el => el.scrollWidth <= el.clientWidth));
+      if (width === 1366) {
+        const [brand, address] = await footer.locator(".footer-brand, address").evaluateAll(nodes =>
+          nodes.map(node => node.getBoundingClientRect().toJSON()));
+        assert(dir === "rtl" ? brand.left > address.right : brand.right < address.left);
+      }
       await page.waitForFunction(() => {
         const hero = document.querySelector(".starter").getBoundingClientRect();
         const pill = document.querySelector(".masthead .wrap").getBoundingClientRect();
@@ -362,7 +373,7 @@ export async function checkEntry(page) {
     await dialog.waitFor({ state: "detached" });
     assert(await page.locator(".login").evaluate(el => el === document.activeElement));
   }
-  assert.equal(await page.innerText(".credit"), "Developed by Rehima Yesuf");
+  assert.equal(await page.innerText(".credit"), "Developed by Rehima Yesuf \u00b7 Focused contributions are welcome.");
   assert.equal(await page.innerText(".colophon span:first-child"), "© 2026 HASIB");
   assert.equal(await page.innerText(".colophon span:last-child"), "Trust Allah. Strive. Reflect. Improve.");
   await page.locator("header nav a[href='#home']").press("Enter");
