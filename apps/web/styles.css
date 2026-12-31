@@ -266,7 +266,7 @@ button, select { transition: background-color 200ms ease-out, color 200ms ease-o
   align-items: start;
 }
 #about { text-align: start; overflow-wrap: anywhere; }
-:is(#about, .maintainer) p:not(.eyebrow) { margin-block-start: .75rem; color: var(--muted); line-height: 1.7; max-inline-size: 64ch; }
+#about p:not(.eyebrow) { margin-block-start: .75rem; color: var(--muted); line-height: 1.7; max-inline-size: 64ch; }
 #about .eyebrow { color: var(--ink); }
 #about .eyebrow:is(:lang(ar), :lang(am)) { letter-spacing: normal; font-size: .95rem; }
 .review-card {
@@ -278,25 +278,6 @@ button, select { transition: background-color 200ms ease-out, color 200ms ease-o
 .review-card h3, #about p.review-prompt { font-size: 1.2rem; color: var(--ink); }
 .review-card .review-prompt { font-family: var(--display); }
 .review-prompt { border-block-start: 1px solid var(--line); padding-block-start: .85rem; }
-.maintainer {
-  overflow-wrap: anywhere;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem 2rem;
-  margin-block-start: 2rem;
-  border-block-start: 1px solid var(--line);
-  padding-block-start: 1.5rem;
-  font-size: .95rem;
-}
-.maintainer > div { flex: 1 1 30rem; }
-.maintainer address, .maintainer .row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .25rem 1rem;
-  font-style: normal;
-}
-.maintainer a { color: var(--ink); text-underline-offset: .25em; padding-block: .5rem; }
 @media (max-width: 760px) {
   .about-story { grid-template-columns: minmax(0, 1fr); }
 }

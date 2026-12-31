@@ -34,7 +34,6 @@
   /* Trim transparent padding while keeping the outer Arabic dots inside the ring. */
   transform: scale(1.23);
 }
-.brand-footer { --mark: 5rem; margin-block-end: 1.25rem; }
 .brand-link:focus-visible { outline: 3px solid var(--muted); outline-offset: 4px; }
 .brand-header:focus-visible { outline-color: var(--accent); }
 @media (max-width: 480px) {
