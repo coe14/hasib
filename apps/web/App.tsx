@@ -138,10 +138,11 @@ function App() {
       </dialog>
     )}
     <main className="wrap">
-      {!signingIn && notice && <p role="alert">{t(notice)}</p>}
+      {(session || preview) && !signingIn && notice && <p role="alert">{t(notice)}</p>}
       {!session && !preview ? (
         <>
-        <Starter locale={locale} signIn={() => setSigningIn(true)} preview={() => setPreview(true)} />
+        <Starter locale={locale} notice={!signingIn && notice ? t(notice) : undefined}
+          signIn={() => setSigningIn(true)} preview={() => setPreview(true)} />
         <GrowthPath locale={locale} />
         <HomeCards locale={locale} preview={() => setPreview(true)} />
         <div className="entry-tools">

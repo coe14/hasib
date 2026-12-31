@@ -255,10 +255,14 @@ export async function checkEntry(page) {
     for (const width of [1366, 961, 960, 959, 768, 375, 320]) {
       await page.setViewportSize({ width, height: 820 });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      assert(await page.locator(".starter").evaluate(el => {
-        const rect = el.getBoundingClientRect();
-        return Math.abs(rect.left) < 1 && Math.abs(rect.right - document.documentElement.clientWidth) < 1;
-      }));
+      await page.waitForFunction(() => {
+        const hero = document.querySelector(".starter").getBoundingClientRect();
+        const pill = document.querySelector(".masthead .wrap").getBoundingClientRect();
+        const heading = document.querySelector("#welcome").getBoundingClientRect();
+        return Math.abs(hero.top + scrollY) < 1 && Math.abs(hero.left) < 1 &&
+          Math.abs(hero.right - document.documentElement.clientWidth) < 1 &&
+          pill.top >= hero.top && heading.top > pill.bottom;
+      });
       const path = await steps.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
       for (let i = 1; i < path.length; i++) {
         assert(path[i].top > path[i - 1].top);
