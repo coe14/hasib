@@ -1,3 +1,7 @@
+.masthead:has(~ main > .starter) {
+  position: relative;
+  z-index: 1;
+}
 .starter {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -6,7 +10,7 @@
   /* Keep the center light for copy and tint only the photograph. */
   background-color: var(--canvas);
   background-image:
-    linear-gradient(var(--canvas), transparent 8%, transparent 88%, var(--canvas)),
+    linear-gradient(rgb(255 255 255 / 22%), transparent 14%, transparent 88%, var(--canvas)),
     radial-gradient(ellipse at 50% 35%, rgb(255 255 255 / 65%) 28%, rgb(240 244 248 / 48%)),
     linear-gradient(var(--ink), var(--ink)),
     url("/brand/tree-path.jpg");
@@ -16,12 +20,13 @@
   background-repeat: no-repeat;
   background-attachment: scroll;
   padding-inline: max(4%, (100% - 1180px) / 2);
-  margin-block-start: clamp(.75rem, 1.5vw, 1.25rem);
+  margin-block-start: calc(-1 * var(--header-height, 0px));
   color: var(--ink);
   gap: clamp(2rem, 4vw, 3rem) 1rem;
-  padding-block: clamp(2rem, 4vw, 3.5rem) clamp(1.5rem, 3vw, 2.5rem);
+  padding-block-start: calc(var(--header-height, 0px) + clamp(2rem, 4vw, 3.5rem));
+  padding-block-end: clamp(1.5rem, 3vw, 2.5rem);
 }
-.welcome-copy { grid-column: 1 / -1; width: min(100%, 60rem); min-width: 0; }
+.starter > [role="alert"], .welcome-copy { grid-column: 1 / -1; width: min(100%, 60rem); min-width: 0; }
 .welcome-copy :is(h1, p) {
   color: var(--ink);
   text-shadow: 0 1px 5px #FFFFFFCC;
