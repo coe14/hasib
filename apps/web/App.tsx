@@ -1,3 +1,4 @@
+import { ProcessPath } from "./components/ProcessPath.js";
 import { GrowthPath } from "./components/GrowthPath.js";
 import { PointerFollower } from "./components/PointerFollower.js";
 import { copy } from "./lib/copy.js";
@@ -154,6 +155,7 @@ function App() {
             <Progress value={demoDashboard.progress.percentage} />
           </Card>
         </div>
+        <ProcessPath locale={locale} />
         </>
       ) : dashboard.isError && !data ? (
         <Card><RequestError error={dashboard.error} locale={locale} retry={() => void dashboard.refetch()} /></Card>
