@@ -141,13 +141,13 @@ async function checkPalette(page) {
   const navy = "rgb(20, 33, 61)";
   const ice = "rgb(240, 244, 248)";
   const sand = "rgb(212, 178, 111)";
+  assert.equal(await page.locator(".actions .login svg").evaluate(el => getComputedStyle(el).color), sand);
   for (const [selector, background, ink] of [
     ["html", white, navy],
     [".masthead .wrap", navy, white],
     [".primary [aria-current]", navy, white],
     [".starter", white, navy],
     [".actions .login", navy, white],
-    [".actions .preview", ice, navy],
     [".thought", ice, navy]
   ]) {
     const colors = await page.locator(selector).evaluateAll(nodes => nodes.map(node => {
@@ -209,14 +209,14 @@ export async function checkEntry(page) {
     assert.equal(await quotes.count(), 5);
     const script = { en: /[a-z]/i, am: /\p{Script=Ethiopic}/u, ar: /\p{Script=Arabic}/u }[code];
     for (const text of await quotes.allTextContents()) assert.match(text, script);
-    assert.equal(await page.locator(".starter .actions > *").count(), 2);
+    assert.equal(await page.locator(".starter .actions > *").count(), 1);
     await checkPalette(page);
     assert.deepEqual(await page.locator(".thought svg").evaluateAll(nodes =>
       nodes.map(node => getComputedStyle(node).strokeWidth)), ["1.75px", "1.75px"]);
-    assert.equal(await page.locator('header svg[aria-hidden="true"][focusable="false"], .starter svg[aria-hidden="true"][focusable="false"]').count(), 5);
+    assert.equal(await page.locator('header svg[aria-hidden="true"][focusable="false"], .starter svg[aria-hidden="true"][focusable="false"]').count(), 4);
     assert.equal(await page.locator(".actions .login svg").evaluate(el => getComputedStyle(el).transform),
       dir === "rtl" ? "matrix(-1, 0, 0, 1, 0, 0)" : "none");
-    for (const selector of [".actions .login", ".actions .preview", "#locale"]) {
+    for (const selector of [".actions .login", "#locale"]) {
       const control = page.locator(selector);
       const label = await control.getAttribute("aria-label") || await control.innerText();
       assert(label.trim());
@@ -377,7 +377,7 @@ export async function checkEntry(page) {
   assert.equal(await page.innerText(".colophon span:first-child"), "© 2026 HASIB");
   assert.equal(await page.innerText(".colophon span:last-child"), "Trust Allah. Strive. Reflect. Improve.");
   await page.locator("header nav a[href='#home']").press("Enter");
-  await page.locator(".starter .preview").press("Enter");
+  await page.locator('header nav a[href="#dashboard"]').press("Enter");
   await page.waitForSelector("#dashboard:focus");
   await page.goBack();
   await page.waitForSelector("#welcome");
@@ -385,7 +385,7 @@ export async function checkEntry(page) {
   await page.waitForSelector("#dashboard:focus");
   await page.locator(".brand-header").press("Enter");
   await page.waitForSelector("#welcome");
-  await page.click(".starter .preview");
+  await page.click('header nav a[href="#dashboard"]');
   await page.waitForSelector(".completion-labels");
   await checkNavigation(page);
   assert.equal(await page.locator(".add-item,textarea").count(), 0);
