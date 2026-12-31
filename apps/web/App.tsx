@@ -5,23 +5,20 @@ import { Dashboard } from "./components/Dashboard.js";
 import { sample } from "./lib/sample.js";
 import { Header } from "./components/Header.js";
 import { About } from "./components/About.js";
-import { Reminders } from "./components/Reminders.js";
 import { Register } from "./components/Register.js";
 import { Footer } from "./components/Footer.js";
 import { Starter } from "./components/Starter.js";
-import { HomeCards } from "./components/HomeCards.js";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { loginSchema, getDirection, locales, messages, translate, type Locale } from "@hasib/shared";
 import { InvalidCredentials, Expired, WebSession } from "./lib/session.js";
-import { demoDashboard } from "./lib/api.js";
-import { Button, Card, RequestError, Eyebrow, Progress } from "./components/ui.js";
+import { Button, Card, RequestError } from "./components/ui.js";
 
 function openDialog(node: HTMLDialogElement | null) {
   node?.showModal();
 }
 
-const sampleSections = new Set(["#overview", "#planner", "#goals", "#reflections", "#sadaqah"]);
+const sampleSections = new Set(["#dashboard", "#reminders", "#progress", "#overview", "#planner", "#goals", "#reflections", "#sadaqah"]);
 
 function App() {
   const [locale, setLocale] = useState<Locale>(() => {
@@ -32,6 +29,7 @@ function App() {
   const [notice, setNotice] = useState<keyof typeof messages.en>();
   const [busy, setBusy] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
+  const [about, setAbout] = useState(() => location.hash === "#about");
   const [preview, setPreview] = useState(() => !session && sampleSections.has(location.hash));
   const client = useQueryClient();
   const dashboard = useQuery({
@@ -44,22 +42,23 @@ function App() {
 
   // Fragment history also drives preview entry and exit via the brand and Back/Forward.
   useEffect(() => {
-    if (session) return;
-    function syncPreview() {
+    function syncRoute() {
+      setAbout(location.hash === "#about");
+      if (session) return;
       if (!location.hash || location.hash === "#home") setPreview(false);
       else if (sampleSections.has(location.hash)) setPreview(true);
     }
-    window.addEventListener("hashchange", syncPreview);
-    return () => window.removeEventListener("hashchange", syncPreview);
+    window.addEventListener("hashchange", syncRoute);
+    return () => window.removeEventListener("hashchange", syncRoute);
   }, [session]);
 
   const boardReady = !!data;
   useEffect(() => {
-    if (!boardReady || !(sampleSections.has(location.hash) || location.hash === "#dashboard")) return;
+    if (!about && (!boardReady || !sampleSections.has(location.hash))) return;
     const section = document.getElementById(location.hash.slice(1));
     section?.focus({ preventScroll: true });
     section?.scrollIntoView();
-  }, [boardReady]);
+  }, [boardReady, about]);
 
   function resetSession() {
     window.location.hash = "home";
@@ -109,9 +108,6 @@ function App() {
 
   const t = (key: keyof typeof messages.en) => translate(locale, key);
   useEffect(() => { try { localStorage.setItem("hasib.locale", locale); } catch { /* Optional preference. */ } document.documentElement.lang = locale; document.documentElement.dir = getDirection(locale); }, [locale]);
-  const progress = data?.progress ?? demoDashboard.progress;
-  const completionLabel = `${progress.completedTasks} / ${progress.totalTasks}`;
-
   return <>
     <PointerFollower />
     <Header leavePreview={preview ? () => setPreview(false) : undefined}
@@ -139,31 +135,23 @@ function App() {
     )}
     <main className="wrap">
       {(session || preview) && !signingIn && notice && <p role="alert">{t(notice)}</p>}
-      {!session && !preview ? (
-        <>
+      {about && <About locale={locale} />}
+      {!about && !session && !preview && <>
         <Starter locale={locale} notice={!signingIn && notice ? t(notice) : undefined}
-          signIn={() => setSigningIn(true)} preview={() => setPreview(true)} />
+          signIn={() => setSigningIn(true)} />
         <GrowthPath locale={locale} />
-        <HomeCards locale={locale} preview={() => setPreview(true)} />
-        <div className="entry-tools">
-          <Reminders owner="sample" locale={locale} />
-          <Card id="progress" tabIndex={-1}>
-            <Eyebrow>{t("preview")}</Eyebrow>
-            <h2>{t("progress")}</h2>
-            <p><bdi dir="ltr">{completionLabel}</bdi> {t("openTasks").toLowerCase()}</p>
-            <Progress value={demoDashboard.progress.percentage} />
-          </Card>
-        </div>
-        </>
-      ) : dashboard.isError && !data ? (
-        <Card><RequestError error={dashboard.error} locale={locale} retry={() => void dashboard.refetch()} /></Card>
-      ) : !data ? <p role="status">{t("sync")}</p> : <>
-        {dashboard.isError && <RequestError error={dashboard.error} locale={locale} retry={() => void dashboard.refetch()} />}
-        <Dashboard key={data.userId ?? "preview"} data={data} session={session} locale={locale}
-          reload={() => dashboard.refetch({ throwOnError: true })} expire={expire} />
-        <p role="status">{dashboard.isFetching ? t("sync") : preview ? t("preview") : ""}</p>
       </>}
-      <About locale={locale} />
+      {/* Keep in-progress Dashboard work mounted while reading About. */}
+      {(session || preview) && <div hidden={about}>
+        {dashboard.isError && !data ? (
+          <Card><RequestError error={dashboard.error} locale={locale} retry={() => void dashboard.refetch()} /></Card>
+        ) : !data ? <p role="status">{t("sync")}</p> : <>
+          {dashboard.isError && <RequestError error={dashboard.error} locale={locale} retry={() => void dashboard.refetch()} />}
+          <Dashboard key={data.userId ?? "preview"} data={data} session={session} locale={locale}
+            reload={() => dashboard.refetch({ throwOnError: true })} expire={expire} />
+          <p role="status">{dashboard.isFetching ? t("sync") : preview ? t("preview") : ""}</p>
+        </>}
+      </div>}
     </main>
     <Footer locale={locale} leavePreview={preview ? () => setPreview(false) : undefined}>
       {!session && <Register locale={locale} disabled={busy} signedIn={client => {

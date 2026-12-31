@@ -26,11 +26,6 @@ export function GrowthPath({ locale }: { locale: Locale }) {
               <LineIcon name="enter" size={18} />
             </span>
           </a>
-          {index < steps.length - 1 && <svg className="path-join" viewBox="0 0 100 60"
-            preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <path d="M0 2 C65 2 35 58 100 58" fill="none" stroke="currentColor"
-              strokeWidth="2" strokeDasharray="4 6" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-          </svg>}
         </li>
       )}
     </ol>

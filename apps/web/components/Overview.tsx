@@ -18,7 +18,7 @@ export function Overview({ locale, data, actions }: {
       <h2>{copy(locale, "intentionText")}</h2>
       <div className="progress-summary" id="progress" tabIndex={-1}>
         <div>
-          <Eyebrow>{copy(locale, "progress")}</Eyebrow>
+          <Eyebrow>{!data.userId && copy(locale, "preview") + " / "}{copy(locale, "progress")}</Eyebrow>
           <strong className="number">{percentage}%</strong>
         </div>
         <div className="completion">

@@ -1,44 +1,67 @@
 .editorial {
   background: var(--surface);
-  border-block-start: 1px solid var(--line);
   color: var(--ink);
-  padding-block: clamp(1.6rem, 4vw, 3rem) 1.5rem;
+  border-block-start: 1px solid var(--accent);
+  padding-block: clamp(1.5rem, 4vw, 3rem) 1.25rem;
   overflow-wrap: anywhere;
 }
-.editorial a, .editorial summary, .editorial .register {
-  color: var(--ink);
+.editorial :is(address a, nav a, summary) {
+  color: inherit;
   font-weight: 600;
   text-decoration: underline;
   text-decoration-color: var(--accent);
   text-underline-offset: .3em;
   cursor: pointer;
+  padding-block: .75rem;
 }
-.editorial :is(a, summary, .register):hover { color: var(--muted); }
-.editorial :focus-visible { outline-color: var(--muted); }
-.footer-tools { align-items: start; font-size: .95rem; padding-block-start: 1rem; border-block-start: 1px solid var(--line); }
-.footer-tools summary { padding-block: .65rem; }
-.footer-tools details { max-width: 68ch; }
-.footer-tools details p { margin-block: .5rem; line-height: 1.7; padding-inline-start: 1rem; border-inline-start: 2px solid var(--accent); }
-.colophon {
-  margin-block-start: 1rem;
-  padding-block-start: 1.2rem;
-  border-block-start: 1px solid var(--line);
-  font-size: .875rem;
+.editorial :is(address a, nav a, summary):hover { text-decoration-color: currentColor; }
+.editorial :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.contact, .footer-brand, .contact address {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }
 .contact {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1.25rem 3rem;
-  margin-block-end: 1.25rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding-block-end: 1.25rem;
 }
-.contact h2 { color: var(--ink); font-size: clamp(1.5rem, 3vw, 2rem); }
-.contact p { max-width: 54ch; margin-block-start: .65rem; }
-.credit { color: var(--ink); font-size: .9rem; }
-.contact address { font-style: normal; }
-.contact address a { display: inline-block; padding-block: .6rem; }
-.contact address .row { justify-content: start; }
-@media (max-width: 760px) {
-  .contact { grid-template-columns: minmax(0, 1fr); }
-  .contact address .row { gap: .25rem 1rem; }
+.footer-brand { flex: 1 1 24rem; }
+.footer-brand h2 { font-size: 1.5rem; letter-spacing: .06em; }
+.credit { font-size: .9rem; max-width: 50ch; margin-block-start: .25rem; }
+.contact address {
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  font-style: normal;
+  font-size: .9rem;
+}
+.footer-tools {
+  font-size: .95rem;
+  padding-block: 1rem;
+  border-block-start: 1px solid var(--line);
+}
+.footer-tools nav { justify-content: start; row-gap: 0; }
+.footer-tools details { max-width: 68ch; }
+.footer-tools details p {
+  margin-block: .5rem;
+  line-height: 1.7;
+  padding-inline-start: 1rem;
+  border-inline-start: 2px solid var(--accent);
+}
+.footer-tools .register {
+  background: var(--ink);
+  color: var(--canvas);
+  min-height: 44px;
+  border-radius: var(--pill-radius);
+}
+.footer-tools .register:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+.colophon {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 1.25rem;
+  font-size: .875rem;
+}
+@media (max-width: 600px) {
+  .footer-tools, .colophon { flex-direction: column; align-items: start; }
+  .contact address a:first-child { flex-basis: 100%; }
 }
