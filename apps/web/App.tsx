@@ -29,6 +29,7 @@ function App() {
   const [notice, setNotice] = useState<keyof typeof messages.en>();
   const [busy, setBusy] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
+  const [about, setAbout] = useState(() => location.hash === "#about");
   const [preview, setPreview] = useState(() => !session && sampleSections.has(location.hash));
   const client = useQueryClient();
   const dashboard = useQuery({
@@ -41,22 +42,23 @@ function App() {
 
   // Fragment history also drives preview entry and exit via the brand and Back/Forward.
   useEffect(() => {
-    if (session) return;
-    function syncPreview() {
+    function syncRoute() {
+      setAbout(location.hash === "#about");
+      if (session) return;
       if (!location.hash || location.hash === "#home") setPreview(false);
       else if (sampleSections.has(location.hash)) setPreview(true);
     }
-    window.addEventListener("hashchange", syncPreview);
-    return () => window.removeEventListener("hashchange", syncPreview);
+    window.addEventListener("hashchange", syncRoute);
+    return () => window.removeEventListener("hashchange", syncRoute);
   }, [session]);
 
   const boardReady = !!data;
   useEffect(() => {
-    if (!boardReady || !sampleSections.has(location.hash)) return;
+    if (!about && (!boardReady || !sampleSections.has(location.hash))) return;
     const section = document.getElementById(location.hash.slice(1));
     section?.focus({ preventScroll: true });
     section?.scrollIntoView();
-  }, [boardReady]);
+  }, [boardReady, about]);
 
   function resetSession() {
     window.location.hash = "home";
@@ -133,21 +135,23 @@ function App() {
     )}
     <main className="wrap">
       {(session || preview) && !signingIn && notice && <p role="alert">{t(notice)}</p>}
-      {!session && !preview ? (
-        <>
+      {about && <About locale={locale} />}
+      {!about && !session && !preview && <>
         <Starter locale={locale} notice={!signingIn && notice ? t(notice) : undefined}
           signIn={() => setSigningIn(true)} />
         <GrowthPath locale={locale} />
-        </>
-      ) : dashboard.isError && !data ? (
-        <Card><RequestError error={dashboard.error} locale={locale} retry={() => void dashboard.refetch()} /></Card>
-      ) : !data ? <p role="status">{t("sync")}</p> : <>
-        {dashboard.isError && <RequestError error={dashboard.error} locale={locale} retry={() => void dashboard.refetch()} />}
-        <Dashboard key={data.userId ?? "preview"} data={data} session={session} locale={locale}
-          reload={() => dashboard.refetch({ throwOnError: true })} expire={expire} />
-        <p role="status">{dashboard.isFetching ? t("sync") : preview ? t("preview") : ""}</p>
       </>}
-      <About locale={locale} />
+      {/* Keep in-progress Dashboard work mounted while reading About. */}
+      {(session || preview) && <div hidden={about}>
+        {dashboard.isError && !data ? (
+          <Card><RequestError error={dashboard.error} locale={locale} retry={() => void dashboard.refetch()} /></Card>
+        ) : !data ? <p role="status">{t("sync")}</p> : <>
+          {dashboard.isError && <RequestError error={dashboard.error} locale={locale} retry={() => void dashboard.refetch()} />}
+          <Dashboard key={data.userId ?? "preview"} data={data} session={session} locale={locale}
+            reload={() => dashboard.refetch({ throwOnError: true })} expire={expire} />
+          <p role="status">{dashboard.isFetching ? t("sync") : preview ? t("preview") : ""}</p>
+        </>}
+      </div>}
       <Maintainer locale={locale} />
     </main>
     <Footer locale={locale} leavePreview={preview ? () => setPreview(false) : undefined}>
