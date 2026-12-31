@@ -265,6 +265,32 @@ export async function checkEntry(page) {
           Math.abs(hero.right - document.documentElement.clientWidth) < 1 &&
           pill.top >= hero.top && heading.top > pill.bottom;
       });
+      const row = page.locator(".growth-path ol");
+      const connector = () => row.evaluate(list => getComputedStyle(list, "::before").borderTop);
+      assert.doesNotMatch(await connector(), /dashed/);
+      if ([320, 900, 901, 1366].includes(width)) {
+        await page.mouse.move(0, 0);
+        await page.emulateMedia({ reducedMotion: "no-preference" });
+        const cards = await steps.evaluateAll(nodes => nodes.map(node => {
+          node.getBoundingClientRect();
+          for (const animation of node.getAnimations()) animation.finish();
+          const matrix = new DOMMatrix(getComputedStyle(node).transform);
+          const { left, right } = node.getBoundingClientRect();
+          return { left, right, offset: matrix.f, angle: Math.round(Math.atan2(matrix.b, matrix.a) * 1800 / Math.PI) / 10 };
+        }));
+        if (width > 900) {
+          assert.equal(await connector(), "3px dashed rgb(212, 178, 111)");
+          assert.deepEqual(cards.map(card => card.angle), [-1.5, 0, 1.5]);
+          assert.deepEqual(cards.map(card => card.offset), [-8, 8, -8]);
+          const [first, middle, last] = dir === "rtl" ? cards.reverse() : cards;
+          assert(first.right < middle.left && middle.right < last.left);
+        } else {
+          assert.doesNotMatch(await connector(), /dashed/);
+          assert(cards.every(card => !card.angle && !card.offset));
+        }
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.waitForFunction(() => document.querySelectorAll(".quote-controls button").length === 5);
+      }
       const path = await steps.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
       for (let i = 1; i < path.length; i++) {
         const previous = path[i - 1];
