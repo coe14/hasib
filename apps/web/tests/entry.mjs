@@ -143,8 +143,7 @@ async function checkPalette(page) {
     [".starter", white, navy],
     [".actions .login", navy, white],
     [".actions .preview", ice, navy],
-    [".thought", ice, navy],
-    [".home-cards button", ice, navy]
+    [".thought", ice, navy]
   ]) {
     const colors = await page.locator(selector).evaluateAll(nodes => nodes.map(node => {
       const style = getComputedStyle(node);
@@ -238,7 +237,17 @@ export async function checkEntry(page) {
     assert.match(await about.locator(".maintainer").innerText(),
       { en: /Rehima Yesuf/, am: /ረሒማ የሱፍ/, ar: /رحيمة يوسف/ }[code]);
     assert.equal(await page.locator(".starter .thought").count(), 2);
-    const cards = page.locator(".home-cards button");
+    const homeOnly = async () => {
+      await page.waitForSelector("#welcome");
+      assert.equal(await page.locator("#dashboard, #preview-title, #reminders, #progress, #overview, #planner, #goals, #reflections, #sadaqah").count(), 0);
+    };
+    await homeOnly();
+    await page.locator('header nav a[href="#dashboard"]').press("Enter");
+    await page.waitForSelector("#dashboard:focus");
+    assert.equal(await page.locator("#welcome").count(), 0);
+    const cards = page.locator("#dashboard .preview-cards button");
+    assert(await cards.evaluateAll(nodes => nodes.every(el =>
+      getComputedStyle(el).backgroundColor === "rgb(240, 244, 248)" && getComputedStyle(el).color === "rgb(20, 33, 61)")));
     assert.equal(await cards.count(), 5);
     for (const [index, id] of ["overview", "planner", "goals", "reflections", "sadaqah"].entries()) {
       const card = cards.nth(index);
@@ -249,10 +258,14 @@ export async function checkEntry(page) {
       await page.waitForSelector("#" + id + ":focus");
       assert.equal(await page.getAttribute("#" + id, "aria-label"), await page.innerText('.dashboard-nav a[href="#' + id + '"]'));
       assert.equal(new URL(page.url()).hash, "#" + id);
-      await page.click('header nav a[href="#home"]');
-      await page.waitForSelector('header nav a[href="#home"][aria-current="location"]');
-      await page.waitForSelector("#welcome");
     }
+    await page.click('header nav a[href="#home"]');
+    await homeOnly();
+    await page.locator('header nav a[href="#reminders"]').press("Enter");
+    await page.waitForSelector("#dashboard #reminders:focus");
+    assert.equal(await page.locator("#dashboard #progress").count(), 1);
+    await page.click('header nav a[href="#home"]');
+    await homeOnly();
     assert.equal(await page.locator(".register").getAttribute("aria-haspopup"), "dialog");
     for (const width of [1366, 961, 960, 959, 901, 900, 768, 375, 320]) {
       await page.setViewportSize({ width, height: 820 });
@@ -311,13 +324,6 @@ export async function checkEntry(page) {
         await button.evaluate(el => el.click());
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       }
-      const [reminder, progress] = await page.locator(".entry-tools > *").evaluateAll(nodes =>
-        nodes.map(node => node.getBoundingClientRect().toJSON()));
-      if (width >= 960) {
-        assert.equal(reminder.top, progress.top);
-        assert.equal(reminder.height, progress.height);
-        assert(dir === "rtl" ? reminder.left > progress.left : reminder.left < progress.left);
-      } else if (width <= 375) assert(progress.top > reminder.bottom);
       const [hero, first, last] = await page.locator(".welcome-copy, .thought").evaluateAll(
         items => items.map(item => item.getBoundingClientRect().toJSON()));
       assert(Math.abs(hero.x + hero.width / 2 - width / 2) < 2);
@@ -329,7 +335,9 @@ export async function checkEntry(page) {
       assert(await about.evaluate(el => el.scrollWidth <= el.clientWidth));
       assert.equal(await page.locator("header nav").evaluate(el => getComputedStyle(el).direction), dir);
     }
-    await checkNavigation(page);
+    await page.locator('header nav a[href="#about"]').press("Enter");
+    await page.waitForSelector("#about:focus");
+    await homeOnly();
     assert.equal(await page.locator("[name=email], [name=password]").count(), 0);
     await page.click(".starter .actions .login");
     const dialog = page.locator("dialog.sign-in[open]");
@@ -344,11 +352,11 @@ export async function checkEntry(page) {
   assert.equal(await page.innerText(".colophon span:last-child"), "Trust Allah. Strive. Reflect. Improve.");
   await page.locator("header nav a[href='#home']").press("Enter");
   await page.locator(".starter .preview").press("Enter");
-  await page.waitForSelector("#overview:focus");
+  await page.waitForSelector("#dashboard:focus");
   await page.goBack();
   await page.waitForSelector("#welcome");
   await page.goForward();
-  await page.waitForSelector("#overview:focus");
+  await page.waitForSelector("#dashboard:focus");
   await page.locator(".brand-header").press("Enter");
   await page.waitForSelector("#welcome");
   await page.click(".starter .preview");
