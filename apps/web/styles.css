@@ -28,7 +28,7 @@
 
 * { box-sizing: border-box; }
 body, h1, h2, p { margin: 0; }
-.wrap, main:has(> .starter) > :not(.starter, .process) { width: min(1180px, 92%); margin-inline: auto; }
+.wrap, main:has(> .starter) > :not(.starter) { width: min(1180px, 92%); margin-inline: auto; }
 main.wrap:has(> .starter) { width: 100%; }
 .row {
   display: flex;
