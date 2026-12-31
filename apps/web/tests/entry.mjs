@@ -24,12 +24,18 @@ export async function checkNavigation(page) {
     for (const key of ["target", "rel", "href"]) assert.equal(await link.getAttribute(key), await card.getAttribute(key));
   }
   for (const section of sections) {
+    if (section === "overview") {
+      assert(await page.locator("#dashboard").isHidden());
+      await page.locator('header nav a[href="#dashboard"]').press("Enter");
+      await page.waitForSelector("#dashboard:focus");
+      assert.equal(await page.locator("#about").count(), 0);
+    }
     const target = page.locator("main #" + section);
-    assert.equal(await target.count(), 1);
     const nav = sections.indexOf(section) < 3 ? "header nav" : ".dashboard-nav";
     const jump = page.locator(nav + ' a[href="#' + section + '"]');
     await jump.focus();
     await page.keyboard.press("Enter");
+    await target.waitFor({ state: "visible" });
     await target.evaluate(el => el.ownerDocument.activeElement === el).then(focused => assert(focused, section));
     assert.equal(new URL(page.url()).hash, "#" + section);
     const active = section === "about" || section === "reminders" ? section : "dashboard";
@@ -43,9 +49,9 @@ export async function checkNavigation(page) {
     "mailto:rehimayesuf49@gmail.com", "https://github.com/coe14",
     "https://www.linkedin.com/in/rehima-yesuf", "https://t.me/Dvp_272022"
   ]);
-  assert.deepEqual(await page.locator("#about address a").evaluateAll(
+  assert.deepEqual(await page.locator(".maintainer address a").evaluateAll(
     links => links.map(a => a.getAttribute("href"))), contacts);
-  assert.equal(await page.locator('#about a[target="_blank"][rel="noopener noreferrer"]').count(), 3);
+  assert.equal(await page.locator('.maintainer a[target="_blank"][rel="noopener noreferrer"]').count(), 3);
   await page.click("#privacy summary");
   assert(await page.isVisible("#privacy p"));
   await page.click("#privacy summary");
@@ -230,16 +236,27 @@ export async function checkEntry(page) {
       await page.locator('header nav a[href="#home"]').press("Enter");
       await page.waitForSelector("#welcome");
     }
+    await page.locator('footer a[href="#about"]').press("Enter");
+    await page.waitForSelector("#about:focus");
     const about = page.locator("#about");
     assert.equal(await about.locator(".review-card .eyebrow").innerText().then(t => t.toLowerCase()),
       { en: "muhasabah", am: "ሙሐሰባ", ar: "المحاسبة" }[code]);
     assert.match(await about.innerText(), { en: /barakah/, am: /በረካ/, ar: /البركة/ }[code]);
-    assert.match(await about.locator(".maintainer").innerText(),
+    assert.match(await page.locator(".maintainer").innerText(),
       { en: /Rehima Yesuf/, am: /ረሒማ የሱፍ/, ar: /رحيمة يوسف/ }[code]);
+    assert.equal(await page.locator("#welcome, .growth-path").count(), 0);
+    for (const width of [320, 768, 1366]) {
+      await page.setViewportSize({ width, height: 820 });
+      assert.equal(await about.evaluate(el => getComputedStyle(el).direction), dir);
+      assert(await about.locator(".review-prompt").isVisible());
+      assert(await about.evaluate(el => el.scrollWidth <= el.clientWidth));
+    }
+    await page.click('header nav a[href="#home"]');
+    await page.waitForSelector("#welcome");
     assert.equal(await page.locator(".starter .thought").count(), 2);
     const homeOnly = async () => {
       await page.waitForSelector("#welcome");
-      assert.equal(await page.locator("#dashboard, #preview-title, #reminders, #progress, #overview, #planner, #goals, #reflections, #sadaqah").count(), 0);
+      assert.equal(await page.locator("#about, .review-card, #dashboard, #preview-title, #reminders, #progress, #overview, #planner, #goals, #reflections, #sadaqah").count(), 0);
     };
     await homeOnly();
     await page.locator('header nav a[href="#dashboard"]').press("Enter");
@@ -330,13 +347,11 @@ export async function checkEntry(page) {
       assert(first.top >= hero.bottom && last.top >= hero.bottom);
       assert.equal(first.top, last.top);
       assert(dir === "rtl" ? first.left > last.left : first.left < last.left);
-      assert.equal(await about.evaluate(el => getComputedStyle(el).direction), dir);
-      assert(await about.locator(".review-prompt").isVisible());
-      assert(await about.evaluate(el => el.scrollWidth <= el.clientWidth));
       assert.equal(await page.locator("header nav").evaluate(el => getComputedStyle(el).direction), dir);
     }
     await page.locator('header nav a[href="#about"]').press("Enter");
     await page.waitForSelector("#about:focus");
+    await page.goBack();
     await homeOnly();
     assert.equal(await page.locator("[name=email], [name=password]").count(), 0);
     await page.click(".starter .actions .login");
