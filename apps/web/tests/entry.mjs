@@ -218,6 +218,8 @@ export async function checkEntry(page) {
       assert(label.trim());
     }
     const steps = page.locator(".growth-path li a");
+    assert.equal(await page.locator(".process").count(), 0);
+    assert.doesNotMatch(await page.locator("main").innerText(), /My Process|Research & Data/i);
     assert.deepEqual(await steps.locator("bdi").allTextContents(), ["01", "02", "03"]);
     for (const [index, id] of ["about", "planner", "reflections"].entries()) {
       const link = steps.nth(index);
@@ -252,7 +254,7 @@ export async function checkEntry(page) {
       await page.waitForSelector("#welcome");
     }
     assert.equal(await page.locator(".register").getAttribute("aria-haspopup"), "dialog");
-    for (const width of [1366, 961, 960, 959, 768, 375, 320]) {
+    for (const width of [1366, 961, 960, 959, 901, 900, 768, 375, 320]) {
       await page.setViewportSize({ width, height: 820 });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await page.waitForFunction(() => {
@@ -265,9 +267,15 @@ export async function checkEntry(page) {
       });
       const path = await steps.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
       for (let i = 1; i < path.length; i++) {
-        assert(path[i].top > path[i - 1].top);
-        if (width <= 900) assert(path[i].top > path[i - 1].bottom);
-        else assert(dir === "rtl" ? path[i].right < path[i - 1].left : path[i].left > path[i - 1].right);
+        const previous = path[i - 1];
+        if (width <= 900) {
+          assert.equal(path[i].left, previous.left);
+          assert(path[i].top > previous.bottom);
+        } else {
+          assert.equal(path[i].top, previous.top);
+          assert.equal(path[i].bottom, previous.bottom);
+          assert(dir === "rtl" ? path[i].right < previous.left : path[i].left > previous.right);
+        }
       }
       for (const button of await page.locator(".quote-controls button").all()) {
         await button.evaluate(el => el.click());
