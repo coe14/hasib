@@ -1,5 +1,5 @@
 .growth-path {
-  --bridge: clamp(1.5rem, 3vw, 3rem);
+  --bridge: clamp(2.25rem, 4vw, 4rem);
   padding-block: clamp(3rem, 6vw, 5rem);
   text-align: center;
   color: var(--ink);
@@ -17,15 +17,20 @@
   list-style: none;
   text-align: start;
 }
-.growth-path li { position: relative; }
-.growth-path li:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  inset-inline-start: 100%;
-  top: 50%;
-  width: var(--bridge);
-  border-block-start: 2px dashed var(--accent);
-  pointer-events: none;
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  .growth-path ol { position: relative; }
+  .growth-path ol::before {
+    content: "";
+    position: absolute;
+    inset-inline: 16%;
+    top: 50%;
+    border-block-start: 3px dashed var(--accent);
+    pointer-events: none;
+  }
+  .growth-path li { --offset: -8px; --tilt: -1.5deg; }
+  .growth-path li:nth-child(2) { --offset: 8px; --tilt: 0deg; }
+  .growth-path li:last-child { --tilt: 1.5deg; }
+  .growth-path a { transform: translateY(var(--offset)) rotate(var(--tilt)); }
 }
 .path-link:dir(rtl) svg { transform: scaleX(-1); }
 .growth-path a {
@@ -55,17 +60,9 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .growth-path a { transition: transform 220ms ease-out, box-shadow 220ms ease-out; }
-  .growth-path a:is(:hover, :focus-visible) { transform: translateY(-4px); }
-  .growth-path a:active { transform: scale(.98); }
+  .growth-path a:is(:hover, :focus-visible) { transform: translateY(calc(var(--offset, 0px) - 4px)); }
+  .growth-path a:active { transform: translateY(var(--offset, 0px)) scale(.98); }
 }
 @media (max-width: 900px) {
   .growth-path ol { grid-template-columns: minmax(0, 1fr); max-width: 32rem; margin: 2rem auto 0; padding: 0; gap: 2rem; }
-  .growth-path li:not(:last-child)::after {
-    width: 0;
-    border-block-start: none;
-    top: 100%;
-    inset-inline-start: 50%;
-    height: 2rem;
-    border-inline-start: 2px dashed var(--accent);
-  }
 }
