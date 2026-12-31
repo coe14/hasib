@@ -169,13 +169,30 @@ async function checkHeroBackground(page) {
   const hero = page.locator(".starter");
   const path = "/brand/tree-path.jpg";
   const image = await hero.evaluate(async node => {
-    const css = getComputedStyle(node);
+    const css = getComputedStyle(node, "::before");
     const photo = new Image();
     photo.src = css.backgroundImage.match(/url\("([^"]+)"\)/)[1];
     await photo.decode();
     return [photo.src, css.backgroundSize, css.backgroundPosition, css.backgroundAttachment];
   });
   assert.equal(image[0], new URL(path, page.url()).href);
+  const layers = await hero.evaluate(node => {
+    const photo = getComputedStyle(node, "::before");
+    const copy = node.querySelector(".welcome-copy");
+    return {
+      photoFilter: photo.filter,
+      fade: photo.maskImage,
+      scrim: getComputedStyle(copy, "::before").backgroundImage,
+      copyFilter: getComputedStyle(copy).filter,
+      heroFilter: getComputedStyle(node).filter
+    };
+  });
+  assert.match(layers.photoFilter, /contrast\(1\.08\)/);
+  assert.doesNotMatch(layers.photoFilter, /blur/);
+  assert.match(layers.fade, /linear-gradient/);
+  assert.match(layers.scrim, /radial-gradient/);
+  assert.equal(layers.copyFilter, "none");
+  assert.equal(layers.heroFilter, "none");
   for (const [index, expected] of ["cover", "50% 50%", "scroll"].entries()) {
     assert(image[index + 1].split(", ").every(layer => layer === expected));
   }
