@@ -4,6 +4,7 @@ import type { WebSession } from "../lib/session.js";
 import { copy } from "../lib/copy.js";
 import { useTaskChange } from "./useTaskChange.js";
 import { DashboardNav } from "./DashboardNav.js";
+import { PreviewCards } from "./PreviewCards.js";
 import { Overview } from "./Overview.js";
 import { Planner } from "./planner/Planner.js";
 import { Reminders } from "./Reminders.js";
@@ -29,6 +30,7 @@ export function Dashboard({ locale, data, session, reload, expire }: {
       <p>{copy(locale, "noJudgment")}</p>
     </div>
     <DashboardNav locale={locale} />
+    {!session && <PreviewCards locale={locale} />}
     <Overview locale={locale} data={data} actions={actions} />
     <Planner session={session} expire={expire} owner={owner} locale={locale} />
     <Reminders owner={owner} locale={locale} />

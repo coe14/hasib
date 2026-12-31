@@ -5,8 +5,8 @@ import { copy } from "../lib/copy.js";
 import { LineIcon } from "./LineIcon.js";
 import "./starter.css";
 
-export function Starter({ locale, preview, signIn, notice }: {
-  locale: Locale; preview: () => void; signIn: () => void; notice?: string;
+export function Starter({ locale, signIn, notice }: {
+  locale: Locale; signIn: () => void; notice?: string;
 }) {
   const hero = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -29,7 +29,7 @@ export function Starter({ locale, preview, signIn, notice }: {
         <button className="login" type="button" aria-haspopup="dialog" onClick={signIn}>
           {copy(locale, "login")} <LineIcon name="enter" size={20} />
         </button>
-        <button className="preview" type="button" onClick={() => { window.location.hash = "overview"; preview(); }}>
+        <button className="preview" type="button" onClick={() => { window.location.hash = "dashboard"; }}>
           <LineIcon name="preview" size={20} /> {copy(locale, "sample")}
         </button>
       </div>
