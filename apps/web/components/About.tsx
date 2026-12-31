@@ -21,13 +21,16 @@ export function About({ locale }: { locale: Locale }) {
         <p className="review-prompt">{copy(locale, "reviewQuestion")}</p>
       </section>
     </div>
-    <section className="maintainer" aria-labelledby="maintainer-title">
-      <div>
-        <h3 id="maintainer-title">{copy(locale, "maintainer")}</h3>
-        <p>{copy(locale, "creator")}</p>
-        <p>{copy(locale, "contribute")}</p>
-      </div>
-      <ContactLinks locale={locale} compact />
-    </section>
+  </section>;
+}
+
+export function Maintainer({ locale }: { locale: Locale }) {
+  return <section className="maintainer" aria-labelledby="maintainer-title">
+    <div>
+      <h3 id="maintainer-title">{copy(locale, "maintainer")}</h3>
+      <p>{copy(locale, "creator")}</p>
+      <p>{copy(locale, "contribute")}</p>
+    </div>
+    <ContactLinks locale={locale} compact />
   </section>;
 }

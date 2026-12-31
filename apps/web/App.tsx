@@ -4,7 +4,7 @@ import { copy } from "./lib/copy.js";
 import { Dashboard } from "./components/Dashboard.js";
 import { sample } from "./lib/sample.js";
 import { Header } from "./components/Header.js";
-import { About } from "./components/About.js";
+import { About, Maintainer } from "./components/About.js";
 import { Register } from "./components/Register.js";
 import { Footer } from "./components/Footer.js";
 import { Starter } from "./components/Starter.js";
@@ -148,6 +148,7 @@ function App() {
         <p role="status">{dashboard.isFetching ? t("sync") : preview ? t("preview") : ""}</p>
       </>}
       <About locale={locale} />
+      <Maintainer locale={locale} />
     </main>
     <Footer locale={locale} leavePreview={preview ? () => setPreview(false) : undefined}>
       {!session && <Register locale={locale} disabled={busy} signedIn={client => {
