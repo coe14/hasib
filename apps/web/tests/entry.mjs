@@ -278,10 +278,14 @@ export async function checkEntry(page) {
           const { left, right } = node.getBoundingClientRect();
           return { left, right, offset: matrix.f, angle: Math.round(Math.atan2(matrix.b, matrix.a) * 1800 / Math.PI) / 10 };
         }));
+        assert(cards.every(card => card.left >= 0 && card.right <= width));
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         if (width > 900) {
           assert.equal(await connector(), "3px dashed rgb(212, 178, 111)");
           assert.deepEqual(cards.map(card => card.angle), [-1.5, 0, 1.5]);
-          assert.deepEqual(cards.map(card => card.offset), [-8, 8, -8]);
+          const drop = cards[1].offset;
+          assert(drop >= 12 && drop <= 18);
+          assert.deepEqual(cards.map(card => card.offset), [-drop, drop, -drop]);
           const [first, middle, last] = dir === "rtl" ? cards.reverse() : cards;
           assert(first.right < middle.left && middle.right < last.left);
         } else {
