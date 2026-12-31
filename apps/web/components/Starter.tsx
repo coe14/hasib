@@ -29,9 +29,6 @@ export function Starter({ locale, signIn, notice }: {
         <button className="login" type="button" aria-haspopup="dialog" onClick={signIn}>
           {copy(locale, "login")} <LineIcon name="enter" size={20} />
         </button>
-        <button className="preview" type="button" onClick={() => { window.location.hash = "dashboard"; }}>
-          <LineIcon name="preview" size={20} /> {copy(locale, "sample")}
-        </button>
       </div>
     </QuoteCarousel>
     <aside className="thought intention-note">
