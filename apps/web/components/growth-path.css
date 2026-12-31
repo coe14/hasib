@@ -18,7 +18,10 @@
   text-align: start;
 }
 @media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
-  .growth-path ol { position: relative; }
+  .growth-path ol {
+    position: relative;
+    --stagger: clamp(12px, 1.25vw, 18px);
+  }
   .growth-path ol::before {
     content: "";
     position: absolute;
@@ -27,8 +30,8 @@
     border-block-start: 3px dashed var(--accent);
     pointer-events: none;
   }
-  .growth-path li { --offset: -8px; --tilt: -1.5deg; }
-  .growth-path li:nth-child(2) { --offset: 8px; --tilt: 0deg; }
+  .growth-path li { --offset: calc(-1 * var(--stagger)); --tilt: -1.5deg; }
+  .growth-path li:nth-child(2) { --offset: var(--stagger); --tilt: 0deg; }
   .growth-path li:last-child { --tilt: 1.5deg; }
   .growth-path a { transform: translateY(var(--offset)) rotate(var(--tilt)); }
 }
