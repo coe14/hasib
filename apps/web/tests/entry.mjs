@@ -217,6 +217,30 @@ export async function checkEntry(page) {
       const label = await control.getAttribute("aria-label") || await control.innerText();
       assert(label.trim());
     }
+    const process = page.locator(".process");
+    const cardsInPath = process.locator("summary");
+    assert.deepEqual(await cardsInPath.locator("bdi").allTextContents(), ["01", "02", "03"]);
+    for (const line of await process.locator("span, h2, p, summary").allTextContents()) assert.match(line, script);
+    const viewport = page.viewportSize();
+    for (const width of [320, 900, 901, 1366]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const summary of await cardsInPath.all()) {
+        await summary.press("Enter");
+        assert(await summary.locator("+ p").isVisible());
+      }
+      assert(await process.evaluate(async (node, dir) => {
+        const image = new Image();
+        image.src = "/images/pawn-queen-mirror.jpg";
+        await image.decode();
+        return getComputedStyle(node).backgroundImage.includes(image.src)
+          && getComputedStyle(node).direction === dir
+          && node.clientWidth === document.documentElement.clientWidth
+          && node.scrollWidth <= node.clientWidth
+          && [...node.querySelectorAll("details")].every(card => getComputedStyle(card).transform === "none");
+      }, dir));
+      for (const summary of await cardsInPath.all()) await summary.press("Space");
+    }
+    await page.setViewportSize(viewport);
     const steps = page.locator(".growth-path li a");
     assert.deepEqual(await steps.locator("bdi").allTextContents(), ["01", "02", "03"]);
     for (const [index, id] of ["about", "planner", "reflections"].entries()) {
